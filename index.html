@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>星塵勇者 v0.5 序章完整版</title>
+<title>星塵勇者 v0.6 序章完整版</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; background:#0b0e1a; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
@@ -61,9 +61,9 @@
   #menuBtn small{display:block;font-size:9px;letter-spacing:2px;color:#cfd8ff;margin-top:1px}
   #installBtn{position:fixed;top:74px;right:14px;z-index:16;background:rgba(20,26,54,.9);color:#ffe9b0;
     border:1.5px solid rgba(255,233,176,.75);border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;display:none}
-  .tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 14px}
+  .tabs{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:4px 0 12px;flex:0 0 auto}
   .tabs button{background:#141c3e;color:#cfd8ff;border:1.5px solid rgba(207,216,255,.4);border-radius:10px;
-    padding:9px 1px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+    padding:9px 1px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
   .tabs button.on{background:#8a6420;color:#fff;border-color:#ffe9b0}
   .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
   .statBox{background:rgba(255,255,255,.06);border:1px solid rgba(207,216,255,.25);border-radius:10px;padding:9px 12px;line-height:1.6}
@@ -77,6 +77,19 @@
   .card{width:min(460px,94vw);max-height:88vh;overflow:auto;background:rgba(8,12,30,.97);color:#fff;
     border:2px solid #e8ecff;border-radius:16px;padding:22px;box-shadow:0 18px 60px #000}
   .card h2{color:#ffe9b0;letter-spacing:3px;margin-bottom:12px}.card p{line-height:1.75;margin:8px 0}
+  /* v0.6：功能選單固定高度，內容區捲動，頁籤/關閉/存檔提示不跳動 */
+  #panel .card{width:min(520px,94vw);height:min(86vh,780px);height:min(86dvh,780px);max-height:86vh;max-height:86dvh;
+    display:flex;flex-direction:column;overflow:hidden;padding:20px 20px 14px}
+  #panel .card h2{flex:0 0 auto}
+  #panelBody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,233,176,.55) transparent}
+  #panelBody::-webkit-scrollbar{width:6px}
+  #panelBody::-webkit-scrollbar-thumb{background:rgba(255,233,176,.5);border-radius:99px}
+  .panelFoot{flex:0 0 auto;border-top:1px solid rgba(207,216,255,.22);margin-top:10px;padding-top:4px}
+  .panelFoot .row{margin-top:10px}.panelFoot p{margin:8px 0 2px}
+  .abilityType{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;vertical-align:2px}
+  .abilityType.magic{background:rgba(90,150,255,.25);border:1px solid #7fb2ff;color:#d6e7ff}
+  .abilityType.skill{background:rgba(255,170,60,.22);border:1px solid #ffb52e;color:#ffe2ae}
   .card .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
   button.act{background:#26366e;color:#fff;border:1.5px solid #cfd8ff;border-radius:10px;padding:10px 14px;
     font-size:15px;font-weight:700;cursor:pointer}button.act:active{transform:scale(.97)}
@@ -132,7 +145,7 @@
   #battleUI{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;
     width:min(780px,calc(100vw - 20px));background:rgba(5,6,14,.93);border:2px solid #e8ecff;border-radius:14px;padding:13px 16px}
   #battleLog{min-height:48px;font-size:16px;line-height:1.55}
-  #battleCmds{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:10px}
+  #battleCmds{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:10px}
   #battleCmds button{background:#1c2852;color:#fff;border:1.5px solid #cfd8ff;border-radius:10px;padding:11px 4px;font-weight:800;cursor:pointer}
   #battleCmds button:disabled{opacity:.42;cursor:default}
   #minimap{position:fixed;left:12px;top:96px;z-index:11;width:112px;height:88px;display:none;
@@ -144,11 +157,10 @@
     background:rgba(5,8,20,.9);color:#ffe9b0;border:1px solid #ffe9b0;border-radius:999px;padding:8px 16px;font-weight:700}
   .bar.sp i{background:linear-gradient(90deg,#ff9d3c,#ffd166)}
   .charSel{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 12px}
-  .charBtn{flex:1;min-width:82px;background:#141c3e;color:#cfd8ff;border:1.5px solid rgba(207,216,255,.4);
+  .charBtn{flex:0 1 160px;min-width:96px;background:#141c3e;color:#cfd8ff;border:1.5px solid rgba(207,216,255,.4);
     border-radius:12px;padding:9px 4px;font-weight:800;cursor:pointer;font-size:14px}
   .charBtn small{display:block;font-size:10px;font-weight:600;color:#9fb0e8;margin-top:2px}
   .charBtn.on{background:#8a6420;color:#fff;border-color:#ffe9b0}
-  .charBtn.locked{opacity:.62}
   .questCat{border:1px solid rgba(207,216,255,.3);border-radius:12px;margin:9px 0;background:rgba(255,255,255,.04)}
   .questCat summary{cursor:pointer;padding:11px 13px;font-weight:900;color:#ffe9b0;letter-spacing:1px;list-style:none}
   .questCat summary::-webkit-details-marker{display:none}
@@ -157,11 +169,10 @@
   .questItem{padding:8px 13px 10px;border-top:1px solid rgba(207,216,255,.14);line-height:1.55}
   .questItem small{display:block;color:#aebadd;margin-left:24px}
   .questLocked{color:#8b96bd}
-  #partyStatus{display:grid;grid-template-columns:2.3fr 1fr 1fr 1fr;gap:7px;margin-bottom:9px}
+  #partyStatus{display:grid;grid-template-columns:1fr;gap:7px;margin-bottom:9px}
   .partyCard{background:rgba(255,255,255,.07);border:1px solid rgba(255,233,176,.4);border-radius:10px;
     padding:7px 9px;font-size:12px;line-height:1.45;min-width:0}
   .partyCard b{color:#ffe9b0}
-  .partyCard.locked{opacity:.58;text-align:center;color:#cfd8ff}
   .partyNums{display:flex;gap:8px;flex-wrap:wrap;font-size:11px}
   .ailChip{display:inline-block;border-radius:999px;padding:1px 7px;margin:2px 3px 0 0;font-size:11px;font-weight:800}
   .ail-poison{background:rgba(90,200,90,.25);border:1px solid #7fe07f;color:#c8ffc8}
@@ -169,11 +180,11 @@
   .ail-sleep{background:rgba(130,150,255,.25);border:1px solid #9fb0ff;color:#dbe4ff}
   .ail-defDown{background:rgba(255,120,90,.22);border:1px solid #ff9a7a;color:#ffd8cc}
   @media (max-width:600px) {
-    #partyStatus{grid-template-columns:2.1fr .85fr .85fr .85fr;gap:5px}
+    #partyStatus{grid-template-columns:1fr;gap:5px}
     .partyCard{font-size:11px;padding:6px 7px}.partyNums{gap:5px;font-size:10px}
     #battleUI{padding:10px 11px;bottom:8px}#battleLog{min-height:40px}
     #battleCmds button{padding:8px 2px;font-size:13px}
-    #quest{top:54px;max-width:190px;font-size:11px}#battleCmds{grid-template-columns:repeat(3,1fr)}
+    #quest{top:54px;max-width:190px;font-size:11px}#battleCmds{grid-template-columns:repeat(4,1fr)}
     .tabs{grid-template-columns:repeat(4,1fr)}
     #heroWrap{left:16%;top:43%}#battleLog{font-size:15px;min-height:44px}
     .enemyUnit img{width:22vw}.enemyName{font-size:10px;padding:1px 7px}
@@ -191,7 +202,7 @@
 <div id="game"></div>
 <div id="vignette"></div>
 <div id="loading"><div class="star">✦</div><div>星塵勇者</div><small>正在點亮燈火鎮…</small></div>
-<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.5 序章完整版 · 燈火鎮旅館</p></div>
+<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.6 序章完整版 · 燈火鎮旅館</p></div>
 <div id="quest">任務：找旅館老闆娘說話</div>
 <div id="hud"></div>
 <button id="menuBtn" title="功能選單">✦<small>選單</small></button>
@@ -214,10 +225,11 @@
   <div id="orbFx"></div><div id="slashFx"></div><div id="fxLayer"></div>
   <div id="dmgHero" class="dmgNum"></div>
   <div id="battleUI"><div id="partyStatus"></div><div id="battleLog"></div><div id="battleCmds">
-    <button data-cmd="attack">⚔️ 攻擊<br><small>SP +6</small></button><button data-cmd="spell">✦ 星塵彈<br><small>MP 3 · 單體</small></button>
-    <button data-cmd="starrain">🌠 星塵雨<br><small>MP 6 · 全體</small></button>
-    <button data-cmd="special">💫 星塵斬<br><small>SP 20 · 單體</small></button>
-    <button data-cmd="defend">🛡️ 防禦<br><small>SP +10</small></button>
+    <button data-cmd="attack">⚔️ 攻擊<br><small>通常 · SP +6</small></button><button data-cmd="spell">✦ 星塵彈<br><small>魔法 MP 3 · 單體</small></button>
+    <button data-cmd="starrain">🌠 星塵雨<br><small>魔法 MP 6 · 全體</small></button>
+    <button data-cmd="special">💫 星塵斬<br><small>技能 SP 20 · 單體</small></button>
+    <button data-cmd="stance">🛡️ 防禦姿態<br><small>技能 SP 10 · 減傷</small></button>
+    <button data-cmd="defend">🛡️ 防禦<br><small>通常 · SP +10</small></button>
     <button data-cmd="herb">🌿 藥草</button><button data-cmd="flee">🏃 逃跑</button>
   </div></div>
 </div>
@@ -225,16 +237,17 @@
 <div class="tabs" id="panelTabs">
 <button data-tab="map">🗺️ 地圖</button><button data-tab="status">📊 狀態</button>
 <button data-tab="equip">⚔️ 裝備</button><button data-tab="items">🎒 道具</button>
-<button data-tab="magic">✦ 魔法</button><button data-tab="quest">📜 任務</button>
+<button data-tab="magic">✦ 魔法</button><button data-tab="skill">💫 技能</button>
+<button data-tab="quest">📜 任務</button>
 <button data-tab="record">💾 記錄</button></div>
 <div id="panelBody"></div>
-<div class="row"><button class="act primary" id="saveBtn">💾 手動存檔</button>
+<div class="panelFoot"><div class="row"><button class="act primary" id="saveBtn">💾 手動存檔</button>
 <button class="act" id="loadBtn">📂 讀取存檔</button><button class="act" id="muteBtn">🔊 音效開</button>
 <button class="act" id="panelInstall">📲 安裝 PWA</button><button class="act" id="panelClose">關閉</button></div>
-<p><small>進度自動存於此裝置瀏覽器；版本更新會延續。清網站資料或換裝置前請留意。</small></p></div></div>
+<p><small>進度自動存於此裝置瀏覽器；版本更新會延續。清網站資料或換裝置前請留意。</small></p></div></div></div>
 <div id="ending"><div class="card" style="text-align:center"><div style="font-size:52px">✦</div>
 <h2>序章完結</h2><p>結界燈重新亮起，燈火鎮的夜晚恢復安穩。</p><div id="endingStats"></div>
-<p><b>下一章預告：星塵草原</b><br>第一座星塵塔在遠方閃爍，小騎士雷恩即將加入旅程。</p>
+<p><b>下一章預告：星塵草原</b><br>第一座星塵塔在遠方閃爍，新的旅程即將展開。</p>
 <p><small>進度已自動存檔，下一版開放新區域時可延續。</small></p>
 <div class="row" style="justify-content:center"><button class="act primary" id="endingClose">繼續探索燈火鎮</button></div></div></div>
 
@@ -242,7 +255,7 @@
 <script>
 (function(){
 "use strict";
-var VERSION = "20261220h";
+var VERSION = "20261220i";
 
 /* ---------- 程序生成紋理 ---------- */
 function makeTex(w,h,draw,rx,ry){
@@ -1827,14 +1840,7 @@ var ENEMY_SLOTS={1:[[66,52]],2:[[58,46],[76,58]],3:[[52,44],[68,56],[84,44]],
 var ENEMY_SLOTS_P={1:[[64,48]],2:[[54,42],[80,54]],3:[[46,38],[68,50],[87,38]],
   4:[[42,36],[62,48],[80,36],[89,54]]};
 var PARTY_SLOTS=[[16,62],[10,50],[22,50],[13,74]];
-(function drawPartySlots(){
-  var host=document.getElementById("partySlots");
-  PARTY_SLOTS.slice(1).forEach(function(s){
-    var d=document.createElement("div"); d.className="partySlot";
-    d.style.left=s[0]+"%"; d.style.top=s[1]+"%"; d.title="同伴站位（未來開放）";
-    host.appendChild(d);
-  });
-})();
+/* 站位格只在角色實際加入後才繪製，未加入者不顯示、不劇透 */
 function aliveEnemies(){ return enemies.filter(function(e){return e.hp>0;}); }
 var AILMENTS={
   poison:{icon:"☠️",name:"中毒",cls:"ail-poison"},
@@ -1857,10 +1863,7 @@ function updateBattleStatus(){
     "<div class='partyNums'><span>HP "+Math.max(0,G.hp)+"/"+G.maxHp+"</span>"+
     "<span>MP "+G.mp+"/"+G.maxMp+"</span><span>SP "+G.sp+"/"+G.maxSp+"</span></div>"+
     barHtml(G.hp,G.maxHp)+barHtml(G.mp,G.maxMp,"mp")+barHtml(G.sp,G.maxSp,"sp")+
-    "<div>"+ailmentChips()+"</div></div>"+
-    "<div class='partyCard locked'>🔒<br><b>雷恩</b><br><small>未加入</small></div>"+
-    "<div class='partyCard locked'>🔒<br><b>米亞</b><br><small>未加入</small></div>"+
-    "<div class='partyCard locked'>🔒<br><b>可可</b><br><small>未加入</small></div>";
+    "<div>"+ailmentChips()+"</div></div>"; /* 只顯示已加入隊伍的角色 */
 }
 function applyAilment(type,turns){
   if(!AILMENTS[type])return false;
@@ -1912,7 +1915,7 @@ async function finishEnemyTurn(){
 function setCmds(enabled){document.querySelectorAll("#battleCmds button").forEach(function(b){
   var cmd=b.getAttribute("data-cmd");
   b.disabled=!enabled||(cmd==="spell"&&G.mp<3)||(cmd==="starrain"&&G.mp<6)||
-    (cmd==="special"&&G.sp<20)||(cmd==="herb"&&G.herbs<=0);
+    (cmd==="special"&&G.sp<20)||(cmd==="stance"&&G.sp<10)||(cmd==="herb"&&G.herbs<=0);
   if(cmd==="herb")b.innerHTML="🌿 藥草 ×"+G.herbs;});}
 function clearTargeting(){
   pendingCmd=null;
@@ -2063,7 +2066,8 @@ async function enemyTurnAll(defending){
     await waitMs(240);
     var dmg=Math.max(1,e.atk+((Math.random()*5)|0)-2-G.lv);
     if(heroStatus.defDown>0)dmg=Math.ceil(dmg*1.3);
-    if(defending)dmg=Math.max(1,Math.ceil(dmg/2));
+    if(defending==="stance")dmg=Math.max(1,Math.ceil(dmg/4));
+    else if(defending)dmg=Math.max(1,Math.ceil(dmg/2));
     G.hp-=dmg; gainSP(4); updateHUD(); sfx("hurt");
     heroImg.src=HERO_POSES.hurt; heroImg.classList.add("hurt");
     heroWrap.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(calc(-50% - 15px),-50%)"},
@@ -2071,8 +2075,9 @@ async function enemyTurnAll(defending){
     spawnParticles(hc.x,hc.y,["#ffb0a0","#ff8a70","#ffffff"],12,70,30);
     showDmgAt(dmgHeroEl,"-"+dmg+(defending?" 🛡️":""),"#ffb0a0");
     var verb=e.kind==="mushroom"?"噴出孢子撞向阿姆":(e.kind==="bat"?"俯衝抓向阿姆":"撞向阿姆");
-    battleLog.textContent=e.name+verb+"，造成 "+dmg+" 點傷害！"+(defending?"（防禦減半）":"")+
-      (heroStatus.defDown>0?"（防禦降低）":"")+maybeInflict(e);
+    battleLog.textContent=e.name+verb+"，造成 "+dmg+" 點傷害！"+
+      (defending==="stance"?"（防禦姿態減傷至 1/4，異常無效）":(defending?"（防禦減半）":""))+
+      (heroStatus.defDown>0?"（防禦降低）":"")+(defending==="stance"?"":maybeInflict(e));
     updateBattleStatus();
     e.wrap.style.transition="transform .3s ease";
     e.wrap.style.transform="translate(-50%,-50%)";
@@ -2210,6 +2215,22 @@ async function playerAction(cmd){
     } else { battleLog.textContent="沒能逃掉！"; await enemyTurnAll(false); }
     return;
   }
+  if(cmd==="stance"){
+    if(G.sp<10){battleLock=false;setCmds(true);
+      battleLog.textContent="SP 不足！防禦姿態需要 SP 10，攻擊或防禦可以累積 SP。";return;}
+    G.sp-=10; heroImg.src=HERO_POSES.defend; sfx("save");
+    shieldEl.style.opacity="1";
+    shieldEl.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.3)",opacity:1},
+      {transform:"scale(1.12)",opacity:1}],{duration:380,easing:"ease-out"});
+    spawnParticles(hc.x,hc.y,["#ffe27a","#ffb52e","#ffffff"],18,80,60);
+    updateHUD(); updateBattleStatus();
+    battleLog.textContent="阿姆擺出防禦姿態！這回合傷害降至 1/4，異常狀態無效。（技能 SP -10）";
+    await waitMs(520);
+    await enemyTurnAll("stance");
+    shieldEl.style.opacity="0";
+    if(battleActive)heroImg.src=HERO_POSES.idle;
+    return;
+  }
   if(cmd==="defend"){
     heroImg.src=HERO_POSES.defend; sfx("save");
     shieldEl.style.opacity="1";
@@ -2246,34 +2267,58 @@ window.addEventListener("keydown",function(e){
   else if(e.key==="Escape"){clearTargeting();battleLock=false;setCmds(true);
     battleLog.textContent="取消選擇，重新下指令吧。";}
 });
-/* 功能選單 v0.4：圖示開啟，地圖/狀態/裝備/道具/魔法/任務/記錄分頁；狀態不常駐畫面 */
+/* 功能選單：圖示開啟，地圖/狀態/裝備/道具/魔法/技能/任務/記錄分頁；狀態不常駐畫面 */
 var panelEl=document.getElementById("panel"),deferredInstall=null,panelTab="status";
 var SCENE_NAMES={inn:"燈火旅館（一樓）",attic:"旅館二樓閣樓",street:"燈火鎮",field:"村外草原",herb:"藥草店（室內）"};
-/* 角色資料結構：夥伴加入時把 joined 改 true 並補上數值，狀態/裝備/魔法頁自動支援 */
+/* 角色資料結構（內部）：未加入角色不渲染到任何畫面，避免劇透；
+   加入時把 joined 改 true 並補上數值，狀態/裝備/魔法/技能頁才會出現。
+   canMagic/canSkill 為角色專長：技能型角色不能用魔法，魔法型角色不能用技能。 */
 var CHARACTERS=[
-  {id:"amu",name:"阿姆",icon:"✦",role:"星塵勇者",joined:true},
-  {id:"rain",name:"雷恩",icon:"🛡️",role:"小騎士",joined:false,joinChapter:"第一章・星塵草原",
-   previewEquip:"鐵劍・騎士盾・鎖子甲",previewMagic:"守護光盾（防禦強化）・挑釁（吸引敵人攻擊）"},
-  {id:"mia",name:"米亞",icon:"🔮",role:"魔法師",joined:false,joinChapter:"第二章・潮汐港",
-   previewEquip:"星木杖・法師袍・魔力耳環",previewMagic:"火焰彈（單體）・冰結術（機率睡眠）・治療術"},
-  {id:"coco",name:"可可",icon:"🗡️",role:"盜賊",joined:false,joinChapter:"第三章・霜語村",
-   previewEquip:"雙短劍・影披風・疾風靴",previewMagic:"毒刃（機率中毒）・煙霧彈（提高逃跑率）"}
+  {id:"amu",name:"阿姆",icon:"✦",role:"星塵勇者",joined:true,canMagic:true,canSkill:true,
+   magic:["stardust-bolt","stardust-rain"],skills:["stardust-slash","guard-stance"]},
+  {id:"rain",name:"雷恩",icon:"🛡️",role:"小騎士",joined:false,canMagic:false,canSkill:true,
+   magic:[],skills:[]},
+  {id:"mia",name:"米亞",icon:"🔮",role:"魔法師",joined:false,canMagic:true,canSkill:false,
+   magic:[],skills:[]},
+  {id:"coco",name:"可可",icon:"🗡️",role:"盜賊",joined:false,canMagic:false,canSkill:true,
+   magic:[],skills:[]}
 ];
+/* 魔法與技能定義：type 分 magic/skill，costType 對應 MP/SP；只顯示已加入角色擁有的招式 */
+var ABILITY_DEFS={
+  "stardust-bolt":{type:"magic",icon:"✦",name:"星塵彈",costType:"MP",cost:3,target:"單體",
+    desc:"凝聚星光光球攻擊一隻敵人，傷害隨等級成長。敵人多隻時先選目標。"},
+  "stardust-rain":{type:"magic",icon:"🌠",name:"星塵雨",costType:"MP",cost:6,target:"全體",
+    desc:"星光如雨灑向所有敵人，對付成群敵人與飛行敵人最有效。"},
+  "stardust-slash":{type:"skill",icon:"💫",name:"星塵斬",costType:"SP",cost:20,target:"單體",
+    desc:"劍光化作星塵重擊一隻敵人。SP 靠攻擊（+6）、防禦（+10）、受擊（+4）累積。"},
+  "guard-stance":{type:"skill",icon:"🛡️",name:"防禦姿態",costType:"SP",cost:10,target:"自身",
+    desc:"擺出守勢迎擊：這回合受到的傷害降至 1/4，且異常狀態無效。"}
+};
 var selectedChar="amu";
 function charById(id){for(var i=0;i<CHARACTERS.length;i++)if(CHARACTERS[i].id===id)return CHARACTERS[i];return CHARACTERS[0];}
+function joinedCharacters(){return CHARACTERS.filter(function(c){return c.joined;});}
+function ensureJoinedSelected(){
+  if(!charById(selectedChar).joined)selectedChar=joinedCharacters()[0].id;
+  return charById(selectedChar);
+}
 function charSelectorHtml(){
-  return "<div class='charSel'>"+CHARACTERS.map(function(c){
-    return "<button class='charBtn"+(c.id===selectedChar?" on":"")+(c.joined?"":" locked")+
-      "' data-char='"+c.id+"'>"+c.icon+" "+c.name+"<small>"+
-      (c.joined?c.role:"🔒 "+c.joinChapter.split("・")[0]+"加入")+"</small></button>";
+  ensureJoinedSelected();
+  return "<div class='charSel'>"+joinedCharacters().map(function(c){
+    return "<button class='charBtn"+(c.id===selectedChar?" on":"")+
+      "' data-char='"+c.id+"'>"+c.icon+" "+c.name+"<small>"+c.role+"</small></button>";
   }).join("")+"</div>";
 }
-function lockedCharHtml(c,what){
-  return charSelectorHtml()+
-    "<div class='statBox' style='text-align:center;padding:20px 14px'>"+
-    "<div style='font-size:38px'>"+c.icon+"</div><b>"+c.name+"（"+c.role+"）</b>"+
-    "<p>尚未加入隊伍，將於<b>"+c.joinChapter+"</b>登場。</p>"+
-    "<p><small>"+what+"預告："+(what==="裝備"?c.previewEquip:c.previewMagic)+"</small></p></div>";
+function abilityCardsHtml(c,type){
+  var ids=(type==="magic"?c.magic:c.skills)||[];
+  var can=type==="magic"?c.canMagic:c.canSkill;
+  if(!can)return "<p>"+c.name+"不能使用"+(type==="magic"?"魔法":"技能")+"。</p>";
+  if(!ids.length)return "<p>"+c.name+"目前沒有可使用的"+(type==="magic"?"魔法":"技能")+"。</p>";
+  return "<div class='statGrid'>"+ids.map(function(id){
+    var a=ABILITY_DEFS[id]; if(!a)return "";
+    return "<div class='statBox'>"+a.icon+" <b>"+a.name+"</b> "+
+      "<span class='abilityType "+a.type+"'>"+(a.type==="magic"?"魔法":"技能")+"</span><br>"+
+      "<small>"+a.costType+" "+a.cost+"・"+a.target+"<br>"+a.desc+"</small></div>";
+  }).join("")+"</div>";
 }
 /* 任務資料結構：新增任務只要在 QUEST_DEFS 加一筆（cat: main/side/special），
    status() 回傳 done/now/todo/locked，任務表自動分類顯示 */
@@ -2315,7 +2360,7 @@ function questListHtml(){
     }).join("");
     return "<details class='questCat' data-cat='"+cat[0]+"'"+(questOpen[cat[0]]?" open":"")+">"+
       "<summary>"+cat[1]+"（"+done+"/"+items.length+"）</summary>"+body+"</details>";
-  }).join("")+"<p><small>下一章預告：星塵草原——第一座星塵塔與小騎士雷恩。</small></p>";
+  }).join("")+"<p><small>下一章預告：星塵草原——第一座星塵塔在遠方閃爍。</small></p>";
 }
 function barHtml(v,max,cls){return "<div class='bar "+(cls||"")+"'><i style='width:"+
   Math.max(0,Math.min(100,v/max*100))+"%'></i></div>";}
@@ -2393,9 +2438,8 @@ function refreshPanel(tab){
       "（金色點是阿姆）</p><p><small>村莊中央是星塵祭壇，南邊鎮口出村；"+
       "村外北邊山道下一章開放。</small></p>";
   } else if(panelTab==="status"){
-    var sc=charById(selectedChar);
-    if(!sc.joined) html=lockedCharHtml(sc,"裝備");
-    else html=charSelectorHtml()+"<div class='statGrid'>"+
+    var sc=ensureJoinedSelected();
+    html=charSelectorHtml()+"<div class='statGrid'>"+
       "<div class='statBox'><b>阿姆 Lv."+G.lv+"</b>（星塵勇者）<br>經驗 "+G.exp+" / "+(20*G.lv)+barHtml(G.exp,20*G.lv)+"</div>"+
       "<div class='statBox'>🪙 金幣 <b>"+G.gold+"</b><br>🌿 藥草 <b>"+G.herbs+"</b>"+
       (G.shard?"<br>✦ 星塵碎片 <b>持有</b>":"")+"</div>"+
@@ -2405,9 +2449,8 @@ function refreshPanel(tab){
       "<small>SP：攻擊/防禦累積，星塵斬消耗 20</small></div></div>"+
       "<p>異常狀態："+ailmentChips()+"</p><p>"+questText()+"</p>";
   } else if(panelTab==="equip"){
-    var ec=charById(selectedChar);
-    if(!ec.joined) html=lockedCharHtml(ec,"裝備");
-    else html=charSelectorHtml()+"<div class='statGrid'>"+
+    var ec=ensureJoinedSelected();
+    html=charSelectorHtml()+"<div class='statGrid'>"+
       "<div class='statBox'>⚔️ 武器<br><b>木劍</b><br><small>攻擊 +3。旅館後院的練習劍，下一章可換更好的。</small></div>"+
       "<div class='statBox'>👕 防具<br><b>布衣</b><br><small>防禦 +2。輕便好走動，適合序章冒險。</small></div>"+
       "<div class='statBox'>🛡️ 盾<br><b>木盾</b><br><small>防禦指令時傷害減半。</small></div>"+
@@ -2422,18 +2465,17 @@ function refreshPanel(tab){
         (G.lit?"已放入祭壇，結界恢復中。":"打倒村外星苔史萊姆 3 隻後取得。"))+"</small></div></div>"+
       "<p><small>藥草在廣場東北邊的藥草店購買，一株 12 金幣。</small></p>";
   } else if(panelTab==="magic"){
-    var mc=charById(selectedChar);
-    if(!mc.joined) html=lockedCharHtml(mc,"魔法");
-    else html=charSelectorHtml()+"<div class='statGrid'>"+
-      "<div class='statBox'>✦ <b>星塵彈</b>　MP 3<br><small>單體魔法。凝聚星光光球攻擊一隻敵人，"+
-      "傷害隨等級成長。敵人多隻時先選目標。</small></div>"+
-      "<div class='statBox'>🌠 <b>星塵雨</b>　MP 6<br><small>全體魔法。星光如雨灑向所有敵人，"+
-      "對付史萊姆群與飛行蝙蝠最有效。</small></div>"+
-      "<div class='statBox'>💫 <b>星塵斬</b>　SP 20<br><small>單體特殊技。劍光化作星塵重擊敵人。"+
-      "SP 靠攻擊（+6）、防禦（+10）、受擊（+4）累積。</small></div>"+
+    var mc=ensureJoinedSelected();
+    html=charSelectorHtml()+abilityCardsHtml(mc,"magic")+
       "<div class='statBox'>☠️ <b>異常狀態</b><br><small>傘菇怪會中毒/睡眠、蝙蝠會麻痺、"+
-      "史萊姆會降低防禦。藥草可解毒，旅館休息全解除。</small></div></div>"+
-      "<p>目前 MP "+G.mp+" / "+G.maxMp+"、SP "+G.sp+" / "+G.maxSp+"。旅館休息可全回復。</p>";
+      "史萊姆會降低防禦。藥草可解毒，旅館休息全解除。</small></div>"+
+      "<p>目前 MP "+G.mp+" / "+G.maxMp+"。旅館休息可全回復。</p>";
+  } else if(panelTab==="skill"){
+    var kc=ensureJoinedSelected();
+    html=charSelectorHtml()+abilityCardsHtml(kc,"skill")+
+      "<p>目前 SP "+G.sp+" / "+G.maxSp+"。SP 靠攻擊（+6）、防禦（+10）、受擊（+4）累積，"+
+      "旅館休息與升級時全回復。</p>"+
+      "<p><small>技能消耗 SP，不消耗 MP；魔法消耗 MP，兩者在戰鬥指令中都有標示。</small></p>";
   } else if(panelTab==="quest"){
     html="<p class='questNow'>▶ "+questText()+"</p>"+questListHtml();
   } else if(panelTab==="record"){
@@ -2442,8 +2484,9 @@ function refreshPanel(tab){
       "<p><small>清網站資料或換裝置前請留意，存檔會消失。下方按鈕可手動存檔／讀取、開關音效、安裝 PWA。</small></p>";
   }
   body.innerHTML=html;
+  if(tab)body.scrollTop=0; /* 切頁籤回到內容頂端，面板高度固定不跳 */
   body.querySelectorAll(".charBtn").forEach(function(b){
-    b.onclick=function(){selectedChar=b.getAttribute("data-char");sfx("talk");refreshPanel();};});
+    b.onclick=function(){var cid=b.getAttribute("data-char");if(!charById(cid).joined)return;selectedChar=cid;sfx("talk");refreshPanel();};});
   body.querySelectorAll(".questCat").forEach(function(d){
     d.addEventListener("toggle",function(){questOpen[d.getAttribute("data-cat")]=d.open;});});
   if(panelTab==="map")drawPanelMap();
@@ -2540,11 +2583,11 @@ function blocked(x,z,sn,ignore){
   return false;
 }
 var SCENE_INFO={
-  inn:{sub:"v0.5 序章完整版 · 燈火旅館",hint:"櫃檯找老闆娘休息 · 西側客房 · 東側樓梯上二樓 · 南門到村莊"},
-  attic:{sub:"v0.5 序章完整版 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
-  street:{sub:"v0.5 序章完整版 · 燈火鎮",hint:"旅館與藥草店可走進門 · 武器屋/防具屋/教堂下一章開放"},
-  field:{sub:"v0.5 序章完整版 · 村外草原",hint:"碰到怪物開戰 · 北邊山道下一章開放 · 南邊大門回燈火鎮"},
-  herb:{sub:"v0.5 序章完整版 · 藥草店",hint:"櫃檯找店員買藥草 · 南門回村莊"}
+  inn:{sub:"v0.6 序章完整版 · 燈火旅館",hint:"櫃檯找老闆娘休息 · 西側客房 · 東側樓梯上二樓 · 南門到村莊"},
+  attic:{sub:"v0.6 序章完整版 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
+  street:{sub:"v0.6 序章完整版 · 燈火鎮",hint:"旅館與藥草店可走進門 · 武器屋/防具屋/教堂下一章開放"},
+  field:{sub:"v0.6 序章完整版 · 村外草原",hint:"碰到怪物開戰 · 北邊山道下一章開放 · 南邊大門回燈火鎮"},
+  herb:{sub:"v0.6 序章完整版 · 藥草店",hint:"櫃檯找店員買藥草 · 南門回村莊"}
 };
 var camReady=false;
 var SCENE_SPAWN={inn:[-3.4,2.6,"down"],attic:[4.55,2.25,"up"],street:[-9,-5.0,"down"],field:[0,19.2,"up"],herb:[0,3.0,"up"]};
@@ -2806,11 +2849,11 @@ function animate(){
         var kv=pair.split(":");applyAilment(kv[0],parseInt(kv[1]||"2",10));});
       var msp=/[?&]sp=(\d+)/.exec(q); if(msp){G.sp=Math.min(G.maxSp,parseInt(msp[1],10));updateHUD();}
       if(/[?&]target=1/.test(q))setTimeout(function(){playerAction("attack");},900);},250);}
-  var mchar=/[?&]char=(amu|rain|mia|coco)/.exec(q); if(mchar)selectedChar=mchar[1];
+  var mchar=/[?&]char=([a-z]+)/.exec(q); if(mchar&&charById(mchar[1]).joined)selectedChar=mchar[1];
   var mqopen=/[?&]questopen=([a-z,]+)/.exec(q);
   if(mqopen){questOpen={main:false,side:false,special:false};
     mqopen[1].split(",").forEach(function(c){questOpen[c]=true;});}
-  var mtab=/[?&]menu=(map|status|equip|items|magic|quest|record)/.exec(q);
+  var mtab=/[?&]menu=(map|status|equip|items|magic|skill|quest|record)/.exec(q);
   if(mtab)setTimeout(function(){refreshPanel(mtab[1]);panelEl.style.display="flex";},300);
   if(/[?&]ending=1/.test(q)){document.getElementById("endingStats").innerHTML="<p>等級 Lv."+G.lv+"　金幣 "+G.gold+"　打倒史萊姆 "+G.kills+" 隻</p>";
     document.getElementById("ending").style.display="flex";}
@@ -2823,9 +2866,9 @@ window.__stardust={
   saveGame:saveGame, loadGame:loadGame, lightBarrier:lightBarrier, updateHUD:updateHUD,
   npcWanderers:npcWanderers, ENEMY_KINDS:ENEMY_KINDS, hillH:hillH, VIEW:VIEW,
   refreshPanel:refreshPanel, setSceneImmediate:setSceneImmediate,
-  CHARACTERS:CHARACTERS, QUEST_DEFS:QUEST_DEFS, INTERIORS:INTERIORS,
+  CHARACTERS:CHARACTERS, ABILITY_DEFS:ABILITY_DEFS, QUEST_DEFS:QUEST_DEFS, INTERIORS:INTERIORS,
   applyAilment:applyAilment, nearestInteract:nearestInteract, getHeroStatus:function(){return Object.assign({},heroStatus);},
-  selectChar:function(id){selectedChar=id;refreshPanel();},
+  selectChar:function(id){if(charById(id).joined)selectedChar=id;refreshPanel();},
   getSelectedChar:function(){return selectedChar;},
   getEnemies:function(){return enemies.map(function(e){
     return {kind:e.kind,name:e.name,hp:e.hp,maxHp:e.maxHp,fly:e.fly};});},
@@ -2850,7 +2893,7 @@ function fitCamera(){
 }
 fitCamera();
 window.addEventListener("resize",fitCamera);
-console.log("星塵勇者 v0.5 build "+VERSION);
+console.log("星塵勇者 v0.6 build "+VERSION);
 requestAnimationFrame(function(){var l=document.getElementById("loading");if(l)l.style.display="none";});
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
