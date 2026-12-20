@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>星塵勇者 v0.6 序章完整版</title>
+<title>星塵勇者 v0.7 第一章・山道與小騎士</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; background:#0b0e1a; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
@@ -179,7 +179,30 @@
   .ail-paralysis{background:rgba(255,210,60,.22);border:1px solid #ffd23c;color:#fff0b0}
   .ail-sleep{background:rgba(130,150,255,.25);border:1px solid #9fb0ff;color:#dbe4ff}
   .ail-defDown{background:rgba(255,120,90,.22);border:1px solid #ff9a7a;color:#ffd8cc}
+  .hrow{display:flex;align-items:center;gap:10px;padding:9px 11px;margin:7px 0;background:rgba(255,255,255,.06);
+    border:1px solid rgba(207,216,255,.25);border-radius:11px;line-height:1.45;text-align:left;width:100%;color:#fff}
+  .hrow .ic{font-size:22px;flex:0 0 34px;text-align:center}
+  .hrow .main{flex:1 1 auto;min-width:0}.hrow .main b{color:#ffe9b0}
+  .hrow .main small{display:block;color:#b9c4e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hrow .val{flex:0 0 auto;font-weight:900;color:#ffe27a;text-align:right}
+  .hrow button{flex:0 0 auto}
+  button.hrow{cursor:pointer;font:inherit}
+  .avatarCard{display:flex;gap:13px;align-items:center;width:100%;text-align:left;cursor:pointer;color:#fff;
+    background:linear-gradient(135deg,rgba(58,74,143,.55),rgba(255,255,255,.05));
+    border:1.5px solid rgba(255,233,176,.55);border-radius:14px;padding:12px;margin:9px 0;font:inherit}
+  .avatarCard img{width:72px;height:92px;object-fit:contain;image-rendering:pixelated;
+    background:rgba(0,0,0,.25);border-radius:10px;border:1px solid rgba(207,216,255,.4)}
+  .avatarCard .main{flex:1;min-width:0;line-height:1.5}.avatarCard b{color:#ffe9b0;font-size:18px}
+  .catHead{margin:14px 0 4px;color:#ffe27a;font-weight:900;letter-spacing:1px}
+  #rainWrap{position:absolute;left:9%;top:50%;transform:translate(-50%,-50%);z-index:2;will-change:transform;display:none}
+  #rainBattle{width:min(104px,21vw);image-rendering:pixelated;filter:drop-shadow(0 14px 9px rgba(0,0,0,.4));
+    animation:heroIdle 1.9s ease-in-out infinite;position:relative;z-index:2}
+  #partyStatus.two{grid-template-columns:1fr 1fr}
+  .abilityType.stardust{background:rgba(255,210,90,.22);border:1px solid #ffd166;color:#ffe9b0}
   @media (max-width:600px) {
+    #partyStatus.two{grid-template-columns:1fr 1fr}
+    #rainWrap{left:12%;top:34%}#heroWrap{left:24%!important}
+    .avatarCard img{width:58px;height:76px}
     #partyStatus{grid-template-columns:1fr;gap:5px}
     .partyCard{font-size:11px;padding:6px 7px}.partyNums{gap:5px;font-size:10px}
     #battleUI{padding:10px 11px;bottom:8px}#battleLog{min-height:40px}
@@ -202,7 +225,7 @@
 <div id="game"></div>
 <div id="vignette"></div>
 <div id="loading"><div class="star">✦</div><div>星塵勇者</div><small>正在點亮燈火鎮…</small></div>
-<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.6 序章完整版 · 燈火鎮旅館</p></div>
+<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.7 第一章 · 燈火鎮旅館</p></div>
 <div id="quest">任務：找旅館老闆娘說話</div>
 <div id="hud"></div>
 <button id="menuBtn" title="功能選單">✦<small>選單</small></button>
@@ -221,6 +244,7 @@
   <canvas id="battleBg"></canvas>
   <div id="partySlots"></div>
   <div id="enemyTeam"></div>
+  <div id="rainWrap"><div class="bshadow"></div><img id="rainBattle" alt="雷恩"></div>
   <div id="heroWrap"><div class="bshadow"></div><img id="heroBattle" alt="阿姆"><div id="shieldFx"></div></div>
   <div id="orbFx"></div><div id="slashFx"></div><div id="fxLayer"></div>
   <div id="dmgHero" class="dmgNum"></div>
@@ -255,7 +279,7 @@
 <script>
 (function(){
 "use strict";
-var VERSION = "20261220i";
+var VERSION = "20261220j";
 
 /* ---------- 程序生成紋理 ---------- */
 function makeTex(w,h,draw,rx,ry){
@@ -388,6 +412,14 @@ var shopPal={skin:"#ffd9b3",hair:"#2f7a5c",hairDark:"#1e543e",cloak:"#3f9e6a",cl
   body:"#eaffea",belt:"#6e4c2a",pants:"#315c46",boots:"#4a3220",hat:"#f2e3c9"};
 var citizenPal={skin:"#f2c9a0",hair:"#7a4a26",hairDark:"#54321a",cloak:"#c96a3b",cloakDark:"#9e4f2a",
   body:"#fff0d8",belt:"#5c3a22",pants:"#5c5c72",boots:"#3a2c20"};
+var rainPal={skin:"#ffd9b3",hair:"#c96a2c",hairDark:"#9e4f1e",cloak:"#8a93a8",cloakDark:"#5f6880",
+  body:"#d8e2f2",belt:"#4a3220",pants:"#4a5468",boots:"#33261c",star:false};
+var weaponPal={skin:"#f2c9a0",hair:"#3a3a3a",hairDark:"#222",cloak:"#7a4a2c",cloakDark:"#54321a",
+  body:"#e8d8c2",belt:"#33261c",pants:"#4a3a2c",boots:"#2c1e14"};
+var armorPal={skin:"#ffd9b3",hair:"#6a4a8f",hairDark:"#4a3268",cloak:"#7a4a72",cloakDark:"#54304c",
+  body:"#f2e8f4",belt:"#4a3220",pants:"#4a4258",boots:"#33261c",skirt:true};
+var priestPal={skin:"#ffd9b3",hair:"#e8e2d2",hairDark:"#b8b0a0",cloak:"#e8ecf4",cloakDark:"#b8c4dc",
+  body:"#fff8e8",belt:"#c9a13b",pants:"#8a94b8",boots:"#5c4a2c",hat:"#f2e3c9"};
 var citizen2Pal={skin:"#ffd9b3",hair:"#3a4a8f",hairDark:"#283468",cloak:"#7a6ad0",cloakDark:"#584aa8",
   body:"#f0eaff",belt:"#4a3a6e",pants:"#4a4a72",boots:"#33261c",skirt:true};
 function makeChar(pal){
@@ -428,15 +460,21 @@ sceneField.fog=new THREE.Fog(0xa8c8d8,46,118);
 var sceneHerb=new THREE.Scene();
 sceneHerb.background=new THREE.Color(0x14241a);
 sceneHerb.fog=new THREE.Fog(0x1a2e20,18,40);
-var scenes={inn:sceneInn,attic:sceneAttic,street:sceneStreet,field:sceneField,herb:sceneHerb};
-var bounds={inn:{w:18,d:13},attic:{w:12,d:9},street:{w:38,d:30},field:{w:56,d:44},herb:{w:14,d:10}};
+var sceneWeapon=new THREE.Scene(); sceneWeapon.background=new THREE.Color(0x241612); sceneWeapon.fog=new THREE.Fog(0x2e1c14,18,40);
+var sceneArmor=new THREE.Scene(); sceneArmor.background=new THREE.Color(0x1c1626); sceneArmor.fog=new THREE.Fog(0x261e36,18,40);
+var sceneChurch=new THREE.Scene(); sceneChurch.background=new THREE.Color(0x1a2038); sceneChurch.fog=new THREE.Fog(0x222a48,20,46);
+var sceneMountain=new THREE.Scene(); sceneMountain.background=new THREE.Color(0x9fc4de); sceneMountain.fog=new THREE.Fog(0xb8d4e4,40,110);
+var scenes={inn:sceneInn,attic:sceneAttic,street:sceneStreet,field:sceneField,herb:sceneHerb,
+  weapon:sceneWeapon,armor:sceneArmor,church:sceneChurch,mountain:sceneMountain};
+var bounds={inn:{w:18,d:13},attic:{w:12,d:9},street:{w:38,d:30},field:{w:56,d:44},herb:{w:14,d:10},
+  weapon:{w:14,d:10},armor:{w:14,d:10},church:{w:16,d:12},mountain:{w:44,d:40}};
 /* 室內場景登錄表：之後武器屋/防具屋/教堂開放時，照 herb 的做法建室內並把 locked 改 false */
 var INTERIORS={
   inn:{name:"燈火旅館",scene:"inn",locked:false},
   herb:{name:"藥草店",scene:"herb",locked:false},
-  weapon:{name:"武器屋",scene:null,locked:true,openChapter:"第一章"},
-  armor:{name:"防具屋",scene:null,locked:true,openChapter:"第一章"},
-  church:{name:"星塵教堂",scene:null,locked:true,openChapter:"第一章"}
+  weapon:{name:"武器屋",scene:"weapon",locked:false},
+  armor:{name:"防具屋",scene:"armor",locked:false},
+  church:{name:"星塵教堂",scene:"church",locked:false}
 };
 var current="inn", buildScene=sceneInn, buildName="inn", switching=false, gold=0;
 function addLights(sc,amb,ambI,dirI,warmI){
@@ -918,6 +956,110 @@ box(0.95,0.95,0.95,mat(woodTex),6.0,0.48,1.9); collide(6.0,1.9,0.58,0.58);
 chair(-2.9,1.6,Math.PI/2); chair(2.9,1.6,-Math.PI/2);
 candle(0,2.5,0.6,false);
 
+
+/* ---------- v0.7 商店室內：武器屋／防具屋／教堂，各自風格 ---------- */
+function shopCounter(npcPal2,sign,signBg){
+  box(3.5,1.12,0.92,mat(woodTex),0,0.56,-3.35);
+  box(3.7,0.14,1.06,beamMat,0,1.19,-3.35);
+  collide(0,-3.35,1.85,0.6);
+  var sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.82),
+    new THREE.MeshBasicMaterial({map:signTexture(sign,signBg)}));
+  sg.position.set(0,3.35,-4.68); buildScene.add(sg);
+  var npc2=makeChar(npcPal2); npc2.sprite.position.set(0,0,-4.32); buildScene.add(npc2.sprite);
+  var sh=blobShadow(); sh.position.set(0,0.03,-4.32);
+  collide(0,-4.32,0.55,0.45);
+  return npc2;
+}
+function swordDisplay(x,z,ry,big){
+  var g=new THREE.Group();
+  var blade=new THREE.Mesh(new THREE.BoxGeometry(0.09,big?1.7:1.15,0.03),mat(null,0xdfe8f4,0.3));
+  blade.position.y=big?1.35:1.05; g.add(blade);
+  var tip=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.24,4),mat(null,0xffffff,0.3));
+  tip.position.y=big?2.3:1.74; g.add(tip);
+  var guard=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.08,0.08),mat(null,0xc9a13b,0.4));
+  guard.position.y=big?0.52:0.5; g.add(guard);
+  var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.42,8),beamMat);
+  grip.position.y=0.28; g.add(grip);
+  g.position.set(x,0.55,z); g.rotation.y=ry||0; g.rotation.z=0.12;
+  buildScene.add(g);
+}
+/* 武器屋：劍架、鍛造爐、鐵砧、水桶 */
+buildScene=sceneWeapon; buildName="weapon";
+addLights(sceneWeapon,0xd8b090,0.5,0.4,1.15);
+interiorShell(14,10,0xe0c4a8);
+var weaponNpc=shopCounter(weaponPal,"武器屋","#5c3a22");
+[-4.6,4.6].forEach(function(cx){
+  box(4.0,2.9,0.16,beamMat,cx,1.45,-4.82); collide(cx,-4.55,2.05,0.48);
+  box(3.8,0.12,0.7,mat(woodTex),cx,0.55,-4.42);
+  for(var i=0;i<4;i++) swordDisplay(cx-1.35+i*0.9,-4.35,0,i===3);
+});
+box(2.6,1.5,1.4,mat(stoneTex),-5.2,0.75,-0.8); collide(-5.2,-0.8,1.45,0.85); /* 鍛造爐 */
+box(1.4,0.7,0.9,new THREE.MeshBasicMaterial({color:0xff7a2c}),-5.2,0.75,-0.05);
+candle(-5.2,1.05,0.15,true);
+box(1.1,0.55,0.55,mat(null,0x4a5468,0.45),-3.4,0.62,-0.7); collide(-3.4,-0.7,0.65,0.4); /* 鐵砧 */
+box(0.7,0.5,0.7,beamMat,-3.4,0.25,-0.7);
+barrel(5.9,-0.6); barrel(5.0,0.6); box(0.95,0.95,0.95,mat(woodTex),6.0,0.48,2.2); collide(6.0,2.2,0.58,0.58);
+swordDisplay(4.2,1.8,0.5,true); swordDisplay(-4.4,2.4,-0.4,false);
+chair(-2.6,1.8,Math.PI/2); candle(0,2.5,0.8,false);
+/* 防具屋：盔甲架、盾牆、頭盔架 */
+buildScene=sceneArmor; buildName="armor";
+addLights(sceneArmor,0xc4b8e0,0.5,0.42,1.0);
+interiorShell(14,10,0xd8cce8);
+var armorNpc=shopCounter(armorPal,"防具屋","#4a3268");
+function armorStand(x,z,col){
+  box(0.14,1.5,0.14,beamMat,x,0.75,z);
+  var torso=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.52,0.95,10),mat(null,col,0.45));
+  torso.position.set(x,1.45,z); torso.castShadow=true; buildScene.add(torso);
+  var helm=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10,0,Math.PI*2,0,Math.PI*0.62),mat(null,0xb8c4dc,0.35));
+  helm.position.set(x,2.18,z); buildScene.add(helm);
+  collide(x,z,0.55,0.55);
+}
+armorStand(-4.8,-4.2,0x8a93a8); armorStand(-3.2,-4.2,0xb06a45); armorStand(3.4,-4.2,0x6a8a5c); armorStand(5.0,-4.2,0x7a6ad0);
+[-5.6,-4.2,4.2,5.6].forEach(function(sx,i){ /* 盾牆 */
+  var sh2=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.09,18),
+    mat(null,[0x8a5c34,0x7a8ab0,0xc9a13b,0x5c7a9e][i],0.45));
+  sh2.rotation.x=Math.PI/2; sh2.position.set(sx,2.35,-4.78); buildScene.add(sh2);
+});
+box(3.0,0.14,1.3,mat(woodTex),-4.7,0.9,-0.7); collide(-4.7,-0.7,1.6,0.8);
+[-5.5,-4.7,-3.9].forEach(function(hx){
+  var helm2=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,10,0,Math.PI*2,0,Math.PI*0.62),mat(null,0xb8c4dc,0.35));
+  helm2.position.set(hx,1.18,-0.7); buildScene.add(helm2);
+});
+barrel(5.9,-0.8); box(0.95,0.95,0.95,mat(woodTex),5.8,0.48,1.6); collide(5.8,1.6,0.58,0.58);
+armorStand(4.4,2.6,0xa8503c); chair(2.7,1.8,-Math.PI/2); candle(0,2.5,0.8,false);
+/* 星塵教堂：長椅、祭壇水晶、彩繪玻璃、燭台 */
+buildScene=sceneChurch; buildName="church";
+addLights(sceneChurch,0xb8c8ee,0.55,0.5,1.1);
+interiorShell(16,12,0xdde4f4);
+var churchRug=new THREE.Mesh(new THREE.PlaneGeometry(2.6,9),mat(rugTex,0x8fb8e8));
+churchRug.rotation.x=-Math.PI/2; churchRug.position.set(0,0.02,0.6); churchRug.receiveShadow=true; sceneChurch.add(churchRug);
+[-3.6,3.6].forEach(function(px){ [-1.2,1.4,4.0].forEach(function(pz){ /* 長椅 */
+  box(3.4,0.14,0.75,mat(woodTex),px,0.62,pz);
+  box(3.4,0.85,0.14,mat(woodTex),px,1.05,pz+0.42);
+  box(0.16,0.62,0.7,beamMat,px-1.55,0.31,pz); box(0.16,0.62,0.7,beamMat,px+1.55,0.31,pz);
+  collide(px,pz,1.8,0.55);
+});});
+box(3.6,1.1,1.1,mat(stoneTex),0,0.55,-4.6); collide(0,-4.6,1.95,0.7); /* 祭壇 */
+box(3.9,0.16,1.3,beamMat,0,1.18,-4.6);
+var churchCrystal=new THREE.Mesh(new THREE.OctahedronGeometry(0.5),
+  new THREE.MeshStandardMaterial({color:0xffe9a0,emissive:0xffb52e,emissiveIntensity:1.1,roughness:0.25}));
+churchCrystal.position.set(0,2.05,-4.6); sceneChurch.add(churchCrystal);
+window.__churchCrystal=churchCrystal;
+candle(-1.5,1.26,-4.6,true); candle(1.5,1.26,-4.6,true);
+[-4.8,0,4.8].forEach(function(wx,i){ /* 彩繪玻璃 */
+  var glass=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.9),
+    new THREE.MeshBasicMaterial({color:[0x7fb2ff,0xffd98a,0xff8fab][i],transparent:true,opacity:0.85}));
+  glass.position.set(wx,2.45,-5.72); buildScene.add(glass);
+  box(1.85,0.14,0.1,beamMat,wx,3.95,-5.68); box(0.12,2.9,0.08,beamMat,wx,2.45,-5.66);
+});
+var priestNpc=makeChar(priestPal); priestNpc.sprite.position.set(2.6,0,-3.6); sceneChurch.add(priestNpc.sprite);
+var priestShadow=blobShadow(); priestShadow.position.set(2.6,0.03,-3.6);
+collide(2.6,-3.6,0.55,0.45);
+var churchSign=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.9),
+  new THREE.MeshBasicMaterial({map:signTexture("星塵教堂","#2c3a6e")}));
+churchSign.position.set(-3.4,3.3,-5.68); sceneChurch.add(churchSign);
+candle(-6.8,1.4,-3.5,true); candle(6.8,1.4,-3.5,true); candle(0,2.8,1.2,false);
+
 /* ---------- 燈火鎮村莊（v0.3：圍欄平原、房舍散落、道路相通、中央廣場星塵祭壇） ---------- */
 buildScene=sceneStreet; buildName="street";
 addLights(sceneStreet,0x93a7d9,0.55,0.75,0.55);
@@ -1025,50 +1167,50 @@ function house(x,z,w,d,wallColor,roofColor,sign,doorSide,opts){ opts=opts||{};
     puff.renderOrder=14; sceneStreet.add(puff);
     smokePuffs.push({sp:puff,baseX:x+w/2-0.8,baseZ:z-0.5,phase:si*0.25+Math.random()});
   }
-  var fz=z+d/2;
-  [-w/2+0.25,w/2-0.25].forEach(function(off){ box(0.26,2.9,0.14,beamMat,x+off,1.45,fz+0.05); });
-  box(w,0.26,0.14,beamMat,x,2.55,fz+0.05);
-  box(w,0.22,0.14,beamMat,x,0.35,fz+0.05);
+  var fdir=opts.flip?-1:1; var fz=z+fdir*d/2;
+  [-w/2+0.25,w/2-0.25].forEach(function(off){ box(0.26,2.9,0.14,beamMat,x+off,1.45,fz+fdir*0.05); });
+  box(w,0.26,0.14,beamMat,x,2.55,fz+fdir*0.05);
+  box(w,0.22,0.14,beamMat,x,0.35,fz+fdir*0.05);
   [-w/4,w/4].forEach(function(off){
     if(doorSide&&Math.abs(off)<1.3) return;
     var win=new THREE.Mesh(new THREE.PlaneGeometry(0.9,1.05),
       new THREE.MeshBasicMaterial({color:0xffd98a}));
-    win.position.set(x+off,1.8,fz+0.08); sceneStreet.add(win);
-    box(1.0,0.11,0.1,beamMat,x+off,2.38,fz+0.07);
-    box(1.0,0.11,0.1,beamMat,x+off,1.22,fz+0.07);
-    box(0.08,1.05,0.06,beamMat,x+off,1.8,fz+0.1);
-    box(1.05,0.22,0.3,mat(null,0x8a5c34),x+off,1.05,fz+0.18);   /* 花箱 */
+    win.position.set(x+off,1.8,fz+fdir*0.08); sceneStreet.add(win);
+    box(1.0,0.11,0.1,beamMat,x+off,2.38,fz+fdir*0.07);
+    box(1.0,0.11,0.1,beamMat,x+off,1.22,fz+fdir*0.07);
+    box(0.08,1.05,0.06,beamMat,x+off,1.8,fz+fdir*0.1);
+    box(1.05,0.22,0.3,mat(null,0x8a5c34),x+off,1.05,fz+fdir*0.18);   /* 花箱 */
     [-0.32,0,0.32].forEach(function(fo){
       var fl=new THREE.Mesh(new THREE.SphereGeometry(0.13,8,8),
         mat(null,[0xff8fab,0xffd166,0xff6b6b][(Math.random()*3)|0]));
-      fl.position.set(x+off+fo,1.24,fz+0.2); sceneStreet.add(fl);
+      fl.position.set(x+off+fo,1.24,fz+fdir*0.2); sceneStreet.add(fl);
     });
   });
   if(doorSide){
-    box(1.3,2.2,0.16,mat(woodTex,opts.enter?0x4a3220:0x8a5c34),x,1.1,fz+0.06);
+    box(1.3,2.2,0.16,mat(woodTex,opts.enter?0x4a3220:0x8a5c34),x,1.1,fz+fdir*0.06);
     if(opts.enter){ /* 可進入：門縫暖光＋門邊燈，提示走進去 */
       var gap=new THREE.Mesh(new THREE.PlaneGeometry(0.16,2.05),
         new THREE.MeshBasicMaterial({color:0xffd98a}));
-      gap.position.set(x+0.58,1.08,fz+0.16); sceneStreet.add(gap);
+      gap.position.set(x+0.58,1.08,fz+fdir*0.16); sceneStreet.add(gap);
       [-1.05,1.05].forEach(function(lo){
         var dl=new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8),
           new THREE.MeshBasicMaterial({color:0xffd98a}));
-        dl.position.set(x+lo,2.05,fz+0.22); sceneStreet.add(dl);
+        dl.position.set(x+lo,2.05,fz+fdir*0.22); sceneStreet.add(dl);
       });
     }
     if(opts.locked){ /* 未開放：門上小牌 */
       var lockBoard=new THREE.Mesh(new THREE.PlaneGeometry(1.55,0.52),
         new THREE.MeshBasicMaterial({map:signTexture("下一章開放","#4a3a5c")}));
-      lockBoard.position.set(x,0.72,fz+0.18); sceneStreet.add(lockBoard);
+      lockBoard.position.set(x,0.72,fz+fdir*0.18); sceneStreet.add(lockBoard);
     }
     var knob=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,10),mat(null,0xf2c94c,0.35));
-    knob.position.set(x+0.44,1.05,fz+0.18); sceneStreet.add(knob);
-    box(1.9,0.16,0.85,beamMat,x,2.5,fz+0.38);
-    box(1.7,0.14,0.6,mat(stoneTex),x,0.07,fz+0.45);
+    knob.position.set(x+0.44,1.05,fz+fdir*0.18); sceneStreet.add(knob);
+    box(1.9,0.16,0.85,beamMat,x,2.5,fz+fdir*0.38);
+    box(1.7,0.14,0.6,mat(stoneTex),x,0.07,fz+fdir*0.45);
     if(sign){
       var board=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.72),
         new THREE.MeshBasicMaterial({map:signTexture(sign)}));
-      board.position.set(x,2.52,fz+0.86); sceneStreet.add(board);
+      board.position.set(x,2.52,fz+fdir*0.86); if(opts.flip)board.rotation.y=Math.PI; sceneStreet.add(board);
     }
   }
   if(opts.enter){
@@ -1077,14 +1219,14 @@ function house(x,z,w,d,wallColor,roofColor,sign,doorSide,opts){ opts=opts||{};
     var segHalf=(w/2-0.95)/2;
     collide(x-(0.95+segHalf),z,segHalf+0.08,d/2+0.08);
     collide(x+(0.95+segHalf),z,segHalf+0.08,d/2+0.08);
-    collide(x,z-d/2+0.35,w/2+0.08,0.4);
+    collide(x,z-fdir*(d/2-0.35),w/2+0.08,0.4);
   } else collide(x,z,w/2+0.08,d/2+0.08);
 }
 house(-9,-8.2,6.2,3.8,0xe8dcc2,0xa8503c,"燈火旅館",true,{enter:"inn"});
 house(9,-8.2,5.4,3.8,0xd9e2ee,0x3f7a4d,"藥草店",true,{enter:"herb"});
-house(-10,7.2,5.0,3.6,0xf0e0cc,0x6a8a4a,"武器屋",true,{locked:"weapon"});
-house(10,7.2,5.0,3.6,0xe2d2e8,0x7a4a72,"防具屋",true,{locked:"armor"});
-house(-5.5,-12.3,4.6,3.4,0xf2e6d2,0x4a6a9e,"星塵教堂",true,{locked:"church"});
+house(-10,7.2,5.0,3.6,0xf0e0cc,0x6a8a4a,"武器屋",true,{enter:"weapon",flip:true});
+house(10,7.2,5.0,3.6,0xe2d2e8,0x7a4a72,"防具屋",true,{enter:"armor",flip:true});
+house(-5.5,-12.3,4.6,3.4,0xf2e6d2,0x4a6a9e,"星塵教堂",true,{enter:"church"});
 house(5.5,-12.3,4.6,3.4,0xe6d8c8,0xb06a35,"民房",true);
 house(-15.5,-3.5,4.2,3.4,0xdce8d2,0x8a5c34,"民房",true);
 house(15.5,-3.5,4.2,3.4,0xf0dcd2,0x5c6a9e,"民房",true);
@@ -1357,7 +1499,7 @@ function rock(x,z,s){ var r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),m
 rock(-6.5,-13.5,1.0); rock(7.8,-14.5,1.15); rock(-13.5,2.5,0.85); rock(10.5,12.5,0.8);
 rock(-9.5,17.5,0.7); rock(20.5,-6.5,0.95); rock(-3.8,-16.8,0.8); rock(4.4,-16.6,0.75);
 /* 山道入口封閉：落石＋路牌（下一章開放） */
-rock(-1.3,-17.2,1.05); rock(1.1,-17.5,1.2); rock(0,-18.2,1.35);
+rock(-2.6,-17.2,1.05); rock(2.7,-17.5,1.2); rock(-4.2,-18.2,1.2); rock(4.4,-18.2,1.15); /* 山道口：落石已清，中央通道開放（劇情未到由守衛訊息擋回） */
 box(0.16,1.9,0.16,beamMat,FIELD.signX,0.95,FIELD.signZ);
 var roadSign=new THREE.Mesh(new THREE.PlaneGeometry(2.3,0.86),
   new THREE.MeshBasicMaterial({map:signTexture("星塵草原","#4a5c3a"),side:THREE.DoubleSide}));
@@ -1443,6 +1585,30 @@ function batCanvas(){
   px(24,29,3,4,"#3a2a58"); px(29,29,3,4,"#3a2a58");
   return c;
 }
+
+function wolfCanvas(){
+  var c=document.createElement("canvas"); c.width=56;c.height=38; var g=c.getContext("2d");
+  function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h);}
+  px(6,10,10,6,"#5c6478"); px(2,6,9,6,"#6e7890"); /* 尾 */
+  px(14,12,26,13,"#7d879e"); px(16,10,22,4,"#98a4bc"); px(18,23,18,4,"#d8dee8"); /* 身 */
+  px(38,6,13,13,"#7d879e"); px(40,4,4,7,"#5c6478"); px(47,4,4,7,"#5c6478"); /* 頭耳 */
+  px(49,13,7,6,"#98a4bc"); px(53,14,3,3,"#23263a"); /* 吻鼻 */
+  px(43,10,4,5,"#ffd166"); px(44,11,2,3,"#23263a");
+  px(48,19,3,5,"#ffffff"); px(52,19,3,4,"#ffffff"); /* 獠牙 */
+  px(17,26,5,10,"#5c6478"); px(26,26,5,10,"#6e7890"); px(35,26,5,10,"#5c6478");
+  px(16,35,7,3,"#3a4054"); px(25,35,7,3,"#3a4054"); px(34,35,7,3,"#3a4054");
+  return c;
+}
+function shadowSlimeCanvas(){
+  var c=document.createElement("canvas"); c.width=48;c.height=36; var g=c.getContext("2d");
+  function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h);}
+  px(20,1,3,6,"#2a1e3e"); px(26,0,3,7,"#2a1e3e");
+  px(18,7,12,4,"#160f26"); px(12,11,24,4,"#160f26"); px(8,15,32,13,"#160f26"); px(11,28,26,4,"#160f26");
+  px(20,8,8,3,"#5c448a"); px(14,12,20,3,"#46336e"); px(10,15,28,12,"#382a58"); px(13,27,22,3,"#2a1e44");
+  px(16,18,5,7,"#ff5c7a"); px(28,18,5,7,"#ff5c7a"); px(17,19,2,3,"#ffd0da"); px(29,19,2,3,"#ffd0da");
+  px(21,27,7,2,"#b79aff"); px(23,24,3,3,"#8a72c0");
+  return c;
+}
 function enemyTexture(canvas){
   var t=new THREE.CanvasTexture(canvas);
   t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; t.encoding=THREE.sRGBEncoding;
@@ -1451,19 +1617,27 @@ function enemyTexture(canvas){
 var slimeTex=enemyTexture(slimeCanvas());
 var mushroomTex=enemyTexture(mushroomCanvas());
 var batTex=enemyTexture(batCanvas());
+var wolfTex=enemyTexture(wolfCanvas());
+var shadowTex=enemyTexture(shadowSlimeCanvas());
 var ENEMY_KINDS={
   slime:{name:"星苔史萊姆",tex:slimeTex,w:1.55,h:1.16,hp:24,atk:6,exp:12,goldMin:14,goldMax:20,quest:true},
   mushroom:{name:"傘菇怪",tex:mushroomTex,w:1.45,h:1.32,hp:34,atk:8,exp:19,goldMin:18,goldMax:27,quest:false},
-  bat:{name:"星塵蝙蝠",tex:batTex,w:1.7,h:1.1,hp:20,atk:7,exp:16,goldMin:16,goldMax:24,quest:false,fly:true}
+  bat:{name:"星塵蝙蝠",tex:batTex,w:1.7,h:1.1,hp:20,atk:7,exp:16,goldMin:16,goldMax:24,quest:false,fly:true},
+  wolf:{name:"山道野狼",tex:wolfTex,w:1.85,h:1.25,hp:38,atk:10,def:3,mdef:2,agi:13,exp:26,goldMin:22,goldMax:34,quest:false},
+  shadow:{name:"影蝕史萊姆",tex:shadowTex,w:1.6,h:1.2,hp:44,atk:11,def:4,mdef:6,agi:8,exp:32,goldMin:28,goldMax:42,quest:false}
 };
 var slimes=[];
-function addEnemy(kind,x,z){
+function addEnemy(kind,x,z,sceneName){
+  sceneName=sceneName||"field";
   var k=ENEMY_KINDS[kind];
   var geo=new THREE.PlaneGeometry(k.w,k.h); geo.translate(0,k.h/2,0);
   var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:k.tex,transparent:false,alphaTest:0.5,depthTest:true,depthWrite:true,side:THREE.DoubleSide}));
-  m.position.set(x,hillH(x,z)+(k.fly?1.25:0),z); m.renderOrder=2; sceneField.add(m);
-  var sh=blobShadow(); sh.position.set(x,hillH(x,z)+0.03,z); sh.scale.set(1.35,1,1);
-  slimes.push({kind:kind,mesh:m,shadow:sh,x:x,z:z,homeX:x,homeZ:z,
+  var gy=sceneName==="field"?hillH(x,z):mountainH(x,z);
+  m.position.set(x,gy+(k.fly?1.25:0),z); m.renderOrder=2; scenes[sceneName].add(m);
+  var saveBuild=buildScene; buildScene=scenes[sceneName];
+  var sh=blobShadow(); buildScene=saveBuild;
+  sh.position.set(x,gy+0.03,z); sh.scale.set(1.35,1,1);
+  slimes.push({kind:kind,scene:sceneName,mesh:m,shadow:sh,x:x,z:z,homeX:x,homeZ:z,
     dir:Math.random()*6.28,timer:Math.random()*2,phase:Math.random()*6,alive:true,respawn:0});
 }
 addEnemy("slime",-4.5,-3.5); addEnemy("slime",4.8,-4.2); addEnemy("slime",-7.5,3.5);
@@ -1471,6 +1645,109 @@ addEnemy("slime",7.5,6.5); addEnemy("slime",0.5,-11.5); addEnemy("slime",-11,-8.
 addEnemy("mushroom",-9.5,-13); addEnemy("mushroom",10.5,-7.5);
 addEnemy("mushroom",19.5,2.5); addEnemy("mushroom",-14.5,12.5);
 addEnemy("bat",-6,-15); addEnemy("bat",8.5,11); addEnemy("bat",-16,-2);
+
+
+/* ---------- v0.7 北邊山道：落石已清，通往第一座星塵塔（塔本體 v0.8） ---------- */
+function mountainH(x,z){ /* 山道緩升：越北越高，腳貼坡面 */
+  var t=Math.max(0,Math.min(1,(16-z)/34));
+  return t*t*2.6;
+}
+buildScene=sceneMountain; buildName="mountain";
+addLights(sceneMountain,0xc8d8ee,0.6,0.95,0.3);
+var mtnGeo=new THREE.PlaneGeometry(70,64,36,32); mtnGeo.rotateX(-Math.PI/2);
+(function(){var pos=mtnGeo.attributes.position;
+  for(var i=0;i<pos.count;i++){pos.setY(i,mountainH(pos.getX(i),pos.getZ(i))-0.05);}
+  mtnGeo.computeVertexNormals();})();
+var mtnGround=new THREE.Mesh(mtnGeo,mat(grassTex,0xa8b89a));
+mtnGround.receiveShadow=true; sceneMountain.add(mtnGround);
+/* 山道土路：沿之字路徑鋪連續土面，貼合坡度 */
+(function(){
+  var pts=[[0,19],[0,12],[-5,6],[4,0],[-4,-6],[2,-12],[0,-17]];
+  var roadMat=mat(dirtTex);
+  for(var i=0;i<pts.length-1;i++){
+    var a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    var steps=Math.max(2,Math.round(len/0.75));
+    for(var j=0;j<=steps;j++){
+      var x=a[0]+(b[0]-a[0])*j/steps, z=a[1]+(b[1]-a[1])*j/steps;
+      var seg=new THREE.Mesh(new THREE.CircleGeometry(1.95,18),roadMat);
+      seg.rotation.x=-Math.PI/2;
+      seg.position.set(x,mountainH(x,z)+0.035,z);
+      seg.receiveShadow=true; sceneMountain.add(seg);
+    }
+  }
+})();
+/* 兩側岩壁/* 兩側岩壁與雪頂遠山 */
+function mtnRock(x,z,s){
+  var r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),mat(stoneTex,0x8a94a8));
+  r.position.set(x,mountainH(x,z)+s*0.45,z); r.rotation.set(x*0.7,z*0.5,x+z);
+  r.castShadow=true; r.receiveShadow=true; sceneMountain.add(r); collide(x,z,s*0.85,s*0.85);
+}
+for(var mz=-19;mz<=19;mz+=3.4){ mtnRock(-13-Math.random()*4,mz,1.6+Math.random()*1.3); mtnRock(13+Math.random()*4,mz+1.5,1.6+Math.random()*1.3); }
+mtnRock(-8,-14,1.2); mtnRock(8.5,-10,1.3); mtnRock(-9,2,1.1); mtnRock(9,8,1.2); mtnRock(-7,14,1.0);
+collide(-16,0,3,20); collide(16,0,3,20);
+(function(){
+  [[-18,-28,12,15],[0,-31,15,19],[18,-28,12,15],[-30,-12,10,12],[30,-10,10,12]].forEach(function(mm){
+    var cone=new THREE.Mesh(new THREE.ConeGeometry(mm[2],mm[3],7),
+      new THREE.MeshStandardMaterial({color:0x71809c,roughness:1,flatShading:true}));
+    cone.position.set(mm[0],mm[3]/2-0.3,mm[1]); sceneMountain.add(cone);
+    var snow=new THREE.Mesh(new THREE.ConeGeometry(mm[2]*0.36,mm[3]*0.36,7),mat(null,0xeef6ff));
+    snow.position.set(mm[0],mm[3]*0.82-0.3,mm[1]); sceneMountain.add(snow);
+  });
+})();
+/* 松樹 */
+function pine(x,z,sc){
+  var y=mountainH(x,z);
+  var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.14*sc,0.22*sc,1.1*sc,8),beamMat);
+  trunk.position.set(x,y+0.55*sc,z); trunk.castShadow=true; sceneMountain.add(trunk);
+  [[1.15,1.5],[0.9,2.25],[0.6,2.95]].forEach(function(o){
+    var cone=new THREE.Mesh(new THREE.ConeGeometry(o[0]*sc,1.5*sc,10),mat(null,0x1f5c3a));
+    cone.position.set(x,y+o[1]*sc,z); cone.castShadow=true; sceneMountain.add(cone);
+  });
+  collide(x,z,0.4*sc,0.4*sc);
+}
+[[-8,-2,1.2],[8,-5,1.1],[-9,-10,1.3],[7.5,4,1.0],[-6.5,10,1.15],[9,13,1.2],[-10,16,1.0],[6,-15,1.1],[-6,-16,1.0],[10,-14,1.25]]
+  .forEach(function(pp){pine(pp[0],pp[1],pp[2]);});
+/* 北端星塵塔遠景＋塔門封印（v0.8 開放進塔） */
+(function(){
+  var tx=0,tz=-24,ty=mountainH(0,-19);
+  var tower=new THREE.Mesh(new THREE.CylinderGeometry(3.2,4.4,17,10),mat(stoneTex,0xb8c4dc));
+  tower.position.set(tx,ty+8.5,tz); sceneMountain.add(tower);
+  var roof=new THREE.Mesh(new THREE.ConeGeometry(4.1,4.6,10),mat(null,0x2c3a6e));
+  roof.position.set(tx,ty+19.2,tz); sceneMountain.add(roof);
+  var cry=new THREE.Mesh(new THREE.OctahedronGeometry(1.15),
+    new THREE.MeshStandardMaterial({color:0x6a86b8,emissive:0x1a2c4a,emissiveIntensity:0.8,roughness:0.25}));
+  cry.position.set(tx,ty+22.6,tz); sceneMountain.add(cry); window.__towerCrystal=cry;
+  for(var wi=0;wi<5;wi++){
+    var win=new THREE.Mesh(new THREE.PlaneGeometry(0.7,1.1),new THREE.MeshBasicMaterial({color:0x2a3550}));
+    win.position.set(tx+(wi%2?1.5:-1.5),ty+4+wi*2.8,tz+3.6-wi*0.22); sceneMountain.add(win);
+  }
+  /* 塔門與影蝕封印 */
+  box(2.2,3.4,0.4,mat(woodTex,0x3a2c4a),0,mountainH(0,-18.6)+1.7,-18.6);
+  var seal=new THREE.Mesh(new THREE.CircleGeometry(1.05,24),
+    new THREE.MeshBasicMaterial({color:0x8a5fd0,transparent:true,opacity:0.55,side:THREE.DoubleSide}));
+  seal.position.set(0,mountainH(0,-18.6)+1.9,-18.35); sceneMountain.add(seal);
+  window.__towerSeal=seal;
+  collide(0,-18.6,2.6,0.7);
+  box(0.16,1.9,0.16,beamMat,2.6,mountainH(2.6,-16.8)+0.95,-16.8);
+  var tsign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,0.92),
+    new THREE.MeshBasicMaterial({map:signTexture("第一座星塵塔","#2c3a6e"),side:THREE.DoubleSide}));
+  tsign.position.set(2.6,mountainH(2.6,-16.8)+1.8,-16.8); sceneMountain.add(tsign);
+  collide(2.6,-16.8,0.3,0.3);
+})();
+/* 南口回草原路牌 */
+box(0.16,1.9,0.16,beamMat,2.4,0.95,17.6);
+var mSign=new THREE.Mesh(new THREE.PlaneGeometry(2.3,0.86),
+  new THREE.MeshBasicMaterial({map:signTexture("北邊山道","#4a5c3a"),side:THREE.DoubleSide}));
+mSign.position.set(2.4,1.72,17.6); sceneMountain.add(mSign);
+collide(2.4,17.6,0.3,0.3);
+/* 雷恩事件位置（加入前站山道中段）與跟隨角色 */
+var rainChar=makeChar(rainPal);
+rainChar.sprite.position.set(1.8,mountainH(1.8,-7),-7); sceneMountain.add(rainChar.sprite);
+var rainShadow=blobShadow(); rainShadow.position.set(1.8,mountainH(1.8,-7)+0.03,-7);
+var RAIN_EVENT={x:1.8,z:-7};
+addEnemy("wolf",-5,8,"mountain"); addEnemy("wolf",6,1,"mountain"); addEnemy("wolf",-6,-11,"mountain");
+addEnemy("shadow",5,-13.5,"mountain"); addEnemy("shadow",-4.5,-15,"mountain");
+addEnemy("bat",7,-8,"mountain");
 
 buildScene=sceneInn; buildName="inn";
 
@@ -1503,7 +1780,96 @@ var dlg=document.getElementById("dialogue"), dlgText=document.getElementById("dl
 /* ---------- 遊戲狀態、存檔、音效、劇情、戰鬥 ---------- */
 var SAVE_KEY="stardust-hero-save-v1";
 var G={lv:1,exp:0,hp:28,maxHp:28,mp:10,maxMp:10,sp:15,maxSp:30,gold:0,herbs:2,stage:0,kills:0,shard:false,lit:false,
-  chestOpened:false,muted:false,scene:"inn",x:-3.4,z:2.6,dir:"down",ended:false,questFlags:{}};
+  chestOpened:false,muted:false,scene:"inn",x:-3.4,z:2.6,dir:"down",ended:false,questFlags:{},
+  /* v0.7：隊伍、裝備 9 格、持有裝備、道具 */
+  party:{rain:{joined:false,lv:3,exp:0,hp:44,maxHp:44,mp:8,maxMp:8,sp:20,maxSp:36}},
+  equip:{amu:{head:null,body:"cloth",left:"wood-shield",right:"wood-sword",neck:"star-cloak",ring1:null,ring2:null,ring3:null,shoes:"cloth-shoes"},
+         rain:{head:"iron-helm",body:"leather",left:"wood-shield",right:"iron-sword",neck:null,ring1:null,ring2:null,ring3:null,shoes:"cloth-shoes"}},
+  owned:["wood-sword","wood-shield","cloth","star-cloak","cloth-shoes"],
+  items:{mpPotion:0}};
+/* 裝備目錄：slot 部位、bonus 屬性、price 商店價、shop 販售店、twoHand 雙手佔左右手 */
+var EQUIP_DEFS={
+  "wood-sword":{name:"木劍",icon:"⚔️",slot:"right",kind:"sword",price:0,bonus:{atk:3},desc:"旅館後院的練習劍。"},
+  "iron-sword":{name:"鐵劍",icon:"⚔️",slot:"right",kind:"sword",price:120,shop:"weapon",bonus:{atk:7},desc:"武器屋招牌單手劍，平衡好上手。"},
+  "knight-sword":{name:"騎士劍",icon:"🗡️",slot:"right",kind:"sword",price:300,shop:"weapon",bonus:{atk:12,agi:1},desc:"騎士團制式劍，劍身刻著星紋。"},
+  "wood-great":{name:"木製大劍",icon:"🗡️",slot:"right",kind:"great",twoHand:true,price:90,shop:"weapon",bonus:{atk:9,agi:-1},desc:"雙手大劍入門款，威力強但不能拿盾。"},
+  "iron-great":{name:"鐵製大劍",icon:"🗡️",slot:"right",kind:"great",twoHand:true,price:260,shop:"weapon",bonus:{atk:16,agi:-2},desc:"沉重的雙手大劍，崩山劈威力驚人。"},
+  "wood-shield":{name:"木盾",icon:"🛡️",slot:"left",kind:"shield",price:0,bonus:{def:3},desc:"輕便木盾，可用盾擊。"},
+  "iron-shield":{name:"鐵盾",icon:"🛡️",slot:"left",kind:"shield",price:140,shop:"armor",bonus:{def:6,mdef:2},desc:"堅固鐵盾，防禦姿態更可靠。"},
+  "cloth":{name:"布衣",icon:"👕",slot:"body",price:0,bonus:{def:2},desc:"輕便好走動。"},
+  "leather":{name:"皮甲",icon:"🦺",slot:"body",price:110,shop:"armor",bonus:{def:5,agi:1},desc:"輕便皮甲，山道冒險合適。"},
+  "chain":{name:"鎖子甲",icon:"⛓️",slot:"body",price:280,shop:"armor",bonus:{def:9,mdef:3,agi:-1},desc:"騎士愛用的鎖子甲，防禦優秀。"},
+  "cloth-hood":{name:"布頭巾",icon:"🧢",slot:"head",price:50,shop:"armor",bonus:{def:1,mdef:2},desc:"柔軟頭巾，魔法防禦小幅提升。"},
+  "iron-helm":{name:"鐵頭盔",icon:"⛑️",slot:"head",price:130,shop:"armor",bonus:{def:4},desc:"堅固頭盔，保護頭部。"},
+  "star-cloak":{name:"星紋披風",icon:"✦",slot:"neck",price:0,bonus:{matk:3,mdef:2},desc:"守塔人後代的證明，星塵之力增強。"},
+  "power-neck":{name:"力量項鍊",icon:"📿",slot:"neck",price:180,shop:"armor",bonus:{atk:3},desc:"刻著力量符文的項鍊。"},
+  "guard-neck":{name:"守護項鍊",icon:"📿",slot:"neck",price:180,shop:"church",bonus:{def:2,mdef:3},desc:"教堂祝福過的守護項鍊。"},
+  "ring-power":{name:"力量戒指",icon:"💍",slot:"ring",price:150,shop:"weapon",bonus:{atk:2},desc:"攻擊力 +2。"},
+  "ring-guard":{name:"守護戒指",icon:"💍",slot:"ring",price:150,shop:"armor",bonus:{def:2,mdef:1},desc:"防禦力 +2、魔法防禦 +1。"},
+  "ring-luck":{name:"幸運戒指",icon:"🍀",slot:"ring",price:150,shop:"church",bonus:{luck:4},desc:"幸運 +4，致命與掉落提升。"},
+  "ring-magic":{name:"魔力戒指",icon:"🔮",slot:"ring",price:150,shop:"church",bonus:{magic:3,matk:2},desc:"魔法力 +3、魔法攻擊 +2。"},
+  "cloth-shoes":{name:"布鞋",icon:"👟",slot:"shoes",price:0,bonus:{agi:1},desc:"走路輕快的布鞋。"},
+  "swift-shoes":{name:"疾風靴",icon:"🥾",slot:"shoes",price:160,shop:"armor",bonus:{agi:4,luck:1},desc:"敏捷大幅提升，出手更快。"}
+};
+var SLOT_DEFS=[["head","頭部","🎩"],["body","身體","👕"],["left","左手","🛡️"],["right","右手","⚔️"],
+  ["neck","項鍊","📿"],["ring1","戒指①","💍"],["ring2","戒指②","💍"],["ring3","戒指③","💍"],["shoes","鞋子","👟"]];
+var STAT_DEFS=[["atk","攻擊力","⚔️","物理傷害基準"],["def","防禦力","🛡️","物理減傷"],
+  ["magic","魔法力","🔮","MP 上限與異常成功率"],["matk","魔法攻擊力","✦","魔法傷害與回復量"],
+  ["mdef","魔法防禦力","🌙","魔法減傷"],["agi","敏捷度","💨","出手、迴避、逃跑"],
+  ["luck","幸運","🍀","致命一擊與掉落"]];
+function charData(id){ return id==="rain"?G.party.rain:G; }
+function baseStats(id){
+  var d=charData(id), lv=d.lv;
+  if(id==="rain")return{atk:13+2.4*(lv-1),def:9+1.9*(lv-1),magic:4+0.5*(lv-1),matk:5+0.6*(lv-1),
+    mdef:7+1.4*(lv-1),agi:8+1.0*(lv-1),luck:7+0.9*(lv-1)};
+  return{atk:12+2.2*(lv-1),def:7+1.6*(lv-1),magic:8+1.2*(lv-1),matk:11+1.8*(lv-1),
+    mdef:6+1.2*(lv-1),agi:9+1.2*(lv-1),luck:6+0.8*(lv-1)};
+}
+function equipBonus(id){
+  var out={atk:0,def:0,magic:0,matk:0,mdef:0,agi:0,luck:0};
+  var eq=G.equip[id]||{};
+  SLOT_DEFS.forEach(function(sd){
+    var item=EQUIP_DEFS[eq[sd[0]]]; if(!item)return;
+    Object.keys(item.bonus).forEach(function(k){out[k]+=item.bonus[k];});
+  });
+  return out;
+}
+function charStats(id){
+  var base=baseStats(id),bon=equipBonus(id),out={};
+  Object.keys(base).forEach(function(k){out[k]=Math.max(1,Math.round(base[k]+bon[k]));});
+  if(id==="amu"&&weaponKind(id)==="twohand")out.agi=Math.max(1,Math.round(out.agi*0.85));
+  var d=charData(id);
+  out.power=Math.round(out.atk+out.def+out.matk+out.mdef+out.agi*0.8+out.luck*0.6+out.magic*0.5
+    +d.maxHp/4+d.maxMp/2+d.maxSp/3);
+  out.base=base; out.bonus=bon;
+  return out;
+}
+function weaponKind(id){
+  var item=EQUIP_DEFS[(G.equip[id]||{}).right];
+  if(!item)return null;
+  return item.twoHand?"twohand":"onehand";
+}
+function hasShield(id){
+  var item=EQUIP_DEFS[(G.equip[id]||{}).left];
+  return !!(item&&item.kind==="shield");
+}
+function ensureDefaults(){
+  if(!G.party||typeof G.party!=="object")G.party={};
+  if(!G.party.rain)G.party.rain={joined:false,lv:3,exp:0,hp:44,maxHp:44,mp:8,maxMp:8,sp:20,maxSp:36};
+  if(!G.equip||typeof G.equip!=="object")G.equip={};
+  var defEq={amu:{head:null,body:"cloth",left:"wood-shield",right:"wood-sword",neck:"star-cloak",ring1:null,ring2:null,ring3:null,shoes:"cloth-shoes"},
+    rain:{head:"iron-helm",body:"leather",left:"wood-shield",right:"iron-sword",neck:null,ring1:null,ring2:null,ring3:null,shoes:"cloth-shoes"}};
+  ["amu","rain"].forEach(function(id){
+    if(!G.equip[id])G.equip[id]=defEq[id];
+    SLOT_DEFS.forEach(function(sd){ if(G.equip[id][sd[0]]===undefined)G.equip[id][sd[0]]=defEq[id][sd[0]]; });
+  });
+  if(!Array.isArray(G.owned))G.owned=["wood-sword","wood-shield","cloth","star-cloak","cloth-shoes"];
+  if(!G.items||typeof G.items!=="object")G.items={mpPotion:0};
+  if(typeof G.items.mpPotion!=="number")G.items.mpPotion=0;
+  if(typeof CHARACTERS!=="undefined"){
+    var rc=charById("rain"); if(rc)rc.joined=!!G.party.rain.joined;
+  }
+}
 /* 異常狀態（戰鬥內回合數）：中毒每回合扣血、麻痺機率不能動、睡眠跳過回合、防禦降低受傷增加 */
 var heroStatus={poison:0,paralysis:0,sleep:0,defDown:0};
 function clearHeroStatus(){heroStatus={poison:0,paralysis:0,sleep:0,defDown:0};}
@@ -1513,7 +1879,10 @@ var hudEl=document.getElementById("hud"),questEl=document.getElementById("quest"
 function toast(msg){toastEl.textContent=msg;toastEl.style.display="block";
   clearTimeout(toast._t);toast._t=setTimeout(function(){toastEl.style.display="none";},2200);}
 function questText(){return ["任務：找旅館老闆娘說話","任務：到廣場找村長","任務：出鎮打倒史萊姆 "+Math.min(G.kills,3)+"/3，取得星塵碎片",
-  "任務：回廣場星塵祭壇點亮結界","序章完成：結界已恢復"][G.stage]||"";}
+  "任務：回廣場星塵祭壇點亮結界","任務：回廣場找村長，聽第一章的消息",
+  "第一章：出鎮往北，經草原山道前往第一座星塵塔",
+  "第一章：山道深處有打鬥聲，快去看看",
+  "第一章上半完成：前往塔門調查影蝕封印（v0.8 進塔）"][G.stage]||"";}
 function updateHUD(){gold=G.gold;chestOpened=G.chestOpened;goldEl.textContent="🪙 "+G.gold;
   hudEl.innerHTML="<b>阿姆 Lv."+G.lv+"</b>　🪙 "+G.gold+"　🌿 "+G.herbs+(G.shard?"　✦ 碎片":"")+
    "<br>HP "+Math.max(0,G.hp)+"/"+G.maxHp+"<div class='bar'><i style='width:"+Math.max(0,G.hp/G.maxHp*100)+"%'></i></div>"+
@@ -1537,6 +1906,7 @@ function loadGame(manual){try{var raw=localStorage.getItem(SAVE_KEY);if(!raw){if
   if(typeof G.sp!=="number")G.sp=15; if(typeof G.maxSp!=="number")G.maxSp=30;
   G.sp=Math.max(0,Math.min(G.maxSp,G.sp));
   if(!G.questFlags||typeof G.questFlags!=="object")G.questFlags={};
+  ensureDefaults();
   gold=G.gold;chestOpened=G.chestOpened;applyCrystal();updateHUD();
   if(scenes[G.scene]){setSceneImmediate(G.scene,G.x,G.z,G.dir);
     if(blocked(G.x,G.z,G.scene)){var sp=SCENE_SPAWN[G.scene];setSceneImmediate(G.scene,sp[0],sp[1],sp[2]);}}
@@ -1600,6 +1970,13 @@ function nearestInteract(){var p=hero.sprite.position;
     if(Math.hypot(p.x-n.x,p.z-n.z)<2.6)return{kind:"npc",label:"💬 對話",sprite:npc.sprite};}
   else if(current==="herb"){var sn=shopNpc.sprite.position;
     if(Math.hypot(p.x-sn.x,p.z-sn.z)<2.6)return{kind:"shop",label:"🌿 買藥草",sprite:shopNpc.sprite};}
+  else if(current==="weapon"){var wn=weaponNpc.sprite.position;
+    if(Math.hypot(p.x-wn.x,p.z-wn.z)<2.6)return{kind:"weaponShop",label:"⚔️ 買武器",sprite:weaponNpc.sprite};}
+  else if(current==="armor"){var an=armorNpc.sprite.position;
+    if(Math.hypot(p.x-an.x,p.z-an.z)<2.6)return{kind:"armorShop",label:"🛡️ 買防具",sprite:armorNpc.sprite};}
+  else if(current==="church"){var pn=priestNpc.sprite.position;
+    if(Math.hypot(p.x-pn.x,p.z-pn.z)<2.8)return{kind:"priest",label:"✦ 祈禱",sprite:priestNpc.sprite};
+    if(Math.hypot(p.x-0,p.z+4.6)<2.8)return{kind:"churchAltar",label:"✦ 祭壇",x:0,z:-4.6};}
   else if(current==="attic"){if(Math.hypot(p.x-CHEST.x,p.z-CHEST.z)<2.2)
     return{kind:"chest",label:"🎁 開寶箱",x:CHEST.x,z:CHEST.z};}
   else if(current==="street"){
@@ -1610,9 +1987,9 @@ function nearestInteract(){var p=hero.sprite.position;
     cand.push({kind:"crystal",label:G.stage===3?"✦ 點亮結界":"🔍 星塵祭壇",x:VIL.altarX,z:VIL.altarZ});
     cand.push({kind:"enterInn",label:"🚪 進入旅館",x:-9,z:-6.3});
     cand.push({kind:"enterHerb",label:"🚪 進入藥草店",x:9,z:-6.3});
-    cand.push({kind:"lockedWeapon",label:"🔒 武器屋",x:-10,z:9.0});
-    cand.push({kind:"lockedArmor",label:"🔒 防具屋",x:10,z:9.0});
-    cand.push({kind:"lockedChurch",label:"🔒 星塵教堂",x:-5.5,z:-10.6});
+    cand.push({kind:"enterWeapon",label:"🚪 進入武器屋",x:-10,z:5.4});
+    cand.push({kind:"enterArmor",label:"🚪 進入防具屋",x:10,z:5.4});
+    cand.push({kind:"enterChurch",label:"🚪 進入星塵教堂",x:-5.5,z:-10.6});
     var best=null,bd=2.9;cand.forEach(function(c){var tx=c.sprite?c.sprite.position.x:c.x,tz=c.sprite?c.sprite.position.z:c.z;
       var d=Math.hypot(p.x-tx,p.z-tz);
       if(c.kind.indexOf("enter")===0||c.kind.indexOf("locked")===0)d*=0.5;  /* 門口互動優先於路人 */
@@ -1622,8 +1999,16 @@ function nearestInteract(){var p=hero.sprite.position;
   else if(current==="field"){
     if(Math.hypot(p.x-FIELD.signX,p.z-FIELD.signZ)<2.6)
       return{kind:"sign",label:"🪧 看路牌",x:FIELD.signX,z:FIELD.signZ};}
+  else if(current==="mountain"){
+    if(!G.party.rain.joined&&Math.hypot(p.x-RAIN_EVENT.x,p.z-RAIN_EVENT.z)<2.8)
+      return{kind:"rainEvent",label:"⚔️ 幫忙戰鬥",x:RAIN_EVENT.x,z:RAIN_EVENT.z};
+    if(Math.hypot(p.x-0,p.z+18.6)<3.2)
+      return{kind:"towerGate",label:"🔍 塔門封印",x:0,z:-18.6};
+    if(Math.hypot(p.x-2.4,p.z-17.6)<2.6)
+      return{kind:"mSign",label:"🪧 看路牌",x:2.4,z:17.6};}
   return null;}
 function restAtInn(){var cost=G.gold>=10?10:0;G.gold-=cost;G.hp=G.maxHp;G.mp=G.maxMp;G.sp=G.maxSp;
+  if(G.party.rain.joined){var rd=G.party.rain;rd.hp=rd.maxHp;rd.mp=rd.maxMp;rd.sp=rd.maxSp;}
   clearHeroStatus();updateHUD();sfx("heal");
   openPages([{name:"旅館老闆娘",text:(cost?"收你 10 金幣。":"這次不收錢，鎮子還靠你呢。")+"好好睡一覺吧，喵。"},
     {name:"系統",text:"HP、MP、SP 全回復，異常狀態也解除了！"}],function(){saveGame(false);});}
@@ -1635,18 +2020,90 @@ function lightBarrier(){G.stage=4;G.lit=true;applyCrystal();updateHUD();sfx("lig
       G.ended=true;saveGame(false);
       document.getElementById("endingStats").innerHTML="<p>等級 Lv."+G.lv+"　金幣 "+G.gold+"　打倒史萊姆 "+G.kills+" 隻</p>";
       document.getElementById("ending").style.display="flex";});}
+
+function shopDialog(shopId,keeper,greet){
+  var goods=Object.keys(EQUIP_DEFS).filter(function(id){return EQUIP_DEFS[id].shop===shopId;});
+  var choices=goods.map(function(id){
+    var it=EQUIP_DEFS[id], owned=G.owned.indexOf(id)>=0;
+    var bon=Object.keys(it.bonus).map(function(k){
+      var nm={atk:"攻擊",def:"防禦",magic:"魔法力",matk:"魔法攻擊",mdef:"魔法防禦",agi:"敏捷",luck:"幸運"}[k];
+      return nm+(it.bonus[k]>0?"+":"")+it.bonus[k];}).join(" ");
+    return{label:it.icon+" "+it.name+" "+it.price+"金幣（"+bon+"）"+(owned?"・已持有":""),
+      action:function(){
+        if(owned){openDlg(keeper,"「"+it.name+"」你已經有了，在選單裝備頁換裝吧。",function(){shopDialog(shopId,keeper,greet);});return;}
+        if(G.gold<it.price){openDlg(keeper,"金幣不夠喔，這件要 "+it.price+" 金幣。打倒山道怪物可以賺金幣。",function(){shopDialog(shopId,keeper,greet);});return;}
+        G.gold-=it.price; G.owned.push(id); G.questFlags.shopBought=true;
+        updateHUD(); sfx("coin");
+        openDlg(keeper,"買下了「"+it.name+"」！到選單裝備頁就能換上。",function(){saveGame(false);shopDialog(shopId,keeper,greet);});
+      }};
+  });
+  if(shopId==="church"){
+    choices.push({label:"🧪 魔力藥水 20金幣（回復 MP 12）",action:function(){
+      if(G.gold<20){openDlg(keeper,"金幣不夠喔。",function(){shopDialog(shopId,keeper,greet);});return;}
+      G.gold-=20;G.items.mpPotion++;updateHUD();sfx("coin");
+      openDlg(keeper,"買下了魔力藥水，現在有 "+G.items.mpPotion+" 瓶。",function(){saveGame(false);shopDialog(shopId,keeper,greet);});}});
+  }
+  choices.push({label:"離開",action:function(){}});
+  openDlg(keeper,greet+"（持有金幣 "+G.gold+"）",null,choices);
+}
+function churchPray(){
+  openDlg("神父","星塵的光輝與你同在。要在教堂祈禱嗎？回復全隊並解除異常，還能存檔。",null,[
+    {label:"✦ 祈禱（全回復＋解異常）",action:function(){
+      G.hp=G.maxHp;G.mp=G.maxMp;G.sp=G.maxSp;
+      if(G.party.rain.joined){var rd=G.party.rain;rd.hp=rd.maxHp;rd.mp=rd.maxMp;rd.sp=rd.maxSp;}
+      clearHeroStatus();updateHUD();sfx("heal");
+      openDlg("神父","願星塵守護你們的旅途。全隊回復了！",function(){saveGame(false);});}},
+    {label:"🛍️ 看教堂用品",action:function(){shopDialog("church","神父","教堂販售祝福飾品與魔力藥水。");}},
+    {label:"💾 存檔",action:function(){saveGame(true);openDlg("神父","已為你們記錄旅途。");}},
+    {label:"離開",action:function(){}}]);
+}
+var rainEventStarted=false;
+function joinRain(){
+  G.party.rain.joined=true; G.stage=7; ensureDefaults();
+  var rc=charById("rain"); if(rc)rc.joined=true;
+  updateHUD(); sfx("level"); saveGame(false);
+  openPages([
+    {name:"小騎士雷恩",text:"呼……謝謝你。我是守護星塵塔的騎士團見習騎士，雷恩。"},
+    {name:"雷恩",text:"塔被影蝕侵蝕了，騎士團和我失散，塔門也被封印封住。一個人我打不開。"},
+    {name:"阿姆",text:"我是燈火鎮的阿姆，剛點亮結界。我們一起去第一座星塵塔吧！"},
+    {name:"雷恩",text:"好！我的盾保護你。雷恩加入隊伍了！（技能型：挑釁、守護、盾擊，不能用魔法）"},
+    {name:"系統",text:"前往北端塔門調查影蝕封印。進塔將於下一版開放，先在山道練等、回鎮整備裝備吧。"}]);
+}
+function startRainEvent(){
+  if(rainEventStarted||G.party.rain.joined)return;
+  rainEventStarted=true; if(G.stage<6)G.stage=6; updateHUD();
+  openPages([
+    {name:"？？？",text:"站住！影蝕的爪牙，休想再靠近星塵塔！"},
+    {name:"系統",text:"山道深處，一名小騎士正被野狼與影蝕史萊姆圍攻！"},
+    {name:"阿姆",text:"我來幫你！"}],function(){
+      battleOnVictory=function(){rainEventStarted=false;joinRain();};
+      battleOnFlee=function(){rainEventStarted=false;toast("小騎士還在苦戰，快回去幫忙！");};
+      startBattle({kind:"wolf",scene:"mountain",x:RAIN_EVENT.x,z:RAIN_EVENT.z,alive:true,mesh:rainChar.sprite,shadow:rainShadow,respawn:0},
+        ["wolf","shadow","wolf"]);
+    });
+}
 function tryTalk(){if(battleActive)return;if(dlgOpen){advanceDlg();return;}if(switching)return;
   var t=nearestInteract();if(!t)return;var p=hero.sprite.position;
   var tx=t.sprite?t.sprite.position.x:t.x,tz=t.sprite?t.sprite.position.z:t.z;
   hero.dir=Math.abs(tx-p.x)>Math.abs(tz-p.z)?(tx>p.x?"right":"left"):(tz>p.z?"down":"up");
   if(t.kind==="enterInn"){switchScene("inn",-3,5.1,"up");return;}
   if(t.kind==="enterHerb"){switchScene("herb",0,3.0,"up");return;}
-  if(t.kind==="lockedWeapon"){openDlg("武器屋","門上掛著「下一章開放」。裡面傳來打鐵聲，老闆正在趕製新劍。");return;}
-  if(t.kind==="lockedArmor"){openDlg("防具屋","門上掛著「下一章開放」。櫥窗裡陳列著皮甲與鐵盾，看起來很可靠。");return;}
-  if(t.kind==="lockedChurch"){openDlg("星塵教堂","教堂大門緊閉，門上掛著「下一章開放」。彩繪玻璃透出柔和的星光。");return;}
-  if(t.kind==="weaponFan"){openDlg("鎮民","武器屋老闆說，下一章就能買到鐵劍了，我每天都來門口看。");return;}
-  if(t.kind==="armorFan"){openDlg("鎮民","防具屋的皮甲很輕便，下一章開門我要第一個去試穿。");return;}
-  if(t.kind==="churchFan"){openDlg("鎮民","星塵教堂的神父去朝聖了，下一章回來就能進去祈禱、解除異常狀態。");return;}
+  if(t.kind==="enterWeapon"){switchScene("weapon",0,3.0,"up");return;}
+  if(t.kind==="enterArmor"){switchScene("armor",0,3.0,"up");return;}
+  if(t.kind==="enterChurch"){switchScene("church",0,4.2,"up");return;}
+  if(t.kind==="weaponShop"){shopDialog("weapon","武器屋老闆","歡迎！單手劍配盾穩健，雙手大劍威力強但拿不了盾，選你喜歡的流派。");return;}
+  if(t.kind==="armorShop"){shopDialog("armor","防具屋老闆娘","歡迎光臨！頭盔、鎧甲、盾、鞋子、飾品都有，試穿不用錢。");return;}
+  if(t.kind==="priest"){churchPray();return;}
+  if(t.kind==="churchAltar"){openDlg("星塵祭壇","祭壇水晶散發柔和星光，祈禱能回復並解除異常。");return;}
+  if(t.kind==="rainEvent"){startRainEvent();return;}
+  if(t.kind==="towerGate"){
+    if(G.stage>=7)openDlg("塔門封印","紫色影蝕封印封住塔門，雷恩說需要騎士團的星塵鑰匙。進塔將於下一版開放，先整備裝備、練等吧。");
+    else openDlg("塔門封印","塔門被紫色封印封住，散發不祥氣息。");
+    return;}
+  if(t.kind==="mSign"){openDlg("路牌","「北邊山道 —— 第一座星塵塔」南邊回星塵草原與燈火鎮。山道有野狼與影蝕史萊姆，小心！");return;}
+  if(t.kind==="weaponFan"){openDlg("鎮民","武器屋開門了！鐵劍和雙手大劍都好帥，你選哪種流派？");return;}
+  if(t.kind==="armorFan"){openDlg("鎮民","防具屋的皮甲很輕便，我剛買了一件，你也去看看。");return;}
+  if(t.kind==="churchFan"){openDlg("鎮民","神父回來了，教堂可以祈禱回復、解除異常，還能存檔。");return;}
   if(t.kind==="chest"){if(!chestOpened){chestOpened=true;G.chestOpened=true;G.questFlags.chest=true;G.gold+=50;updateHUD();sfx("coin");
       openDlg("寶箱","寶箱裡有 50 金幣！（金幣 +50）",function(){saveGame(false);});}
     else openDlg("寶箱","寶箱是空的。");return;}
@@ -1665,7 +2122,14 @@ function tryTalk(){if(battleActive)return;if(dlgOpen){advanceDlg();return;}if(sw
         {name:"村長",text:"從南邊鎮口出去，碰到怪物就會開戰。傘菇怪比較強，先打史萊姆。藥草店在廣場東北邊，走進門就能買藥草。"}],function(){saveGame(false);});}
     else if(G.stage===2)openDlg("村長","打倒史萊姆 "+Math.min(G.kills,3)+"/3 隻，取得星塵碎片後回廣場祭壇這裡。");
     else if(G.stage===3)openDlg("村長","你拿到星塵碎片了！快到廣場中央的星塵祭壇前點亮它。");
-    else openDlg("村長","結界恢復後，商隊明天就能進鎮了。謝謝你，阿姆。");return;}
+    else if(G.stage===4){G.stage=5;updateHUD();
+      openPages([{name:"村長",text:"阿姆，結界恢復後，北邊山道的落石已經清開了。"},
+        {name:"村長",text:"但第一座星塵塔還熄著，影蝕正在蔓延。拜託你前往星塵塔，查明真相。"},
+        {name:"村長",text:"出鎮往北穿過草原，山道入口就在北邊。武器屋、防具屋、教堂都開門了，出發前先整備裝備。"},
+        {name:"阿姆",text:"交給我吧！第一章，前往星塵塔！"}],function(){saveGame(false);});}
+    else if(G.stage===5)openDlg("村長","北邊山道已開放。整備好裝備就出發吧，山道有野狼與影蝕史萊姆。");
+    else if(G.stage===6)openDlg("村長","山道深處好像有打鬥聲，快去看看！");
+    else openDlg("村長","雷恩是可靠的騎士，你們一起去星塵塔，我放心多了。塔門封印的事，下一版再想辦法。");return;}
   if(t.kind==="shop"){openDlg("藥草店店員","歡迎光臨藥草店！藥草一株 12 金幣，戰鬥中回復 HP 18 並解毒。",null,[
     {label:"🌿 買藥草（12 金幣）",action:function(){
       if(G.gold>=12){G.gold-=12;G.herbs++;G.questFlags.herbBought=true;
@@ -1681,8 +2145,9 @@ function tryTalk(){if(battleActive)return;if(dlgOpen){advanceDlg();return;}if(sw
   if(t.kind==="citizenB"){openDlg("鎮民",G.lit?"今晚可以安心看星星了。":"聽說村外史萊姆身上有星塵碎片，是真的嗎？");return;}
   if(t.kind==="citizenC"){openDlg("鎮民",G.lit?"祭壇的水晶好漂亮，謝謝你！":"廣場祭壇的水晶熄了，大家都聚在這裡等消息……");return;}
   if(t.kind==="guard"){openDlg("鎮口守衛",G.stage<2?"結界還沒恢復，先去廣場找村長確認任務再出鎮吧。":
-    (G.lit?"結界恢復了，路上小心，星塵草原那邊還封著。":"鎮外草原怪物不少，藥草帶夠再出發。"));return;}
-  if(t.kind==="sign"){openDlg("路牌","「星塵草原 —— 第一座星塵塔方向」山道被落石封住了，下一章開放後就能通過。");return;}
+    (G.stage>=5?"北邊山道落石清開了，前往星塵塔路上小心！":(G.lit?"結界恢復了，先去廣場找村長，他有第一章的消息。":"鎮外草原怪物不少，藥草帶夠再出發。")));return;}
+  if(t.kind==="sign"){openDlg("路牌",G.stage>=5?"「星塵草原 —— 第一座星塵塔方向」落石已清，往北進入山道。山道有野狼與影蝕史萊姆！"
+    :"「星塵草原 —— 第一座星塵塔方向」山道落石還在清理，先回廣場找村長。");return;}
 }
 talkBtn.addEventListener("click",tryTalk);
 dlg.addEventListener("click",function(){if(dlgOpen)advanceDlg();});
@@ -1698,14 +2163,15 @@ var battleEl=document.getElementById("battle"),battleLog=document.getElementById
   dmgHeroEl=document.getElementById("dmgHero"),
   orbEl=document.getElementById("orbFx"),fxLayer=document.getElementById("fxLayer"),
   shieldEl=document.getElementById("shieldFx"),slashEl=document.getElementById("slashFx");
-function heroBattleCanvas(pose){
+function heroBattleCanvas(pose,rain){
+  var CAPE=rain?"#d8732e":CAPE,CAPE2=rain?"#9a4a1c":CAPE2,HAIR=rain?"#b85c28":HAIR,HAIR2=rain?"#d8732e":HAIR2;
   var c=document.createElement("canvas"); c.width=56;c.height=72; var g=c.getContext("2d");
   function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h);}
   var dead=pose==="dead", hurt=pose==="hurt", atk=pose==="attack", cast=pose==="cast", def=pose==="defend";
   var oy=dead?26:(hurt?3:0);
   /* 斗篷 */
-  px(14,30+oy,10,34,"#2f5fd0"); px(14,58+oy,10,6,"#1e3f8f");
-  if(!dead){ px(24,32+oy,6,28,"#2f5fd0"); }
+  px(14,30+oy,10,34,CAPE); px(14,58+oy,10,6,CAPE2);
+  if(!dead){ px(24,32+oy,6,28,CAPE); }
   /* 腿與靴 */
   if(dead){ px(26,58,16,7,"#3a4468"); px(40,58,7,8,"#4a3220"); }
   else{
@@ -1717,7 +2183,7 @@ function heroBattleCanvas(pose){
   px(29,32+oy,4,4,"#ffe27a"); px(28,33+oy,6,2,"#ffe27a");
   /* 頭臉（朝右） */
   px(24,8+oy,16,18,"#ffd9b3");
-  px(22,4+oy,20,8,"#5a3a22"); px(22,10+oy,5,14,"#5a3a22"); px(36,4+oy,6,5,"#6e4a2c");
+  px(22,4+oy,20,8,HAIR); px(22,10+oy,5,14,HAIR); px(36,4+oy,6,5,HAIR2);
   if(dead){ px(33,15+oy,5,2,"#23263a"); px(35,13+oy,2,6,"#23263a"); }
   else{ px(34,15+oy,3,5,"#23263a"); px(35,16+oy,1,2,"#fff"); }
   px(36,21+oy,4,2,"rgba(255,150,150,.8)");
@@ -1742,12 +2208,17 @@ function heroBattleCanvas(pose){
     px(17,30+oy,6,15,"#e8ecf4"); px(17,44+oy,6,6,"#ffd9b3");
     px(10,36+oy,9,20,"#7a8ab0"); px(12,38+oy,5,16,"#a8b8d8");
   }
+  if(rain){px(24,0+oy,14,5,"#d8732e");px(22,8+oy,20,3,"#a8b8d8");px(29,32+oy,4,4,"#ffd166");}
   return c.toDataURL();
 }
 var HERO_POSES={idle:heroBattleCanvas("idle"),attack:heroBattleCanvas("attack"),
   cast:heroBattleCanvas("cast"),defend:heroBattleCanvas("defend"),
   hurt:heroBattleCanvas("hurt"),dead:heroBattleCanvas("dead")};
+var RAIN_POSES={idle:heroBattleCanvas("idle",true),attack:heroBattleCanvas("attack",true),
+  cast:heroBattleCanvas("cast",true),defend:heroBattleCanvas("defend",true),
+  hurt:heroBattleCanvas("hurt",true),dead:heroBattleCanvas("dead",true)};
 heroImg.src=HERO_POSES.idle;
+document.getElementById("rainBattle").src=RAIN_POSES.idle;
 function drawBattleBg(kind){
   var cv=document.getElementById("battleBg"), W=window.innerWidth, H=window.innerHeight;
   cv.width=W; cv.height=H;
@@ -1834,10 +2305,10 @@ function showDmgAt(el,txt,color){
 /* 多敵人戰鬥 v0.4：1-4 隻敵人（飛行浮空/地面站位錯落）、我方預留 4 人站位、
    攻擊/星塵彈選目標、星塵雨全體、敵人逐隻行動、獎勵依隻數累計 */
 var enemies=[], targetIdx=0, pendingCmd=null, battleRewards=null;
-var ENEMY_SLOTS={1:[[66,52]],2:[[58,46],[76,58]],3:[[52,44],[68,56],[84,44]],
-  4:[[48,42],[63,54],[78,42],[88,58]]};
+var ENEMY_SLOTS={1:[[66,44]],2:[[58,40],[76,50]],3:[[52,38],[68,48],[84,38]],
+  4:[[48,36],[63,47],[78,36],[88,50]]};
 /* 我方站位系統：目前 1 人（阿姆），預留同伴 3 格（未來章節加入） */
-var ENEMY_SLOTS_P={1:[[64,48]],2:[[54,42],[80,54]],3:[[46,38],[68,50],[87,38]],
+var ENEMY_SLOTS_P={1:[[64,40]],2:[[54,36],[80,46]],3:[[46,32],[68,43],[87,32]],
   4:[[42,36],[62,48],[80,36],[89,54]]};
 var PARTY_SLOTS=[[16,62],[10,50],[22,50],[13,74]];
 /* 站位格只在角色實際加入後才繪製，未加入者不顯示、不劇透 */
@@ -1848,75 +2319,108 @@ var AILMENTS={
   sleep:{icon:"💤",name:"睡眠",cls:"ail-sleep"},
   defDown:{icon:"🛡️↓",name:"防禦降低",cls:"ail-defDown"}
 };
-function ailmentChips(){
+function ailmentChips(status){
+  status=status||heroStatus;
   var out=[];
   Object.keys(AILMENTS).forEach(function(k){
-    if(heroStatus[k]>0)out.push("<span class='ailChip "+AILMENTS[k].cls+"'>"+
-      AILMENTS[k].icon+" "+AILMENTS[k].name+" ×"+heroStatus[k]+"</span>");
+    if(status[k]>0)out.push("<span class='ailChip "+AILMENTS[k].cls+"'>"+
+      AILMENTS[k].icon+" "+AILMENTS[k].name+" ×"+status[k]+"</span>");
   });
   return out.length?out.join(""):"<span style='color:#9fe8a8;font-size:11px'>狀態正常</span>";
 }
+/* v0.7 雙人戰鬥：隊員依序下指令，屬性公式、劍技動作、異常與控制 */
+var battleParty=[], actorIdx=0, battleOnVictory=null, battleOnFlee=null;
+var tauntTurns=0, guardActive=false;
+var rainStatus={poison:0,paralysis:0,sleep:0,defDown:0};
+function partyMembers(){
+  var list=[{id:"amu",name:"阿姆",data:G,status:heroStatus,wrap:heroWrap,img:heroImg,
+    dmgEl:dmgHeroEl,poses:HERO_POSES,defending:false,stance:false}];
+  if(G.party.rain.joined){
+    var rw=document.getElementById("rainWrap"), ri=document.getElementById("rainBattle");
+    var rd=rw.querySelector(".dmgNum");
+    if(!rd){rd=document.createElement("div");rd.className="dmgNum";rd.style.left="10%";rd.style.top="30%";battleEl.appendChild(rd);}
+    list.push({id:"rain",name:"雷恩",data:G.party.rain,status:rainStatus,wrap:rw,img:ri,
+      dmgEl:rd,poses:RAIN_POSES,defending:false,stance:false});
+  }
+  return list;
+}
+function aliveParty(){return battleParty.filter(function(m){return m.data.hp>0;});}
+function currentActor(){return battleParty[actorIdx];}
 function updateBattleStatus(){
   var el=document.getElementById("partyStatus"); if(!el)return;
-  el.innerHTML=
-    "<div class='partyCard'><b>阿姆 Lv."+G.lv+"</b>"+
-    "<div class='partyNums'><span>HP "+Math.max(0,G.hp)+"/"+G.maxHp+"</span>"+
-    "<span>MP "+G.mp+"/"+G.maxMp+"</span><span>SP "+G.sp+"/"+G.maxSp+"</span></div>"+
-    barHtml(G.hp,G.maxHp)+barHtml(G.mp,G.maxMp,"mp")+barHtml(G.sp,G.maxSp,"sp")+
-    "<div>"+ailmentChips()+"</div></div>"; /* 只顯示已加入隊伍的角色 */
+  var members=battleParty.length?battleParty:partyMembers();
+  el.className=members.length>1?"two":"";
+  el.id="partyStatus";
+  el.innerHTML=members.map(function(m){
+    var d=m.data;
+    return "<div class='partyCard'><b>"+m.name+" Lv."+d.lv+"</b>"+
+    "<div class='partyNums'><span>HP "+Math.max(0,d.hp)+"/"+d.maxHp+"</span>"+
+    "<span>MP "+d.mp+"/"+d.maxMp+"</span><span>SP "+d.sp+"/"+d.maxSp+"</span></div>"+
+    barHtml(d.hp,d.maxHp)+barHtml(d.mp,d.maxMp,"mp")+barHtml(d.sp,d.maxSp,"sp")+
+    "<div>"+ailmentChips(m.status)+"</div></div>";
+  }).join("");
 }
 function applyAilment(type,turns){
   if(!AILMENTS[type])return false;
   heroStatus[type]=Math.max(heroStatus[type],turns||2);
   updateBattleStatus(); return true;
 }
-function maybeInflict(e){
+function maybeInflict(e,member){
   var roll=Math.random(),type=null,turns=0;
   if(e.kind==="mushroom"){ if(roll<0.30){type="poison";turns=3;} else if(roll<0.45){type="sleep";turns=2;} }
   else if(e.kind==="bat"){ if(roll<0.28){type="paralysis";turns=2;} }
   else if(e.kind==="slime"){ if(roll<0.16){type="defDown";turns=2;} }
+  else if(e.kind==="shadow"){ if(roll<0.24){type="defDown";turns=2;} else if(roll<0.36){type="poison";turns=3;} }
   if(!type)return "";
-  var fresh=heroStatus[type]<=0;
-  heroStatus[type]=Math.max(heroStatus[type],turns);
-  return fresh?(" 阿姆"+AILMENTS[type].icon+AILMENTS[type].name+"了！"):"";
+  var fresh=member.status[type]<=0;
+  member.status[type]=Math.max(member.status[type],turns);
+  return fresh?(" "+member.name+AILMENTS[type].icon+AILMENTS[type].name+"了！"):"";
 }
-async function finishEnemyTurn(){
-  if(!battleActive)return;
-  if(heroStatus.defDown>0)heroStatus.defDown--;
-  if(heroStatus.poison>0){
-    heroStatus.poison--; G.hp-=3; updateHUD(); sfx("hurt");
-    showDmgAt(dmgHeroEl,"☠️ -3","#a8ffb0");
-    battleLog.textContent+=" 毒素發作，阿姆受到 3 點傷害！"+(heroStatus.poison>0?"（中毒剩 "+heroStatus.poison+" 回合）":"（毒解除了）");
-    updateBattleStatus();
-    await waitMs(650);
-    if(G.hp<=0){await heroDeathAnim();defeat();return;}
-  }
-  if(heroStatus.sleep>0){
-    heroStatus.sleep--; updateBattleStatus();
-    battleLog.textContent="💤 阿姆睡著了，無法行動！"+(heroStatus.sleep>0?"（睡眠剩 "+heroStatus.sleep+" 回合）":"");
-    heroImg.src=HERO_POSES.defend;
-    await waitMs(800);
-    if(battleActive){heroImg.src=HERO_POSES.idle;await enemyTurnAll(false);}
-    return;
-  }
-  if(heroStatus.paralysis>0){
-    heroStatus.paralysis--; updateBattleStatus();
-    if(Math.random()<0.4){
-      battleLog.textContent="⚡ 麻痺發作，阿姆動彈不得！";
-      await waitMs(800);
-      if(battleActive)await enemyTurnAll(false);
-      return;
-    }
-    battleLog.textContent="⚡ 阿姆硬撐著麻痺，勉強能動了！";
-    await waitMs(450);
-  }
-  battleLock=false; setCmds(true); updateBattleStatus();
+function physDamage(actor,mult,e,critBonus){
+  var st=charStats(actor.id);
+  var critRate=Math.min(0.6,0.05+st.luck*0.005+(critBonus||0));
+  var crit=Math.random()<critRate;
+  var def=e.def*(e.status&&e.status.defDown>0?0.75:1);
+  var dmg=Math.max(1,Math.round((st.atk*mult-def*0.6)*(0.9+Math.random()*0.2)*(crit?1.8:1)));
+  return{dmg:dmg,crit:crit};
 }
-function setCmds(enabled){document.querySelectorAll("#battleCmds button").forEach(function(b){
-  var cmd=b.getAttribute("data-cmd");
-  b.disabled=!enabled||(cmd==="spell"&&G.mp<3)||(cmd==="starrain"&&G.mp<6)||
-    (cmd==="special"&&G.sp<20)||(cmd==="stance"&&G.sp<10)||(cmd==="herb"&&G.herbs<=0);
-  if(cmd==="herb")b.innerHTML="🌿 藥草 ×"+G.herbs;});}
+function magicDamage(actor,mult,e){
+  var st=charStats(actor.id);
+  return Math.max(1,Math.round((st.matk*mult-(e.mdef||2)*0.6)*(0.9+Math.random()*0.2)));
+}
+function gainActorSP(actor,n){actor.data.sp=Math.max(0,Math.min(actor.data.maxSp,actor.data.sp+n));}
+function renderBattleCmds(){
+  var actor=currentActor(); if(!actor)return;
+  var box=document.getElementById("battleCmds");
+  var cmds=[{cmd:"attack",label:"⚔️ 攻擊",sub:"通常 · SP +6"}];
+  learnedAbilities(actor.id).forEach(function(id){
+    var a=ABILITY_DEFS[id]; if(!a)return;
+    cmds.push({cmd:id,label:a.icon+" "+a.name,
+      sub:(a.type==="stardust"?"星塵之力":a.type==="magic"?"魔法":"技能")+" "+a.costType+" "+a.cost+" · "+a.target,
+      costType:a.costType,cost:a.cost});
+  });
+  cmds.push({cmd:"defend",label:"🛡️ 防禦",sub:"通常 · SP +10"});
+  cmds.push({cmd:"herb",label:"🌿 藥草 ×"+G.herbs,sub:"回復 HP 18"});
+  if(G.items.mpPotion>0)cmds.push({cmd:"mpPotion",label:"🧪 魔力藥水 ×"+G.items.mpPotion,sub:"回復 MP 12"});
+  cmds.push({cmd:"flee",label:"🏃 逃跑",sub:""});
+  box.innerHTML=cmds.map(function(c){
+    return "<button data-cmd='"+c.cmd+"' data-cost-type='"+(c.costType||"")+"' data-cost='"+(c.cost||0)+"'>"+
+      c.label+(c.sub?"<br><small>"+c.sub+"</small>":"")+"</button>";
+  }).join("");
+  box.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){playerAction(b.getAttribute("data-cmd"));});});
+  box.style.gridTemplateColumns=window.innerWidth<600?"repeat(4,1fr)":"repeat("+Math.min(cmds.length,8)+",1fr)";
+}
+function setCmds(enabled){
+  var actor=currentActor();
+  document.querySelectorAll("#battleCmds button").forEach(function(b){
+    var cmd=b.getAttribute("data-cmd"),ct=b.getAttribute("data-cost-type"),cost=+b.getAttribute("data-cost")||0;
+    var afford=true;
+    if(actor&&ct==="MP")afford=actor.data.mp>=cost;
+    if(actor&&ct==="SP")afford=actor.data.sp>=cost;
+    b.disabled=!enabled||!afford||(cmd==="herb"&&G.herbs<=0)||(cmd==="mpPotion"&&G.items.mpPotion<=0);
+  });
+}
 function clearTargeting(){
   pendingCmd=null;
   enemies.forEach(function(e){ e.wrap.classList.remove("targetable"); e.wrap.classList.remove("selected"); });
@@ -1944,21 +2448,24 @@ function chooseTarget(i){
   executeAction(cmd,enemies[i]);
 }
 function resetBattlePoses(){
-  heroWrap.style.transition=""; heroWrap.style.transform="translate(-50%,-50%)";
-  heroWrap.style.opacity="1";
-  heroImg.src=HERO_POSES.idle; heroImg.classList.remove("hurt");
+  battleParty.forEach(function(m){
+    m.wrap.style.transition=""; m.wrap.style.transform="translate(-50%,-50%)";
+    m.wrap.style.opacity=m.data.hp>0?"1":"0.35";
+    m.img.src=m.data.hp>0?m.poses.idle:m.poses.dead; m.img.classList.remove("hurt");
+    m.defending=false; m.stance=false;
+  });
   shieldEl.style.opacity="0"; orbEl.style.opacity="0";
 }
 function makeEnemyUnit(kind,slotIdx,count){
   var k=ENEMY_KINDS[kind];
-  var bonus=Math.min(12,G.kills*2);
+  var bonus=Math.min(16,G.kills*2+(G.stage>=5?6:0));
   var hpScale=count>1?0.85:1;
   var maxHp=Math.round((k.hp+bonus)*hpScale);
   var wrap=document.createElement("div");
   wrap.className="enemyUnit"+(k.fly?" fly":"");
   var slots=window.innerWidth<600?ENEMY_SLOTS_P:ENEMY_SLOTS;
   var slot=slots[count][slotIdx];
-  wrap.style.left=slot[0]+"%"; wrap.style.top=(slot[1]-(k.fly?15:0))+"%"; /* 飛行浮空、地面站土圈 */
+  wrap.style.left=slot[0]+"%"; wrap.style.top=(slot[1]-(k.fly?15:0))+"%";
   wrap.style.zIndex=String(2+slotIdx);
   wrap.innerHTML="<div class='enemyName'>"+k.name+"</div>"+
     "<div class='enemyHp'><i style='width:100%'></i></div>"+
@@ -1970,6 +2477,8 @@ function makeEnemyUnit(kind,slotIdx,count){
   dmg.style.left="50%"; dmg.style.top="-6px"; dmg.style.transform="translateX(-50%)";
   var e={kind:kind,name:k.name,hp:maxHp,maxHp:maxHp,
     atk:Math.max(3,k.atk+Math.min(4,G.kills)-(count>1?1:0)),
+    def:k.def||2,mdef:k.mdef||2,agi:k.agi||8,
+    status:{stun:0,defDown:0,atkDown:0},
     exp:k.exp,goldMin:k.goldMin,goldMax:k.goldMax,quest:k.quest,fly:!!k.fly,
     wrap:wrap,img:img,hpBar:wrap.querySelector(".enemyHp i"),dmgEl:dmg};
   wrap.addEventListener("click",function(){ chooseTarget(enemies.indexOf(e)); });
@@ -1980,32 +2489,42 @@ function composeGroup(mob,forcedKinds){
   if(forcedKinds&&forcedKinds.length)return forcedKinds.slice(0,4);
   var r=Math.random(), count=r<0.45?1:(r<0.75?2:3);
   var kinds=[mob.kind];
-  var pool=["slime","slime","mushroom","bat"];
+  var pool=mob.scene==="mountain"?["wolf","shadow","bat","wolf"]:["slime","slime","mushroom","bat"];
   while(kinds.length<count)kinds.push(pool[(Math.random()*pool.length)|0]);
   return kinds;
 }
 function startBattle(mob,forcedKinds){if(battleActive||dlgOpen||switching)return;
   battleActive=true;battleLock=true;battleSlime=mob;closeDlg(true);
-  clearHeroStatus(); updateBattleStatus();
+  clearHeroStatus(); rainStatus={poison:0,paralysis:0,sleep:0,defDown:0};
+  tauntTurns=0; guardActive=false;
+  battleParty=partyMembers(); actorIdx=0;
   var kinds=composeGroup(mob,forcedKinds);
   document.getElementById("enemyTeam").innerHTML="";
   enemies=kinds.map(function(kind,i){ return makeEnemyUnit(kind,i,kinds.length); });
   enemy=enemies[0]; targetIdx=0; pendingCmd=null;
-  battleRewards={exp:0,gold:0,gotShard:false,leveled:false,killed:0};
+  battleRewards={exp:0,gold:0,gotShard:false,leveled:false,rainLeveled:false,killed:0};
   drawBattleBg(mob.kind);
-  battleEl.style.display="block"; resetBattlePoses();
+  battleEl.style.display="block";
+  var duo=battleParty.length>1, small=window.innerWidth<600;
+  document.getElementById("rainWrap").style.display=duo?"block":"none";
+  if(duo){
+    battleParty[1].wrap.style.left=small?"13%":"11%"; battleParty[1].wrap.style.top=small?"30%":"38%";
+    heroWrap.style.left=small?"27%":"23%"; heroWrap.style.top=small?"42%":"50%";
+  }else{heroWrap.style.left=small?"16%":"16%";heroWrap.style.top=small?"43%":"62%";}
+  resetBattlePoses(); updateBattleStatus();
   var names=kinds.map(function(k){return ENEMY_KINDS[k].name;}).join("、");
   battleLog.textContent=kinds.length>1?("野生的"+names+"出現了！共 "+kinds.length+" 隻！")
     :("野生的"+names+"出現了！");
-  setCmds(false); sfx("spell");
-  enemies.forEach(function(e,i){
+  renderBattleCmds(); setCmds(false); sfx("spell");
+  enemies.forEach(function(e){
     e.wrap.animate([{transform:"translate(-50%,-90%) scale(.7)",opacity:0},
       {transform:"translate(-50%,-50%) scale(1)",opacity:1}],
       {duration:420,easing:"cubic-bezier(.2,1.4,.4,1)"});
   });
-  setTimeout(function(){battleLock=false;setCmds(true);},620);}
+  setTimeout(function(){battleLock=false;beginActorTurn();},620);}
 function endBattle(){battleEl.style.display="none";battleActive=false;battleLock=false;
-  clearTargeting(); enemies=[]; battleSlime=null;enemy=null;battleCooldown=2.2;updateHUD();}
+  clearTargeting(); enemies=[]; battleSlime=null;enemy=null;battleCooldown=2.2;
+  battleOnVictory=null; battleOnFlee=null; updateHUD();}
 function collectReward(e){
   battleRewards.exp+=e.exp;
   battleRewards.gold+=e.goldMin+((Math.random()*(e.goldMax-e.goldMin+1))|0);
@@ -2017,7 +2536,13 @@ function collectReward(e){
 function applyRewards(){
   var r=battleRewards;
   G.exp+=r.exp; G.gold+=r.gold;
-  while(G.exp>=20*G.lv){G.exp-=20*G.lv;G.lv++;G.maxHp+=6;G.maxMp+=3;G.hp=G.maxHp;G.mp=G.maxMp;G.sp=G.maxSp;r.leveled=true;}
+  while(G.exp>=20*G.lv){G.exp-=20*G.lv;G.lv++;G.maxHp+=6;G.maxMp+=3;G.maxSp+=2;
+    G.hp=G.maxHp;G.mp=G.maxMp;G.sp=G.maxSp;r.leveled=true;}
+  if(G.party.rain.joined){
+    var rd=G.party.rain; rd.exp+=r.exp;
+    while(rd.exp>=20*rd.lv){rd.exp-=20*rd.lv;rd.lv++;rd.maxHp+=7;rd.maxMp+=1;rd.maxSp+=2;
+      rd.hp=rd.maxHp;rd.mp=rd.maxMp;rd.sp=rd.maxSp;r.rainLeveled=true;}
+  }
   updateHUD(); return r;}
 async function enemyDeathAnim(e){
   var c=centerOf(e.img);
@@ -2028,20 +2553,20 @@ async function enemyDeathAnim(e){
   await waitMs(560);
   e.wrap.style.display="none";
 }
-async function heroDeathAnim(){
-  heroImg.src=HERO_POSES.dead;
-  heroWrap.style.transition="transform .6s ease-in";
-  heroWrap.style.transform="translate(-50%,-38%) rotate(-6deg)";
-  await waitMs(700);
+async function memberDeathAnim(m){
+  m.img.src=m.poses.dead;
+  m.wrap.style.transition="transform .6s ease-in";
+  m.wrap.style.transform="translate(-50%,-38%) rotate(-6deg)";
+  await waitMs(650);
 }
-async function damageEnemy(e,dmg,msg){
+async function damageEnemy(e,dmg,msg,crit){
   e.hp-=dmg; updateHUD();
   e.hpBar.style.width=Math.max(0,e.hp/e.maxHp*100)+"%";
   e.img.classList.add("hurt");
   e.wrap.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(calc(-50% + 16px),-50%)"},
     {transform:"translate(calc(-50% - 10px),-50%)"},{transform:"translate(-50%,-50%)"}],{duration:380});
-  showDmgAt(e.dmgEl,String(dmg),"#ffffff");
-  battleLog.textContent=msg+" 對"+e.name+"造成 "+dmg+" 點傷害！";
+  showDmgAt(e.dmgEl,(crit?"致命！":"")+dmg,crit?"#ffd166":"#ffffff");
+  battleLog.textContent=msg+" 對"+e.name+"造成 "+dmg+" 點傷害！"+(crit?"（致命一擊！）":"");
   await waitMs(440);
   e.img.classList.remove("hurt");
   if(e.hp<=0){
@@ -2052,85 +2577,184 @@ async function damageEnemy(e,dmg,msg){
   }
   return false;
 }
-async function enemyTurnAll(defending){
+async function beginActorTurn(){
+  if(!battleActive)return;
+  while(actorIdx<battleParty.length&&battleParty[actorIdx].data.hp<=0)actorIdx++;
+  if(actorIdx>=battleParty.length){await enemyTurnAll();return;}
+  var actor=currentActor();
+  if(actor.status.poison>0){
+    actor.status.poison--; actor.data.hp-=3; updateHUD(); updateBattleStatus(); sfx("hurt");
+    showDmgAt(actor.dmgEl,"☠️ -3","#a8ffb0");
+    battleLog.textContent="毒素發作，"+actor.name+"受到 3 點傷害！";
+    await waitMs(650);
+    if(actor.data.hp<=0){await memberDeathAnim(actor);
+      if(!aliveParty().length){defeat();return;}
+      actorIdx++; await beginActorTurn(); return;}
+  }
+  if(actor.status.sleep>0){
+    actor.status.sleep--; updateBattleStatus();
+    battleLog.textContent="💤 "+actor.name+"睡著了，無法行動！";
+    actor.img.src=actor.poses.defend;
+    await waitMs(800); actor.img.src=actor.poses.idle;
+    actorIdx++; await beginActorTurn(); return;
+  }
+  if(actor.status.paralysis>0){
+    actor.status.paralysis--; updateBattleStatus();
+    if(Math.random()<0.4){
+      battleLog.textContent="⚡ 麻痺發作，"+actor.name+"動彈不得！";
+      await waitMs(800); actorIdx++; await beginActorTurn(); return;
+    }
+    battleLog.textContent="⚡ "+actor.name+"硬撐著麻痺，勉強能動了！";
+    await waitMs(420);
+  }
+  if(actor.status.defDown>0)actor.status.defDown--;
+  battleLock=false; renderBattleCmds(); setCmds(true); updateBattleStatus();
+  if(battleParty.length>1)battleLog.textContent="輪到"+actor.name+"下指令。";
+}
+async function advanceActor(){
+  if(!battleActive)return;
+  if(aliveEnemies().length===0){await victory();return;}
+  actorIdx++;
+  await beginActorTurn();
+}
+async function enemyTurnAll(){
+  battleLock=true; setCmds(false);
   var alive=aliveEnemies();
   for(var i=0;i<alive.length;i++){
     var e=alive[i];
-    if(e.hp<=0||G.hp<=0)continue;
-    await waitMs(360);
-    var ec=centerOf(e.img), hc=centerOf(heroImg);
+    if(e.hp<=0||!aliveParty().length)continue;
+    if(e.status.stun>0){
+      e.status.stun--;
+      battleLog.textContent="💫 "+e.name+"被擊暈，無法行動！";
+      var sc=centerOf(e.img);
+      spawnParticles(sc.x,sc.y-40,["#ffe27a","#ffffff"],12,60,50);
+      await waitMs(700); continue;
+    }
+    if(e.status.defDown>0)e.status.defDown--;
+    await waitMs(340);
+    var targets=aliveParty();
+    var member=null;
+    if(tauntTurns>0){member=battleParty.filter(function(m){return m.id==="rain"&&m.data.hp>0;})[0];}
+    if(!member)member=targets[(Math.random()*targets.length)|0];
+    var guarded=false;
+    if(guardActive&&member.id==="amu"){
+      var rain=battleParty.filter(function(m){return m.id==="rain"&&m.data.hp>0;})[0];
+      if(rain){member=rain;guarded=true;}
+    }
+    var ec=centerOf(e.img), hc=centerOf(member.img);
     var dx=(hc.x-ec.x)*0.5, dy=(hc.y-ec.y)*0.5;
     e.wrap.style.transition="transform .22s ease-out";
     e.wrap.style.transform="translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px)) scale(1.06)";
     sfx("attack");
     await waitMs(240);
-    var dmg=Math.max(1,e.atk+((Math.random()*5)|0)-2-G.lv);
-    if(heroStatus.defDown>0)dmg=Math.ceil(dmg*1.3);
-    if(defending==="stance")dmg=Math.max(1,Math.ceil(dmg/4));
-    else if(defending)dmg=Math.max(1,Math.ceil(dmg/2));
-    G.hp-=dmg; gainSP(4); updateHUD(); sfx("hurt");
-    heroImg.src=HERO_POSES.hurt; heroImg.classList.add("hurt");
-    heroWrap.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(calc(-50% - 15px),-50%)"},
+    var st=charStats(member.id);
+    var atkMul=e.status.atkDown>0?0.8:1;
+    var dmg=Math.max(1,Math.round((e.atk*atkMul-st.def*0.55)*(0.9+Math.random()*0.25)));
+    if(member.status.defDown>0)dmg=Math.ceil(dmg*1.3);
+    if(member.stance)dmg=Math.max(1,Math.ceil(dmg/(hasShield(member.id)?4:3)));
+    else if(member.defending)dmg=Math.max(1,Math.ceil(dmg/2));
+    if(guarded)dmg=Math.max(1,Math.ceil(dmg/2));
+    member.data.hp-=dmg; gainActorSP(member,4); updateHUD(); sfx("hurt");
+    member.img.src=member.poses.hurt; member.img.classList.add("hurt");
+    member.wrap.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(calc(-50% - 15px),-50%)"},
       {transform:"translate(calc(-50% + 9px),-50%)"},{transform:"translate(-50%,-50%)"}],{duration:360});
     spawnParticles(hc.x,hc.y,["#ffb0a0","#ff8a70","#ffffff"],12,70,30);
-    showDmgAt(dmgHeroEl,"-"+dmg+(defending?" 🛡️":""),"#ffb0a0");
-    var verb=e.kind==="mushroom"?"噴出孢子撞向阿姆":(e.kind==="bat"?"俯衝抓向阿姆":"撞向阿姆");
-    battleLog.textContent=e.name+verb+"，造成 "+dmg+" 點傷害！"+
-      (defending==="stance"?"（防禦姿態減傷至 1/4，異常無效）":(defending?"（防禦減半）":""))+
-      (heroStatus.defDown>0?"（防禦降低）":"")+(defending==="stance"?"":maybeInflict(e));
+    showDmgAt(member.dmgEl,"-"+dmg+((member.defending||member.stance||guarded)?" 🛡️":""),"#ffb0a0");
+    var verb=e.kind==="mushroom"?"噴出孢子撞向":(e.kind==="bat"?"俯衝抓向":
+      (e.kind==="wolf"?"撲咬":(e.kind==="shadow"?"影蝕侵襲":"撞向")));
+    battleLog.textContent=e.name+verb+member.name+"，造成 "+dmg+" 點傷害！"+
+      (guarded?"（雷恩守護擋下！）":"")+
+      (member.stance?"（防禦姿態減傷，異常無效）":(member.defending?"（防禦減半）":""))+
+      (member.stance?"":maybeInflict(e,member));
     updateBattleStatus();
     e.wrap.style.transition="transform .3s ease";
     e.wrap.style.transform="translate(-50%,-50%)";
     await waitMs(400);
-    heroImg.classList.remove("hurt");
-    if(G.hp<=0){ await heroDeathAnim(); defeat(); return false; }
-    heroImg.src=HERO_POSES.idle;
+    member.img.classList.remove("hurt");
+    if(member.data.hp<=0){
+      battleLog.textContent+=member.name+"倒下了！";
+      await memberDeathAnim(member);
+      if(!aliveParty().length){defeat();return;}
+    }else member.img.src=member.poses.idle;
   }
-  await finishEnemyTurn();
-  return true;
+  enemies.forEach(function(e){if(e.status.atkDown>0)e.status.atkDown--;});
+  if(tauntTurns>0)tauntTurns--;
+  guardActive=false;
+  battleParty.forEach(function(m){m.defending=false;m.stance=false;});
+  shieldEl.style.opacity="0";
+  actorIdx=0;
+  await beginActorTurn();
 }
 async function victory(){
-  clearHeroStatus(); updateBattleStatus();
-  var r=applyRewards(); sfx(r.leveled?"level":"win");
+  clearHeroStatus(); rainStatus={poison:0,paralysis:0,sleep:0,defDown:0};
+  updateBattleStatus();
+  var r=applyRewards(); sfx((r.leveled||r.rainLeveled)?"level":"win");
   battleLog.textContent="勝利！打倒 "+r.killed+" 隻，獲得經驗 "+r.exp+"、金幣 "+r.gold+"。"+
-    (r.leveled?" 阿姆升到 Lv."+G.lv+"，HP/MP 全回復！":"");
-  if(r.leveled){ var hc=centerOf(heroImg);
-    spawnParticles(hc.x,hc.y,["#ffe27a","#fff3b0","#ffffff"],34,110,110); }
-  if(battleSlime){battleSlime.alive=false;battleSlime.respawn=18;
-    battleSlime.mesh.visible=false;battleSlime.shadow.visible=false;}
+    (r.leveled?" 阿姆升到 Lv."+G.lv+"！":"")+(r.rainLeveled?" 雷恩升到 Lv."+G.party.rain.lv+"！":"");
+  if(r.leveled||r.rainLeveled){
+    battleParty.forEach(function(m){var c=centerOf(m.img);
+      spawnParticles(c.x,c.y,["#ffe27a","#fff3b0","#ffffff"],30,110,110);});
+  }
+  if(battleSlime&&battleSlime.mesh&&battleSlime.kind){
+    battleSlime.alive=false;battleSlime.respawn=18;
+    battleSlime.mesh.visible=false;if(battleSlime.shadow)battleSlime.shadow.visible=false;}
   await waitMs(1250);
-  var gotShard=r.gotShard;
+  var gotShard=r.gotShard, cb=battleOnVictory;
   endBattle(); saveGame(false);
-  if(gotShard)openPages([{name:"系統",text:"史萊姆留下了閃閃發光的星塵碎片！"},
+  if(cb)cb();
+  else if(gotShard)openPages([{name:"系統",text:"史萊姆留下了閃閃發光的星塵碎片！"},
     {name:"阿姆",text:"拿到了！快回鎮上點亮廣場的星塵祭壇。"}]);
   else if(G.stage===2)toast("史萊姆 "+Math.min(G.kills,3)+"/3");
 }
-function defeat(){var lost=Math.floor(G.gold/2);G.gold-=lost;G.hp=Math.ceil(G.maxHp/2);G.mp=G.maxMp;
-  G.sp=Math.ceil(G.maxSp/2);clearHeroStatus();updateHUD();
+function defeat(){
+  var lost=Math.floor(G.gold/2);G.gold-=lost;
+  G.hp=Math.ceil(G.maxHp/2);G.mp=G.maxMp;G.sp=Math.ceil(G.maxSp/2);
+  if(G.party.rain.joined){var rd=G.party.rain;rd.hp=Math.ceil(rd.maxHp/2);rd.mp=rd.maxMp;rd.sp=Math.ceil(rd.maxSp/2);}
+  clearHeroStatus();rainStatus={poison:0,paralysis:0,sleep:0,defDown:0};updateHUD();
+  var cb=battleOnFlee;
   endBattle();setSceneImmediate("inn",-3.4,2.6,"down");saveGame(false);
   openPages([{name:"旅館老闆娘",text:"阿姆！你被鎮民救回來了，先躺下休息，喵。"},
-    {name:"系統",text:"戰敗：遺失金幣 "+lost+"，HP 回復一半。"}]);}
-async function afterPlayerAttack(){
-  if(aliveEnemies().length===0){ await victory(); return; }
-  await enemyTurnAll(false);
+    {name:"系統",text:"戰敗：遺失金幣 "+lost+"，全隊 HP 回復一半。"}],
+    function(){if(cb)cb();});
+}
+async function actorLunge(actor,e,pose,particles,shake){
+  var ac=centerOf(actor.img), ec=centerOf(e.img);
+  var lunge=(ec.x-ac.x)*0.62, lungeY=(ec.y-ac.y)*0.62;
+  actor.wrap.style.transition="transform .2s ease-out";
+  actor.wrap.style.transform="translate(calc(-50% + "+lunge+"px), calc(-50% + "+lungeY+"px))";
+  await waitMs(210);
+  actor.img.src=actor.poses[pose||"attack"];
+  slashEl.style.left=(ec.x-8)+"px"; slashEl.style.top=(ec.y-6)+"px";
+  slashEl.classList.remove("show"); void slashEl.offsetWidth; slashEl.classList.add("show");
+  spawnParticles(ec.x,ec.y,particles||["#ffffff","#ffe27a","#cfd8ff"],20,110,60);
+  if(shake)battleEl.animate([{transform:"translate(0,0)"},{transform:"translate(4px,3px)"},
+    {transform:"translate(-4px,-2px)"},{transform:"translate(0,0)"}],{duration:320});
+  await waitMs(260);
+  actor.wrap.style.transition="transform .32s ease";
+  actor.wrap.style.transform="translate(-50%,-50%)";
+  actor.img.src=actor.poses.idle;
 }
 async function executeAction(cmd,target){
   battleLock=true; setCmds(false);
-  var hc=centerOf(heroImg);
-  if(cmd==="attack"||cmd==="spell"||cmd==="special"){
-    var e=target||aliveEnemies()[0]; if(!e){battleLock=false;setCmds(true);return;}
-    enemy=e;
-    var ec=centerOf(e.img), dmg, msg;
-    if(cmd==="spell"){
-      if(G.mp<3){battleLock=false;setCmds(true);return;}
-      G.mp-=3; gainSP(3); dmg=12+((Math.random()*6)|0)+G.lv*2;
-      msg="阿姆施放星塵彈！"; updateHUD(); sfx("spell");
-      heroImg.src=HERO_POSES.cast;
-      battleLog.textContent=msg;
-      spawnParticles(hc.x+22,hc.y-48,[ "#ffe27a","#fff3b0","#ffffff"],16,54,60);
+  var actor=currentActor(); if(!actor)return;
+  var ac=centerOf(actor.img);
+  var ability=ABILITY_DEFS[cmd];
+  if(ability){
+    if(ability.costType==="MP"){if(actor.data.mp<ability.cost){battleLock=false;setCmds(true);return;}actor.data.mp-=ability.cost;}
+    else{if(actor.data.sp<ability.cost){battleLock=false;setCmds(true);return;}actor.data.sp-=ability.cost;}
+    updateHUD(); updateBattleStatus();
+  }
+  /* 星塵之力：星塵彈／星塵雨 */
+  if(cmd==="stardust-bolt"||cmd==="stardust-rain"){
+    gainActorSP(actor,3); sfx("spell"); actor.img.src=actor.poses.cast;
+    if(cmd==="stardust-bolt"){
+      var e=target||aliveEnemies()[0]; if(!e){await advanceActor();return;}
+      var ec=centerOf(e.img);
+      battleLog.textContent=actor.name+"施放星塵彈！";
+      spawnParticles(ac.x+22,ac.y-48,["#ffe27a","#fff3b0","#ffffff"],16,54,60);
       await waitMs(420);
-      orbEl.style.left=(hc.x+26)+"px"; orbEl.style.top=(hc.y-50)+"px"; orbEl.style.opacity="1";
-      var dx=ec.x-(hc.x+26), dy=ec.y-(hc.y-50);
+      orbEl.style.left=(ac.x+26)+"px"; orbEl.style.top=(ac.y-50)+"px"; orbEl.style.opacity="1";
+      var dx=ec.x-(ac.x+26), dy=ec.y-(ac.y-50);
       await orbEl.animate([
         {transform:"translate(-50%,-50%) scale(.7)",opacity:1},
         {transform:"translate(calc(-50% + "+dx*0.55+"px), calc(-50% + "+(dy-60)+"px)) scale(1.25)",opacity:1,offset:0.55},
@@ -2138,65 +2762,109 @@ async function executeAction(cmd,target){
       ],{duration:440,easing:"cubic-bezier(.3,.6,.5,1)"}).finished;
       orbEl.style.opacity="0";
       spawnParticles(ec.x,ec.y,["#ffe27a","#ffb52e","#ffffff","#ff8a5c"],34,130,80);
-      sfx("attack"); heroImg.src=HERO_POSES.idle;
-    } else {
-      var isSpecial=cmd==="special";
-      if(isSpecial){ if(G.sp<20){battleLock=false;setCmds(true);return;} G.sp-=20; }
-      else gainSP(6);
-      dmg=isSpecial?(16+((Math.random()*7)|0)+G.lv*3):(7+((Math.random()*5)|0)+G.lv*2);
-      msg=isSpecial?"阿姆使出星塵斬！劍光化作星塵！":"阿姆衝前揮劍攻擊！（SP +6）"; sfx("attack");
-      updateHUD();
-      battleLog.textContent=msg;
-      var lunge=(ec.x-hc.x)*0.62, lungeY=(ec.y-hc.y)*0.62;
-      heroWrap.style.transition="transform .2s ease-out";
-      heroWrap.style.transform="translate(calc(-50% + "+lunge+"px), calc(-50% + "+lungeY+"px))";
-      await waitMs(210);
-      heroImg.src=HERO_POSES.attack;
-      slashEl.style.left=(ec.x-8)+"px"; slashEl.style.top=(ec.y-6)+"px";
-      slashEl.classList.remove("show"); void slashEl.offsetWidth; slashEl.classList.add("show");
-      spawnParticles(ec.x,ec.y,isSpecial?["#ffe27a","#ffb52e","#ffffff","#b79aff"]:["#ffffff","#ffe27a","#cfd8ff"],
-        isSpecial?36:16,isSpecial?140:90,isSpecial?90:45);
-      await waitMs(240);
-      heroWrap.style.transition="transform .32s ease";
-      heroWrap.style.transform="translate(-50%,-50%)";
-      heroImg.src=HERO_POSES.idle;
+      sfx("attack"); actor.img.src=actor.poses.idle;
+      await damageEnemy(e,magicDamage(actor,1.35,e),"星塵彈");
+    }else{
+      battleLog.textContent=actor.name+"施放星塵雨！星光灑向所有敵人！";
+      spawnParticles(ac.x,ac.y-70,["#ffe27a","#fff3b0","#ffffff"],26,110,90);
+      await waitMs(480);
+      var targets=aliveEnemies().slice();
+      for(var i=0;i<targets.length;i++){
+        var te=targets[i], tc=centerOf(te.img);
+        orbEl.style.left=tc.x+"px"; orbEl.style.top=(tc.y-150)+"px"; orbEl.style.opacity="1";
+        await orbEl.animate([
+          {transform:"translate(-50%,-50%) scale(.8)",opacity:1},
+          {transform:"translate(-50%,calc(-50% + 150px)) scale(1.5)",opacity:1}
+        ],{duration:300,easing:"cubic-bezier(.5,0,.8,.6)"}).finished;
+        orbEl.style.opacity="0";
+        spawnParticles(tc.x,tc.y,["#ffe27a","#ffb52e","#ffffff"],26,110,70);
+        sfx("attack");
+        await damageEnemy(te,magicDamage(actor,1.05,te),"星塵雨");
+      }
+      actor.img.src=actor.poses.idle;
     }
-    await damageEnemy(e,dmg,msg);
-    await afterPlayerAttack();
-    return;
+    await advanceActor(); return;
   }
-  if(cmd==="starrain"){
-    if(G.mp<6){battleLock=false;setCmds(true);return;}
-    G.mp-=6; gainSP(3); updateHUD(); sfx("spell");
-    heroImg.src=HERO_POSES.cast;
-    battleLog.textContent="阿姆施放星塵雨！星光灑向所有敵人！";
-    spawnParticles(hc.x,hc.y-70,["#ffe27a","#fff3b0","#ffffff"],26,110,90);
-    await waitMs(480);
-    var targets=aliveEnemies().slice();
-    for(var i=0;i<targets.length;i++){
-      var te=targets[i], tc=centerOf(te.img);
-      orbEl.style.left=tc.x+"px"; orbEl.style.top=(tc.y-150)+"px"; orbEl.style.opacity="1";
-      await orbEl.animate([
-        {transform:"translate(-50%,-50%) scale(.8)",opacity:1},
-        {transform:"translate(-50%,calc(-50% + 150px)) scale(1.5)",opacity:1}
-      ],{duration:300,easing:"cubic-bezier(.5,0,.8,.6)"}).finished;
-      orbEl.style.opacity="0";
-      spawnParticles(tc.x,tc.y,["#ffe27a","#ffb52e","#ffffff"],26,110,70);
-      sfx("attack");
-      await damageEnemy(te,8+((Math.random()*5)|0)+G.lv*2,"星塵雨");
+  /* 防禦姿態／挑釁／守護／劍壓：自身或全體效果 */
+  if(cmd==="guard-stance"){
+    actor.stance=true; actor.img.src=actor.poses.defend; sfx("save");
+    shieldEl.style.opacity="1";
+    spawnParticles(ac.x,ac.y,["#ffe27a","#ffb52e","#ffffff"],18,80,60);
+    battleLog.textContent=actor.name+"擺出防禦姿態！這回合傷害大幅降低，異常無效。";
+    await waitMs(520); await advanceActor(); return;
+  }
+  if(cmd==="taunt"){
+    tauntTurns=2; actor.img.src=actor.poses.defend; sfx("attack");
+    spawnParticles(ac.x,ac.y-40,["#ffd166","#ff8a5c","#ffffff"],22,90,80);
+    battleLog.textContent="雷恩挑釁敵人！2 回合內敵人會優先攻擊雷恩。";
+    await waitMs(560); actor.img.src=actor.poses.idle; await advanceActor(); return;
+  }
+  if(cmd==="guard-ally"){
+    guardActive=true; actor.img.src=actor.poses.defend; sfx("save");
+    shieldEl.style.opacity="1";
+    spawnParticles(ac.x,ac.y,["#a8d8ff","#ffffff","#ffe27a"],20,85,60);
+    battleLog.textContent="雷恩守護阿姆！這回合阿姆受擊由雷恩擋下並減半。";
+    await waitMs(560); actor.img.src=actor.poses.idle; await advanceActor(); return;
+  }
+  if(cmd==="sword-pressure"){
+    actor.img.src=actor.poses.attack; sfx("attack");
+    battleLog.textContent=actor.name+"使出劍壓！劍勢壓制敵方全體！";
+    var foes=aliveEnemies().slice();
+    for(var pi=0;pi<foes.length;pi++){
+      foes[pi].status.atkDown=2;
+      var pc=centerOf(foes[pi].img);
+      spawnParticles(pc.x,pc.y,["#b79aff","#8a72c0","#ffffff"],16,80,40);
+      showDmgAt(foes[pi].dmgEl,"攻擊↓","#c9b8ff");
     }
-    heroImg.src=HERO_POSES.idle;
-    await afterPlayerAttack();
-    return;
+    await waitMs(650); actor.img.src=actor.poses.idle; await advanceActor(); return;
   }
+  /* 物理攻擊與劍技：每招對應動作 */
+  var e2=target||aliveEnemies()[0]; if(!e2){await advanceActor();return;}
+  var mult=1,critBonus=0,msg="",particles=null,shake=false;
+  if(cmd==="attack"){gainActorSP(actor,6);mult=1;msg=actor.name+"衝前揮劍攻擊！（SP +6）";}
+  else if(cmd==="horizontal-slash"){mult=1.4;msg=actor.name+"使出水平斬！劍光橫掃！";}
+  else if(cmd==="thrust"){mult=1.2;critBonus=0.25;msg=actor.name+"使出突刺！劍尖寒光直刺！";
+    particles=["#ffffff","#ffe27a","#ff8a8a"];}
+  else if(cmd==="shield-bash"){mult=0.8;msg=actor.name+"使出盾擊！盾面撞向敵人！";
+    particles=["#a8d8ff","#ffffff","#ffe27a"];}
+  else if(cmd==="crash-slash"){mult=1.9;shake=true;msg=actor.name+"使出崩山劈！大劍重劈而下，地面震動！";
+    particles=["#ffb52e","#ff8a5c","#d8c8a8","#ffffff"];}
+  else if(cmd==="armor-break"){mult=1.4;msg=actor.name+"使出裂甲斬！劈碎敵人防禦！";
+    particles=["#d8dee8","#ffb52e","#ffffff"];}
+  else if(cmd==="stardust-slash"){mult=2.0;msg=actor.name+"使出星塵斬！劍光化作星塵！";
+    particles=["#ffe27a","#ffb52e","#ffffff","#b79aff"];shake=true;}
+  else{mult=1;msg=actor.name+"攻擊！";}
+  sfx("attack"); updateHUD(); battleLog.textContent=msg;
+  await actorLunge(actor,e2,"attack",particles,shake);
+  var res=physDamage(actor,mult,e2,critBonus);
+  var died=await damageEnemy(e2,res.dmg,msg,res.crit);
+  if(!died&&cmd==="shield-bash"){
+    var luck=charStats(actor.id).luck;
+    var turns=Math.random()<Math.min(0.35,0.1+luck*0.02)?4:2;
+    e2.status.stun=Math.max(e2.status.stun,turns);
+    battleLog.textContent+=e2.name+"被擊暈 "+turns+" 回合！💫";
+    var bc=centerOf(e2.img);
+    spawnParticles(bc.x,bc.y-45,["#ffe27a","#ffffff"],16,60,55);
+    await waitMs(450);
+  }
+  if(!died&&cmd==="armor-break"){
+    e2.status.defDown=2;
+    battleLog.textContent+=e2.name+"防禦降低 2 回合！🛡️↓";
+    await waitMs(400);
+  }
+  await advanceActor();
 }
 async function playerAction(cmd){
   if(!battleActive||battleLock||!enemies.length)return;
-  if(pendingCmd){ /* 選目標中按 Esc/同指令取消由鍵盤處理 */ return; }
-  var hc=centerOf(heroImg);
-  if(cmd==="attack"||cmd==="spell"||cmd==="special"){
-    if(cmd==="spell"&&G.mp<3)return;
-    if(cmd==="special"&&G.sp<20){battleLog.textContent="SP 不足！攻擊或防禦可以累積 SP（星塵斬需要 SP 20）。";return;}
+  if(pendingCmd)return;
+  var actor=currentActor(); if(!actor)return;
+  var ac=centerOf(actor.img);
+  var ability=ABILITY_DEFS[cmd];
+  var needTarget=cmd==="attack"||(ability&&ability.target==="單體");
+  if(needTarget){
+    if(ability&&ability.costType==="MP"&&actor.data.mp<ability.cost)return;
+    if(ability&&ability.costType==="SP"&&actor.data.sp<ability.cost){
+      battleLog.textContent="SP 不足！攻擊或防禦可以累積 SP（"+ability.name+"需要 SP "+ability.cost+"）。";return;}
     if(aliveEnemies().length>1){
       pendingCmd=cmd; setCmds(false); markTargeting();
       battleLog.textContent="選擇目標："+enemies[targetIdx].name+"（點敵人或左右鍵切換，Enter 確認，Esc 取消）";
@@ -2204,61 +2872,53 @@ async function playerAction(cmd){
     }
     await executeAction(cmd,aliveEnemies()[0]); return;
   }
-  if(cmd==="starrain"){ await executeAction(cmd,null); return; }
+  if(ability){await executeAction(cmd,null);return;}
   battleLock=true; setCmds(false);
   if(cmd==="flee"){
-    if(Math.random()<0.78){
-      battleLog.textContent="阿姆成功逃跑了！"; sfx("talk");
-      heroWrap.style.transition="transform .45s ease-in, opacity .45s";
-      heroWrap.style.transform="translate(calc(-50% - 190px),-50%)"; heroWrap.style.opacity="0";
-      await waitMs(480); endBattle();
-    } else { battleLog.textContent="沒能逃掉！"; await enemyTurnAll(false); }
-    return;
-  }
-  if(cmd==="stance"){
-    if(G.sp<10){battleLock=false;setCmds(true);
-      battleLog.textContent="SP 不足！防禦姿態需要 SP 10，攻擊或防禦可以累積 SP。";return;}
-    G.sp-=10; heroImg.src=HERO_POSES.defend; sfx("save");
-    shieldEl.style.opacity="1";
-    shieldEl.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.3)",opacity:1},
-      {transform:"scale(1.12)",opacity:1}],{duration:380,easing:"ease-out"});
-    spawnParticles(hc.x,hc.y,["#ffe27a","#ffb52e","#ffffff"],18,80,60);
-    updateHUD(); updateBattleStatus();
-    battleLog.textContent="阿姆擺出防禦姿態！這回合傷害降至 1/4，異常狀態無效。（技能 SP -10）";
-    await waitMs(520);
-    await enemyTurnAll("stance");
-    shieldEl.style.opacity="0";
-    if(battleActive)heroImg.src=HERO_POSES.idle;
+    var avgAgi=battleParty.reduce(function(a,m){return a+charStats(m.id).agi;},0)/battleParty.length;
+    var foeAgi=aliveEnemies().reduce(function(a,e){return a+e.agi;},0)/Math.max(1,aliveEnemies().length);
+    var rate=Math.max(0.3,Math.min(0.95,0.6+(avgAgi-foeAgi)*0.02));
+    if(Math.random()<rate){
+      battleLog.textContent="成功逃跑了！"; sfx("talk");
+      battleParty.forEach(function(m){
+        m.wrap.style.transition="transform .45s ease-in, opacity .45s";
+        m.wrap.style.transform="translate(calc(-50% - 190px),-50%)"; m.wrap.style.opacity="0";});
+      await waitMs(480);
+      var cb=battleOnFlee; endBattle(); if(cb)cb();
+    } else { battleLog.textContent="沒能逃掉！"; await enemyTurnAll(); }
     return;
   }
   if(cmd==="defend"){
-    heroImg.src=HERO_POSES.defend; sfx("save");
+    actor.defending=true; actor.img.src=actor.poses.defend; sfx("save");
     shieldEl.style.opacity="1";
-    shieldEl.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.15)",opacity:1},
-      {transform:"scale(1)",opacity:1}],{duration:380,easing:"ease-out"});
-    gainSP(10); updateHUD();
-    battleLog.textContent="阿姆舉盾防禦，這回合受到的傷害減半！（SP +10）";
-    await waitMs(520);
-    await enemyTurnAll(true);
-    shieldEl.style.opacity="0";
-    if(battleActive)heroImg.src=HERO_POSES.idle;
-    return;
+    gainActorSP(actor,10); updateHUD();
+    battleLog.textContent=actor.name+"舉盾防禦，這回合受到的傷害減半！（SP +10）";
+    await waitMs(520); await advanceActor(); return;
   }
   if(cmd==="herb"){
     if(G.herbs<=0){battleLock=false;setCmds(true);return;}
-    G.herbs--; var heal=Math.min(18,G.maxHp-G.hp); G.hp+=heal;
-    var cured=heroStatus.poison>0; heroStatus.poison=0; gainSP(2);
-    updateHUD(); sfx("heal");
-    heroImg.src=HERO_POSES.cast;
-    spawnParticles(hc.x,hc.y+10,["#a8ffb0","#d8ffd0","#ffffff"],22,80,120);
-    showDmgAt(dmgHeroEl,"+"+heal,"#a8ffb0");
-    battleLog.textContent="阿姆使用藥草，HP 回復 "+heal+"。"+(cured?"毒也解除了！":"");
-    await waitMs(620); heroImg.src=HERO_POSES.idle;
-    await enemyTurnAll(false); return;
+    G.herbs--; var heal=Math.min(18,actor.data.maxHp-actor.data.hp); actor.data.hp+=heal;
+    var cured=actor.status.poison>0; actor.status.poison=0; gainActorSP(actor,2);
+    updateHUD(); updateBattleStatus(); sfx("heal");
+    actor.img.src=actor.poses.cast;
+    spawnParticles(ac.x,ac.y+10,["#a8ffb0","#d8ffd0","#ffffff"],22,80,120);
+    showDmgAt(actor.dmgEl,"+"+heal,"#a8ffb0");
+    battleLog.textContent=actor.name+"使用藥草，HP 回復 "+heal+"。"+(cured?"毒也解除了！":"");
+    await waitMs(620); actor.img.src=actor.poses.idle;
+    await advanceActor(); return;
+  }
+  if(cmd==="mpPotion"){
+    if(G.items.mpPotion<=0){battleLock=false;setCmds(true);return;}
+    G.items.mpPotion--; var rec=Math.min(12,actor.data.maxMp-actor.data.mp); actor.data.mp+=rec;
+    updateHUD(); updateBattleStatus(); sfx("heal");
+    actor.img.src=actor.poses.cast;
+    spawnParticles(ac.x,ac.y+10,["#9be7ff","#d6e7ff","#ffffff"],22,80,120);
+    showDmgAt(actor.dmgEl,"MP +"+rec,"#9be7ff");
+    battleLog.textContent=actor.name+"使用魔力藥水，MP 回復 "+rec+"。";
+    await waitMs(620); actor.img.src=actor.poses.idle;
+    await advanceActor(); return;
   }
 }
-document.querySelectorAll("#battleCmds button").forEach(function(b){
-  b.addEventListener("click",function(){playerAction(b.getAttribute("data-cmd"));});});
 window.addEventListener("keydown",function(e){
   if(!battleActive||!pendingCmd)return;
   if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A"){e.preventDefault();cycleTarget(-1);}
@@ -2267,36 +2927,84 @@ window.addEventListener("keydown",function(e){
   else if(e.key==="Escape"){clearTargeting();battleLock=false;setCmds(true);
     battleLog.textContent="取消選擇，重新下指令吧。";}
 });
+
 /* 功能選單：圖示開啟，地圖/狀態/裝備/道具/魔法/技能/任務/記錄分頁；狀態不常駐畫面 */
 var panelEl=document.getElementById("panel"),deferredInstall=null,panelTab="status";
-var SCENE_NAMES={inn:"燈火旅館（一樓）",attic:"旅館二樓閣樓",street:"燈火鎮",field:"村外草原",herb:"藥草店（室內）"};
+var SCENE_NAMES={inn:"燈火旅館（一樓）",attic:"旅館二樓閣樓",street:"燈火鎮",field:"村外草原",herb:"藥草店（室內）",weapon:"武器屋（室內）",armor:"防具屋（室內）",church:"星塵教堂（室內）",mountain:"北邊山道"};
 /* 角色資料結構（內部）：未加入角色不渲染到任何畫面，避免劇透；
    加入時把 joined 改 true 並補上數值，狀態/裝備/魔法/技能頁才會出現。
    canMagic/canSkill 為角色專長：技能型角色不能用魔法，魔法型角色不能用技能。 */
 var CHARACTERS=[
-  {id:"amu",name:"阿姆",icon:"✦",role:"星塵勇者",joined:true,canMagic:true,canSkill:true,
-   magic:["stardust-bolt","stardust-rain"],skills:["stardust-slash","guard-stance"]},
+  {id:"amu",name:"阿姆",icon:"⚔️",role:"劍士",joined:true,canMagic:false,canSkill:true,
+   title:"星塵勇者・守塔人後代",magic:[],skills:[]},
   {id:"rain",name:"雷恩",icon:"🛡️",role:"小騎士",joined:false,canMagic:false,canSkill:true,
-   magic:[],skills:[]},
+   title:"星塵塔騎士團見習騎士",magic:[],skills:[]},
   {id:"mia",name:"米亞",icon:"🔮",role:"魔法師",joined:false,canMagic:true,canSkill:false,
-   magic:[],skills:[]},
+   title:"",magic:[],skills:[]},
   {id:"coco",name:"可可",icon:"🗡️",role:"盜賊",joined:false,canMagic:false,canSkill:true,
-   magic:[],skills:[]}
+   title:"",magic:[],skills:[]}
 ];
-/* 魔法與技能定義：type 分 magic/skill，costType 對應 MP/SP；只顯示已加入角色擁有的招式 */
+/* 能力定義：skill 消耗 SP、stardust 星塵之力消耗 MP（非一般魔法） */
 var ABILITY_DEFS={
-  "stardust-bolt":{type:"magic",icon:"✦",name:"星塵彈",costType:"MP",cost:3,target:"單體",
-    desc:"凝聚星光光球攻擊一隻敵人，傷害隨等級成長。敵人多隻時先選目標。"},
-  "stardust-rain":{type:"magic",icon:"🌠",name:"星塵雨",costType:"MP",cost:6,target:"全體",
-    desc:"星光如雨灑向所有敵人，對付成群敵人與飛行敵人最有效。"},
+  "horizontal-slash":{type:"skill",icon:"⚔️",name:"水平斬",costType:"SP",cost:10,target:"單體",lv:1,style:"onehand",
+    desc:"單手劍 LV1。劍光橫掃，1.4 倍物理傷害。"},
+  "thrust":{type:"skill",icon:"🗡️",name:"突刺",costType:"SP",cost:12,target:"單體",lv:3,style:"onehand",
+    desc:"單手劍 LV1。直線突刺，1.2 倍傷害，致命率大幅提升。"},
+  "shield-bash":{type:"skill",icon:"🛡️",name:"盾擊",costType:"SP",cost:14,target:"單體",lv:5,style:"shield",
+    desc:"需裝備盾。0.8 倍傷害並擊暈敵人 2 回合，幸運高時可達 4 回合。"},
+  "crash-slash":{type:"skill",icon:"💥",name:"崩山劈",costType:"SP",cost:14,target:"單體",lv:1,style:"twohand",
+    desc:"雙手大劍 LV1。高舉重劈震地，1.9 倍物理傷害。"},
+  "armor-break":{type:"skill",icon:"⚒️",name:"裂甲斬",costType:"SP",cost:14,target:"單體",lv:3,style:"twohand",
+    desc:"雙手大劍 LV1。1.4 倍傷害，敵人防禦降低 2 回合。"},
+  "sword-pressure":{type:"skill",icon:"🌪️",name:"劍壓",costType:"SP",cost:12,target:"全體",lv:5,style:"twohand",
+    desc:"雙手大劍 LV1。劍勢壓制敵方全體，攻擊力降低 2 回合。"},
   "stardust-slash":{type:"skill",icon:"💫",name:"星塵斬",costType:"SP",cost:20,target:"單體",
-    desc:"劍光化作星塵重擊一隻敵人。SP 靠攻擊（+6）、防禦（+10）、受擊（+4）累積。"},
+    desc:"劍光化作星塵重擊一隻敵人，2.0 倍物理傷害。"},
   "guard-stance":{type:"skill",icon:"🛡️",name:"防禦姿態",costType:"SP",cost:10,target:"自身",
-    desc:"擺出守勢迎擊：這回合受到的傷害降至 1/4，且異常狀態無效。"}
+    desc:"守勢迎擊：這回合傷害降至 1/4（有盾）或 1/3，且異常無效。"},
+  "taunt":{type:"skill",icon:"📣",name:"挑釁",costType:"SP",cost:10,target:"自身",lv:1,
+    desc:"雷恩專屬。2 回合內敵人優先攻擊雷恩，保護隊友。"},
+  "guard-ally":{type:"skill",icon:"🛡️",name:"守護",costType:"SP",cost:10,target:"隊友",lv:1,
+    desc:"雷恩專屬。這回合阿姆受擊由雷恩擋下，傷害減半。"},
+  "stardust-bolt":{type:"stardust",icon:"✦",name:"星塵彈",costType:"MP",cost:3,target:"單體",
+    desc:"星塵之力（稱號能力，非一般魔法）。星光光球攻擊一隻敵人，依魔法攻擊計算。"},
+  "stardust-rain":{type:"stardust",icon:"🌠",name:"星塵雨",costType:"MP",cost:6,target:"全體",
+    desc:"星塵之力（稱號能力，非一般魔法）。星光灑向所有敵人。"}
 };
-var selectedChar="amu";
+function learnedAbilities(id){
+  var d=charData(id), out=[];
+  if(id==="amu"){
+    if(weaponKind(id)==="twohand"){
+      if(d.lv>=1)out.push("crash-slash");
+      if(d.lv>=3)out.push("armor-break");
+      if(d.lv>=5)out.push("sword-pressure");
+    }else{
+      if(d.lv>=1)out.push("horizontal-slash");
+      if(d.lv>=3)out.push("thrust");
+      if(d.lv>=5&&hasShield(id))out.push("shield-bash");
+    }
+    out.push("stardust-slash","guard-stance","stardust-bolt","stardust-rain");
+  }else if(id==="rain"){
+    out.push("taunt","guard-ally");
+    if(hasShield(id))out.push("shield-bash");
+    out.push("guard-stance");
+  }
+  return out;
+}
+function nextAbilities(id){
+  var d=charData(id), out=[];
+  if(id==="amu"){
+    var seq=weaponKind(id)==="twohand"
+      ?[["crash-slash",1],["armor-break",3],["sword-pressure",5]]
+      :[["horizontal-slash",1],["thrust",3],["shield-bash",5]];
+    seq.forEach(function(pair){if(d.lv<pair[1])out.push(pair[0]);});
+    if(weaponKind(id)!=="twohand"&&d.lv>=5&&!hasShield(id))out.push("shield-bash");
+  }
+  return out;
+}
+var selectedChar="amu", statusExpanded=null, equipPick=null;
 function charById(id){for(var i=0;i<CHARACTERS.length;i++)if(CHARACTERS[i].id===id)return CHARACTERS[i];return CHARACTERS[0];}
-function joinedCharacters(){return CHARACTERS.filter(function(c){return c.joined;});}
+function joinedCharacters(){ensureDefaults();return CHARACTERS.filter(function(c){return c.joined;});}
 function ensureJoinedSelected(){
   if(!charById(selectedChar).joined)selectedChar=joinedCharacters()[0].id;
   return charById(selectedChar);
@@ -2308,20 +3016,163 @@ function charSelectorHtml(){
       "' data-char='"+c.id+"'>"+c.icon+" "+c.name+"<small>"+c.role+"</small></button>";
   }).join("")+"</div>";
 }
-function abilityCardsHtml(c,type){
-  var ids=(type==="magic"?c.magic:c.skills)||[];
-  var can=type==="magic"?c.canMagic:c.canSkill;
-  if(!can)return "<p>"+c.name+"不能使用"+(type==="magic"?"魔法":"技能")+"。</p>";
-  if(!ids.length)return "<p>"+c.name+"目前沒有可使用的"+(type==="magic"?"魔法":"技能")+"。</p>";
-  return "<div class='statGrid'>"+ids.map(function(id){
-    var a=ABILITY_DEFS[id]; if(!a)return "";
-    return "<div class='statBox'>"+a.icon+" <b>"+a.name+"</b> "+
-      "<span class='abilityType "+a.type+"'>"+(a.type==="magic"?"魔法":"技能")+"</span><br>"+
-      "<small>"+a.costType+" "+a.cost+"・"+a.target+"<br>"+a.desc+"</small></div>";
-  }).join("")+"</div>";
+function abilityRowHtml(id,locked){
+  var a=ABILITY_DEFS[id]; if(!a)return "";
+  var tag=a.type==="stardust"?"星塵之力":(a.type==="magic"?"魔法":"技能");
+  return "<div class='hrow'"+(locked?" style='opacity:.55'":"")+"><div class='ic'>"+(locked?"🔒":a.icon)+"</div>"+
+    "<div class='main'><b>"+a.name+"</b> <span class='abilityType "+a.type+"'>"+tag+"</span>"+
+    "<small>"+a.desc+"</small></div>"+
+    "<div class='val'>"+(locked?("Lv."+a.lv+" 解鎖"):(a.costType+" "+a.cost+"<br><small>"+a.target+"</small>"))+"</div></div>";
 }
-/* 任務資料結構：新增任務只要在 QUEST_DEFS 加一筆（cat: main/side/special），
-   status() 回傳 done/now/todo/locked，任務表自動分類顯示 */
+function abilityCardsHtml(c,type){
+  var ids=learnedAbilities(c.id).filter(function(id){
+    return type==="magic"?ABILITY_DEFS[id].type==="stardust":ABILITY_DEFS[id].type==="skill";});
+  var html="";
+  if(type==="magic"){
+    if(c.id!=="amu")return "<p>"+c.name+"是技能型角色，不能使用魔法。</p>"+
+      "<p><small>阿姆的星塵彈／星塵雨是「星塵之力」稱號能力，也不是一般元素魔法；劍士本身不能學魔法。</small></p>";
+    html+="<p><small>星塵之力是守塔人後代的稱號能力，不算一般魔法；劍士不能學元素魔法，升級自動學劍技。</small></p>";
+  }
+  if(!ids.length)html+="<p>"+c.name+"目前沒有可使用的"+(type==="magic"?"星塵之力":"技能")+"。</p>";
+  html+=ids.map(function(id){return abilityRowHtml(id,false);}).join("");
+  if(type==="skill"){
+    var nx=nextAbilities(c.id);
+    if(nx.length)html+="<div class='catHead'>即將學會（升級自動學）</div>"+
+      nx.map(function(id){return abilityRowHtml(id,true);}).join("");
+    html+="<p><small>目前流派："+(c.id==="amu"?(weaponKind(c.id)==="twohand"?"雙手大劍（威力強、敏捷降低、無盾技）":"單手劍＋盾（穩健，可用盾擊）"):"騎士技能")+
+      "。到裝備頁換武器即可切換流派。</small></p>";
+  }
+  return html;
+}
+function equipName(id){return id&&EQUIP_DEFS[id]?EQUIP_DEFS[id].name:"（空）";}
+function equipIcon(id){return id&&EQUIP_DEFS[id]?EQUIP_DEFS[id].icon:"▫️";}
+function bonusText(bonus){
+  return Object.keys(bonus||{}).map(function(k){
+    var nm={atk:"攻擊",def:"防禦",magic:"魔法力",matk:"魔法攻擊",mdef:"魔法防禦",agi:"敏捷",luck:"幸運"}[k];
+    return nm+(bonus[k]>0?"+":"")+bonus[k];}).join(" ");
+}
+function statusHtml(){
+  var html="<p><small>點角色頭像卡展開細部屬性與裝備 9 格。</small></p>";
+  html+=joinedCharacters().map(function(c){
+    var d=charData(c.id), st=charStats(c.id);
+    var status=c.id==="amu"?heroStatus:rainStatus;
+    var cur=(battleActive?ailmentChips(status):"<span style='color:#9fe8a8;font-size:11px'>狀態正常</span>");
+    var img=c.id==="amu"?HERO_POSES.idle:RAIN_POSES.idle;
+    var card="<button class='avatarCard' data-avatar='"+c.id+"'><img src='"+img+"' alt='"+c.name+"'>"+
+      "<div class='main'><b>"+c.name+"</b>・"+c.role+"・Lv."+d.lv+"<br>"+
+      "經驗 "+d.exp+" / "+(20*d.lv)+barHtml(d.exp,20*d.lv)+
+      "HP "+Math.max(0,d.hp)+"/"+d.maxHp+"　MP "+d.mp+"/"+d.maxMp+"　SP "+d.sp+"/"+d.maxSp+
+      barHtml(d.hp,d.maxHp)+barHtml(d.mp,d.maxMp,"mp")+barHtml(d.sp,d.maxSp,"sp")+
+      "稱號："+c.title+"<br>當前狀態："+cur+"</div>"+
+      "<div class='val'>總戰力<br>"+st.power+"<br>"+(statusExpanded===c.id?"▾":"▸")+"</div></button>";
+    if(statusExpanded===c.id){
+      card+="<div class='catHead'>細部屬性</div>"+
+        STAT_DEFS.map(function(sd){
+          return "<div class='hrow'><div class='ic'>"+sd[2]+"</div><div class='main'><b>"+sd[1]+"</b>"+
+            "<small>"+sd[3]+"</small></div><div class='val'>"+st[sd[0]]+"</div></div>";
+        }).join("")+
+        "<div class='hrow'><div class='ic'>⭐</div><div class='main'><b>總戰力</b>"+
+        "<small>攻擊×2＋防禦×1.5＋魔法攻擊×2＋魔法防禦＋敏捷＋幸運×0.5＋等級×10</small></div>"+
+        "<div class='val'>"+st.power+"</div></div>"+
+        "<div class='catHead'>當前裝備（9 格）</div>"+
+        SLOT_DEFS.map(function(slot){
+          var itemId=G.equip[c.id][slot[0]];
+          var occupied=slot[0]==="left"&&weaponKind(c.id)==="twohand";
+          return "<div class='hrow'><div class='ic'>"+(occupied?"⚔️":equipIcon(itemId))+"</div>"+
+            "<div class='main'><b>"+slot[1]+"</b><small>"+
+            (occupied?"雙手大劍佔用左手":(itemId?bonusText(EQUIP_DEFS[itemId].bonus):"尚未裝備"))+"</small></div>"+
+            "<div class='val'>"+(occupied?"（佔用）":equipName(itemId))+"</div></div>";
+        }).join("");
+    }
+    return card;
+  }).join("");
+  html+="<div class='hrow'><div class='ic'>🪙</div><div class='main'><b>金幣</b><small>商店買裝備與藥水</small></div><div class='val'>"+G.gold+"</div></div>"+
+    "<div class='hrow'><div class='ic'>📜</div><div class='main'><b>目前任務</b><small>"+questText()+"</small></div></div>";
+  return html;
+}
+function powerWith(id,slotKey,itemId){
+  var old=G.equip[id][slotKey];
+  G.equip[id][slotKey]=itemId;
+  var p=charStats(id).power;
+  G.equip[id][slotKey]=old;
+  return p;
+}
+function equipHtml(){
+  var c=ensureJoinedSelected(), st=charStats(c.id);
+  var html=charSelectorHtml()+
+    "<p><small>"+c.name+"・"+c.role+"・總戰力 <b>"+st.power+"</b>。點裝備格換裝；雙手大劍佔左右手，同名戒指不可重複。</small></p>";
+  html+=SLOT_DEFS.map(function(slot){
+    var skey=slot[0], sbase=skey.indexOf("ring")===0?"ring":skey;
+    var itemId=G.equip[c.id][skey];
+    var occupied=skey==="left"&&weaponKind(c.id)==="twohand";
+    var row="<button class='hrow' data-slot='"+skey+"'"+(occupied?" disabled style='opacity:.6'":"")+">"+
+      "<div class='ic'>"+(occupied?"⚔️":equipIcon(itemId))+"</div>"+
+      "<div class='main'><b>"+slot[1]+"："+(occupied?"雙手大劍佔用":equipName(itemId))+"</b>"+
+      "<small>"+(occupied?"換回單手劍才能裝盾":(itemId?bonusText(EQUIP_DEFS[itemId].bonus):"點此選擇裝備"))+"</small></div>"+
+      "<div class='val'>"+(occupied?"":(equipPick===skey?"▾":"換裝 ▸"))+"</div></button>";
+    if(equipPick===skey&&!occupied){
+      var fit=G.owned.filter(function(id){return EQUIP_DEFS[id]&&EQUIP_DEFS[id].slot===sbase;});
+      if(!fit.length)row+="<p><small>沒有可裝備的"+slot[1]+"，去武器屋／防具屋／教堂購買。</small></p>";
+      row+=fit.map(function(id){
+        var it=EQUIP_DEFS[id], cur=G.equip[c.id][skey]===id;
+        var dup=sbase==="ring"&&SLOT_DEFS.some(function(s2){
+          return s2[0].indexOf("ring")===0&&s2[0]!==skey&&G.equip[c.id][s2[0]]===id;});
+        var delta=powerWith(c.id,skey,id)-st.power;
+        return "<div class='hrow' style='margin-left:18px'><div class='ic'>"+it.icon+"</div>"+
+          "<div class='main'><b>"+it.name+"</b><small>"+bonusText(it.bonus)+
+          (it.twoHand?"・雙手武器，佔左右手":"")+(dup?"・已裝在其他戒指格":"")+"</small></div>"+
+          "<div class='val'>戰力 "+(delta>=0?"+":"")+delta+"</div>"+
+          "<button class='act' data-equip='"+id+"' data-slotkey='"+skey+"'"+
+          ((cur||dup)?" disabled style='opacity:.45'":"")+">"+(cur?"裝備中":(dup?"已裝備":"換上"))+"</button></div>";
+      }).join("");
+      if(itemId&&sbase!=="right")
+        row+="<div class='hrow' style='margin-left:18px'><div class='ic'>▫️</div>"+
+          "<div class='main'><b>卸下"+slot[1]+"</b><small>回到持有清單</small></div>"+
+          "<button class='act' data-unequip='"+skey+"'>卸下</button></div>";
+    }
+    return row;
+  }).join("");
+  html+="<div class='catHead'>持有裝備</div>"+
+    (G.owned.length?G.owned.map(function(id){
+      var it=EQUIP_DEFS[id];
+      return "<div class='hrow'><div class='ic'>"+it.icon+"</div><div class='main'><b>"+it.name+"</b>"+
+        "<small>"+bonusText(it.bonus)+"</small></div><div class='val'>"+it.price+" 金幣</div></div>";
+    }).join(""):"<p>尚無裝備。</p>");
+  return html;
+}
+function equipItem(charId,slotKey,itemId){
+  var it=EQUIP_DEFS[itemId]; if(!it)return;
+  if(it.slot==="ring"){
+    var dup=SLOT_DEFS.some(function(s2){return s2[0].indexOf("ring")===0&&s2[0]!==slotKey&&G.equip[charId][s2[0]]===itemId;});
+    if(dup){toast("同名戒指不可重複裝備");return;}
+  }
+  if(slotKey==="left"&&weaponKind(charId)==="twohand"){toast("雙手大劍佔用左手，先換單手劍");return;}
+  G.equip[charId][slotKey]=itemId;
+  if(it.twoHand)G.equip[charId].left=null;
+  sfx("coin"); updateHUD(); saveGame(false);
+  toast("換上 "+it.name+"，總戰力 "+charStats(charId).power);
+  refreshPanel();
+}
+function itemsHtml(){
+  var c=ensureJoinedSelected(), d=charData(c.id);
+  return charSelectorHtml()+
+    "<div class='catHead'>回復道具（使用對象："+c.name+"）</div>"+
+    "<div class='hrow'><div class='ic'>🌿</div><div class='main'><b>藥草 ×"+G.herbs+"</b>"+
+    "<small>回復 HP 18，戰鬥中可解毒。藥草店 12 金幣。</small></div>"+
+    "<button class='act' id='useHerbBtn'>使用</button></div>"+
+    "<div class='hrow'><div class='ic'>🧪</div><div class='main'><b>魔力藥水 ×"+G.items.mpPotion+"</b>"+
+    "<small>回復 MP 12。教堂販售 20 金幣。</small></div>"+
+    "<button class='act' id='useMpBtn'>使用</button></div>"+
+    "<div class='catHead'>戰鬥道具</div>"+
+    "<div class='hrow'><div class='ic'>⚔️</div><div class='main'><b>劍技與星塵之力</b>"+
+    "<small>在技能／魔法分頁查看，戰鬥指令直接施放。</small></div></div>"+
+    "<div class='catHead'>重要道具</div>"+
+    "<div class='hrow'><div class='ic'>✦</div><div class='main'><b>星塵碎片</b><small>"+
+    (G.shard?"持有中，帶回廣場祭壇點亮結界。":(G.lit?"已放入祭壇，結界恢復中。":"打倒星苔史萊姆 3 隻後取得。"))+
+    "</small></div><div class='val'>"+(G.shard?"持有":"—")+"</div></div>"+
+    "<p><small>"+c.name+" HP "+Math.max(0,d.hp)+"/"+d.maxHp+"・MP "+d.mp+"/"+d.maxMp+"・金幣 "+G.gold+"</small></p>";
+}
+/* 任務資料結構 */
 var QUEST_DEFS=[
   {id:"main-1",cat:"main",title:"找旅館老闆娘說話",desc:"在燈火旅館櫃檯前與老闆娘對話。",
    status:function(){return G.stage>0?"done":"now";}},
@@ -2332,16 +3183,30 @@ var QUEST_DEFS=[
    status:function(){return G.stage>2?"done":(G.stage===2?"now":"todo");}},
   {id:"main-4",cat:"main",title:"回廣場星塵祭壇點亮結界",desc:"把星塵碎片放上祭壇水晶。",
    status:function(){return G.stage>3?"done":(G.stage===3?"now":"todo");}},
+  {id:"main-5",cat:"main",title:"第一章：找村長聽山道消息",desc:"結界恢復後回廣場，村長會交代前往星塵塔。",
+   status:function(){return G.stage>4?"done":(G.stage===4?"now":"todo");}},
+  {id:"main-6",cat:"main",title:"前往北邊山道與第一座星塵塔",desc:"出鎮往北穿過草原，進入山道。先去商店整備裝備。",
+   status:function(){return G.stage>5?"done":(G.stage===5?"now":"todo");}},
+  {id:"main-7",cat:"main",title:"協助山道深處的小騎士",desc:"山道中段有打鬥聲，幫忙擊退野狼與影蝕史萊姆。",
+   status:function(){return G.stage>6?"done":(G.stage===6?"now":"todo");}},
+  {id:"main-8",cat:"main",title:"調查塔門影蝕封印",desc:"與雷恩前往北端塔門。進塔將於下一版開放。",
+   status:function(){return G.stage>=7?"now":"todo";}},
   {id:"side-chest",cat:"side",title:"閣樓的寶箱",desc:"旅館二樓閣樓東北角的寶箱，裡面有 50 金幣。",
    status:function(){return G.chestOpened?"done":"now";}},
   {id:"side-herb",cat:"side",title:"藥草儲備",desc:"走進藥草店買藥草，身上備齊 3 株以上。",
    status:function(){return G.questFlags.herbStock?"done":"now";}},
   {id:"side-mushroom",cat:"side",title:"傘菇怪討伐",desc:"打倒村外草原的傘菇怪（小心中毒與睡眠孢子）。",
    status:function(){return G.questFlags.mushroom?"done":"now";}},
-  {id:"side-bat",cat:"side",title:"星塵蝙蝠討伐",desc:"打倒村外草原的飛行敵人星塵蝙蝠（小心麻痺）。",
+  {id:"side-bat",cat:"side",title:"星塵蝙蝠討伐",desc:"打倒飛行敵人星塵蝙蝠（小心麻痺）。",
    status:function(){return G.questFlags.bat?"done":"now";}},
-  {id:"special-tower",cat:"special",title:"✦ 星塵塔的呼喚",desc:"第一座星塵塔在星塵草原深處閃爍，下一章開放。",
-   status:function(){return "locked";}},
+  {id:"side-wolf",cat:"side",title:"山道野狼討伐",desc:"打倒北邊山道的野狼。",
+   status:function(){return G.questFlags.wolf?"done":(G.stage>=5?"now":"todo");}},
+  {id:"side-shadow",cat:"side",title:"影蝕史萊姆討伐",desc:"打倒山道的影蝕史萊姆（小心防禦降低與中毒）。",
+   status:function(){return G.questFlags.shadow?"done":(G.stage>=5?"now":"todo");}},
+  {id:"side-shop",cat:"side",title:"整備裝備",desc:"在武器屋、防具屋或教堂買一件裝備並換上。",
+   status:function(){return G.questFlags.shopBought?"done":"now";}},
+  {id:"special-tower",cat:"special",title:"✦ 第一座星塵塔",desc:"塔門被影蝕封印封住，需要星塵鑰匙。進塔與 Boss 將於 v0.8 開放。",
+   status:function(){return G.stage>=7?"now":"locked";}},
   {id:"special-future",cat:"special",title:"特殊委託",desc:"之後新增的特殊任務會出現在這裡。",
    status:function(){return "locked";}}
 ];
@@ -2360,7 +3225,7 @@ function questListHtml(){
     }).join("");
     return "<details class='questCat' data-cat='"+cat[0]+"'"+(questOpen[cat[0]]?" open":"")+">"+
       "<summary>"+cat[1]+"（"+done+"/"+items.length+"）</summary>"+body+"</details>";
-  }).join("")+"<p><small>下一章預告：星塵草原——第一座星塵塔在遠方閃爍。</small></p>";
+  }).join("")+"<p><small>下一版預告：v0.8 進入第一座星塵塔，迎戰塔中 Boss。</small></p>";
 }
 function barHtml(v,max,cls){return "<div class='bar "+(cls||"")+"'><i style='width:"+
   Math.max(0,Math.min(100,v/max*100))+"%'></i></div>";}
@@ -2385,10 +3250,10 @@ function drawPanelMap(){
     g.strokeStyle="#be9664";g.lineWidth=7;g.strokeRect(mx(-18.4),mz(-14.2),mx(18.4)-mx(-18.4),mz(14.2)-mz(-14.2));
     dot(VIL.altarX,VIL.altarZ,G.lit?"#ffe27a":"#8fb8e8",10);label(VIL.altarX,VIL.altarZ,"星塵祭壇");
     label(-9,-8.2,"旅館");label(9,-8.2,"藥草店");label(0,13.6,"鎮口（出村）");
-    label(-10,7.2,"武器屋🔒");label(10,7.2,"防具屋🔒");label(-5.5,-12.3,"教堂🔒");
+    label(-10,7.2,"武器屋");label(10,7.2,"防具屋");label(-5.5,-12.3,"星塵教堂");
   } else if(current==="field"){
     g.fillStyle="#4a8a42";g.fillRect(0,0,W,H);
-    g.fillStyle="#5a6e8c";g.fillRect(0,0,W,mz(-17.5));label(-24,-19.5,"雪頂高山（不可通行）");
+    g.fillStyle="#5a6e8c";g.fillRect(0,0,W,mz(-17.5));label(-24,-19.5,"雪頂高山");label(-2,-19.5,"山道入口");
     g.fillStyle="rgba(38,92,52,.95)";
     g.fillRect(0,mz(-18),mx(-17),mz(20)-mz(-18));
     g.fillRect(mx(18.5),mz(-18),W-mx(18.5),mz(20)-mz(-18));
@@ -2397,10 +3262,21 @@ function drawPanelMap(){
     g.strokeStyle="#dcc28e";g.lineWidth=13;
     g.beginPath();g.moveTo(mx(0),mz(21));g.lineTo(mx(0),mz(-16));g.stroke();
     g.beginPath();g.moveTo(mx(0),mz(2));g.lineTo(mx(16),mz(2));g.stroke();
-    dot(FIELD.signX,FIELD.signZ,"#ffb52e",8);label(FIELD.signX,FIELD.signZ,"山道路牌（下一章）");
+    dot(FIELD.signX,FIELD.signZ,"#ffb52e",8);label(FIELD.signX,FIELD.signZ,"往北邊山道");
     label(0,20.2,"回燈火鎮");
-    slimes.forEach(function(sl){if(sl.alive)dot(sl.x,sl.z,
+    slimes.forEach(function(sl){if(sl.alive&&sl.scene==="field")dot(sl.x,sl.z,
       sl.kind==="slime"?"#5fe0b8":(sl.kind==="bat"?"#b79aff":"#ff8a8a"),6);});
+  } else if(current==="mountain"){
+    g.fillStyle="#6e7a6a";g.fillRect(0,0,W,H);
+    g.fillStyle="#8a8f9a";g.fillRect(0,0,mx(-4),H);g.fillRect(mx(4),0,W-mx(4),H);
+    label(-15,0,"岩壁");label(7,0,"岩壁・松林");
+    g.strokeStyle="#dcc28e";g.lineWidth=13;g.beginPath();
+    g.moveTo(mx(0),mz(19));g.lineTo(mx(0),mz(-18));g.stroke();
+    dot(0,-18.6,"#b79aff",10);label(0,-18.6,"星塵塔門（封印）");
+    if(!G.party.rain.joined){dot(RAIN_EVENT.x,RAIN_EVENT.z,"#ffb52e",8);label(RAIN_EVENT.x,RAIN_EVENT.z,"打鬥聲");}
+    label(0,18.6,"南口回草原");
+    slimes.forEach(function(sl){if(sl.alive&&sl.scene==="mountain")dot(sl.x,sl.z,
+      sl.kind==="wolf"?"#c8c8d8":(sl.kind==="shadow"?"#8a72c0":"#b79aff"),6);});
   } else {
     g.fillStyle="#4a3a28";g.fillRect(0,0,W,H);
     g.fillStyle="#8a6a42";g.fillRect(30,30,W-60,H-60);
@@ -2413,6 +3289,15 @@ function drawPanelMap(){
       label(-6.2,-4.2,"藥瓶架");label(2.8,-4.2,"藥瓶架");label(-1.8,-3.4,"櫃檯・店員");
       label(-6.0,-0.6,"工作桌・燒杯");label(3.4,-1.4,"乾燥藥草架");
       label(-1.2,4.2,"南門（到村莊）");dot(0,4.4,"#ffe27a",8);
+    } else if(current==="weapon"){
+      label(-4.6,-3.4,"劍架・大劍");label(-1.8,-3.4,"櫃檯・老闆");label(4.2,-3.4,"鍛造爐");
+      label(-1.2,4.2,"南門（到村莊）");dot(0,4.4,"#ffe27a",8);
+    } else if(current==="armor"){
+      label(-4.6,-3.4,"盔甲架");label(-1.8,-3.4,"櫃檯・老闆娘");label(4.2,-3.4,"盾牆");
+      label(-1.2,4.2,"南門（到村莊）");dot(0,4.4,"#ffe27a",8);
+    } else if(current==="church"){
+      label(-2.2,-4.6,"祭壇水晶");dot(0,-4.6,"#ffe27a",8);label(2.6,-3.2,"神父");
+      label(-3.4,0.5,"長椅");label(-1.2,5.2,"南門（到村莊）");dot(0,5.4,"#ffe27a",8);
     } else {
       label(-4.5,-3.4,"床鋪・書櫃");label(3.2,-3.4,"寶箱");dot(CHEST.x,CHEST.z,"#ffb52e",8);
       label(3.9,3.6,"樓梯口回一樓");
@@ -2430,73 +3315,71 @@ function refreshPanel(tab){
   document.querySelectorAll("#panelTabs button").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-tab")===panelTab);});
   var body=document.getElementById("panelBody"),html="";
-  var recordBtns=["saveBtn","loadBtn","muteBtn","panelInstall"];
-  recordBtns.forEach(function(id){
+  ["saveBtn","loadBtn","muteBtn","panelInstall"].forEach(function(id){
     document.getElementById(id).style.display=panelTab==="record"?"":"none";});
   if(panelTab==="map"){
     html="<canvas id='panelMap'></canvas><p>目前位置：<b>"+SCENE_NAMES[current]+"</b>"+
-      "（金色點是阿姆）</p><p><small>村莊中央是星塵祭壇，南邊鎮口出村；"+
-      "村外北邊山道下一章開放。</small></p>";
+      "（金色點是阿姆）</p><p><small>燈火鎮商店都已開放；草原北邊進入山道，山道北端是第一座星塵塔門。</small></p>";
   } else if(panelTab==="status"){
-    var sc=ensureJoinedSelected();
-    html=charSelectorHtml()+"<div class='statGrid'>"+
-      "<div class='statBox'><b>阿姆 Lv."+G.lv+"</b>（星塵勇者）<br>經驗 "+G.exp+" / "+(20*G.lv)+barHtml(G.exp,20*G.lv)+"</div>"+
-      "<div class='statBox'>🪙 金幣 <b>"+G.gold+"</b><br>🌿 藥草 <b>"+G.herbs+"</b>"+
-      (G.shard?"<br>✦ 星塵碎片 <b>持有</b>":"")+"</div>"+
-      "<div class='statBox'>HP "+Math.max(0,G.hp)+" / "+G.maxHp+barHtml(G.hp,G.maxHp)+"</div>"+
-      "<div class='statBox'>MP "+G.mp+" / "+G.maxMp+barHtml(G.mp,G.maxMp,"mp")+
-      "SP "+G.sp+" / "+G.maxSp+barHtml(G.sp,G.maxSp,"sp")+
-      "<small>SP：攻擊/防禦累積，星塵斬消耗 20</small></div></div>"+
-      "<p>異常狀態："+ailmentChips()+"</p><p>"+questText()+"</p>";
+    html=statusHtml();
   } else if(panelTab==="equip"){
-    var ec=ensureJoinedSelected();
-    html=charSelectorHtml()+"<div class='statGrid'>"+
-      "<div class='statBox'>⚔️ 武器<br><b>木劍</b><br><small>攻擊 +3。旅館後院的練習劍，下一章可換更好的。</small></div>"+
-      "<div class='statBox'>👕 防具<br><b>布衣</b><br><small>防禦 +2。輕便好走動，適合序章冒險。</small></div>"+
-      "<div class='statBox'>🛡️ 盾<br><b>木盾</b><br><small>防禦指令時傷害減半。</small></div>"+
-      "<div class='statBox'>✦ 飾品<br><b>星紋披風</b><br><small>守塔人後代的證明，星塵魔法威力隨等級成長。</small></div></div>"+
-      "<p><small>裝備更換將於下一章開放（武器店／防具店）。</small></p>";
+    html=equipHtml();
   } else if(panelTab==="items"){
-    html="<div class='statGrid'>"+
-      "<div class='statBox'>🌿 <b>藥草 ×"+G.herbs+"</b><br><small>回復 HP 18。戰鬥中或選單都可使用。</small><br>"+
-      "<button class='act' id='useHerbBtn' style='margin-top:8px'>使用藥草</button></div>"+
-      "<div class='statBox'>✦ <b>星塵碎片</b><br><small>"+
-      (G.shard?"持有中。帶回廣場星塵祭壇即可點亮結界。":
-        (G.lit?"已放入祭壇，結界恢復中。":"打倒村外星苔史萊姆 3 隻後取得。"))+"</small></div></div>"+
-      "<p><small>藥草在廣場東北邊的藥草店購買，一株 12 金幣。</small></p>";
+    html=itemsHtml();
   } else if(panelTab==="magic"){
     var mc=ensureJoinedSelected();
     html=charSelectorHtml()+abilityCardsHtml(mc,"magic")+
-      "<div class='statBox'>☠️ <b>異常狀態</b><br><small>傘菇怪會中毒/睡眠、蝙蝠會麻痺、"+
-      "史萊姆會降低防禦。藥草可解毒，旅館休息全解除。</small></div>"+
-      "<p>目前 MP "+G.mp+" / "+G.maxMp+"。旅館休息可全回復。</p>";
+      "<div class='hrow'><div class='ic'>☠️</div><div class='main'><b>異常狀態</b>"+
+      "<small>傘菇怪中毒/睡眠、蝙蝠麻痺、史萊姆與影蝕降低防禦。藥草解毒，教堂祈禱或旅館休息全解除。</small></div></div>"+
+      "<p>目前 MP "+charData(mc.id).mp+" / "+charData(mc.id).maxMp+"。</p>";
   } else if(panelTab==="skill"){
     var kc=ensureJoinedSelected();
     html=charSelectorHtml()+abilityCardsHtml(kc,"skill")+
-      "<p>目前 SP "+G.sp+" / "+G.maxSp+"。SP 靠攻擊（+6）、防禦（+10）、受擊（+4）累積，"+
-      "旅館休息與升級時全回復。</p>"+
-      "<p><small>技能消耗 SP，不消耗 MP；魔法消耗 MP，兩者在戰鬥指令中都有標示。</small></p>";
+      "<p>目前 SP "+charData(kc.id).sp+" / "+charData(kc.id).maxSp+
+      "。SP 靠攻擊（+6）、防禦（+10）、受擊（+4）累積。</p>";
   } else if(panelTab==="quest"){
     html="<p class='questNow'>▶ "+questText()+"</p>"+questListHtml();
   } else if(panelTab==="record"){
-    html="<p>進度自動存於此裝置瀏覽器，版本更新會延續。</p>"+
-      "<p>目前：Lv."+G.lv+"・"+SCENE_NAMES[current]+"・金幣 "+G.gold+"</p>"+
+    html="<p>進度自動存於此裝置瀏覽器，版本更新會延續（v0.6 存檔相容）。</p>"+
+      "<p>目前：阿姆 Lv."+G.lv+(G.party.rain.joined?"・雷恩 Lv."+G.party.rain.lv:"")+
+      "・"+SCENE_NAMES[current]+"・金幣 "+G.gold+"</p>"+
       "<p><small>清網站資料或換裝置前請留意，存檔會消失。下方按鈕可手動存檔／讀取、開關音效、安裝 PWA。</small></p>";
   }
   body.innerHTML=html;
-  if(tab)body.scrollTop=0; /* 切頁籤回到內容頂端，面板高度固定不跳 */
+  if(tab)body.scrollTop=0;
   body.querySelectorAll(".charBtn").forEach(function(b){
-    b.onclick=function(){var cid=b.getAttribute("data-char");if(!charById(cid).joined)return;selectedChar=cid;sfx("talk");refreshPanel();};});
+    b.onclick=function(){var cid=b.getAttribute("data-char");
+      if(!charById(cid).joined)return;selectedChar=cid;equipPick=null;sfx("talk");refreshPanel();};});
+  body.querySelectorAll("[data-avatar]").forEach(function(b){
+    b.onclick=function(){var cid=b.getAttribute("data-avatar");
+      statusExpanded=statusExpanded===cid?null:cid;sfx("talk");refreshPanel();};});
+  body.querySelectorAll("[data-slot]").forEach(function(b){
+    b.onclick=function(){var sk=b.getAttribute("data-slot");
+      equipPick=equipPick===sk?null:sk;sfx("talk");refreshPanel();};});
+  body.querySelectorAll("[data-equip]").forEach(function(b){
+    b.onclick=function(){equipItem(selectedChar,b.getAttribute("data-slotkey"),b.getAttribute("data-equip"));};});
+  body.querySelectorAll("[data-unequip]").forEach(function(b){
+    b.onclick=function(){G.equip[selectedChar][b.getAttribute("data-unequip")]=null;
+      sfx("talk");saveGame(false);refreshPanel();};});
   body.querySelectorAll(".questCat").forEach(function(d){
     d.addEventListener("toggle",function(){questOpen[d.getAttribute("data-cat")]=d.open;});});
   if(panelTab==="map")drawPanelMap();
   var uh=document.getElementById("useHerbBtn");
-  if(uh){uh.disabled=G.herbs<=0||G.hp>=G.maxHp;
+  if(uh){var hd=charData(selectedChar);
+    uh.disabled=G.herbs<=0||hd.hp>=hd.maxHp;
     if(uh.disabled)uh.style.opacity=".45";
-    uh.onclick=function(){
-      if(G.herbs<=0||G.hp>=G.maxHp)return;
-      G.herbs--;var heal=Math.min(18,G.maxHp-G.hp);G.hp+=heal;
-      sfx("heal");toast("🌿 HP 回復 "+heal);updateHUD();saveGame(false);refreshPanel();};}
+    uh.onclick=function(){if(G.herbs<=0||hd.hp>=hd.maxHp)return;
+      G.herbs--;var heal=Math.min(18,hd.maxHp-hd.hp);hd.hp+=heal;
+      sfx("heal");toast("🌿 "+charById(selectedChar).name+" HP 回復 "+heal);
+      updateHUD();saveGame(false);refreshPanel();};}
+  var um=document.getElementById("useMpBtn");
+  if(um){var md=charData(selectedChar);
+    um.disabled=G.items.mpPotion<=0||md.mp>=md.maxMp;
+    if(um.disabled)um.style.opacity=".45";
+    um.onclick=function(){if(G.items.mpPotion<=0||md.mp>=md.maxMp)return;
+      G.items.mpPotion--;var rec=Math.min(12,md.maxMp-md.mp);md.mp+=rec;
+      sfx("heal");toast("🧪 "+charById(selectedChar).name+" MP 回復 "+rec);
+      updateHUD();saveGame(false);refreshPanel();};}
   updateHUD();
 }
 document.querySelectorAll("#panelTabs button").forEach(function(b){
@@ -2561,13 +3444,15 @@ function floorY(x,z){
     return -Math.min(stairG(at),4)*0.32;                   /* 沿樓梯井階梯逐階下降，腳貼踏面 */
   }
   if(current==="field") return hillH(x,z);                  /* 山丘緩坡可走，腳貼坡面 */
+  if(current==="mountain") return mountainH(x,z);            /* 山道緩升，腳貼坡面 */
   return 0;
 }
 function blocked(x,z,sn,ignore){
   sn=sn||current;
   var b=bounds[sn], p=hero.sprite.position;
-  var doorLane = (sn==="inn" && x>-3.75 && x<-2.25) || (sn==="herb" && x>-0.8 && x<0.8) ||
-    ((sn==="street"||sn==="field") && x>-1.55 && x<1.55);
+  var doorLane = (sn==="inn" && x>-3.75 && x<-2.25) ||
+    ((sn==="herb"||sn==="weapon"||sn==="armor"||sn==="church") && x>-0.8 && x<0.8) ||
+    ((sn==="street"||sn==="field"||sn==="mountain") && x>-1.55 && x<1.55);
   var atticStair = sn==="attic" && x>3.75 && x<5.45;
   if(x<-b.w/2+0.55||x>b.w/2-0.55) return true;
   if(z<-b.d/2+0.55) return true;
@@ -2583,14 +3468,18 @@ function blocked(x,z,sn,ignore){
   return false;
 }
 var SCENE_INFO={
-  inn:{sub:"v0.6 序章完整版 · 燈火旅館",hint:"櫃檯找老闆娘休息 · 西側客房 · 東側樓梯上二樓 · 南門到村莊"},
-  attic:{sub:"v0.6 序章完整版 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
-  street:{sub:"v0.6 序章完整版 · 燈火鎮",hint:"旅館與藥草店可走進門 · 武器屋/防具屋/教堂下一章開放"},
-  field:{sub:"v0.6 序章完整版 · 村外草原",hint:"碰到怪物開戰 · 北邊山道下一章開放 · 南邊大門回燈火鎮"},
-  herb:{sub:"v0.6 序章完整版 · 藥草店",hint:"櫃檯找店員買藥草 · 南門回村莊"}
+  inn:{sub:"v0.7 第一章 · 燈火鎮旅館",hint:"櫃檯找老闆娘休息 · 西側客房 · 東側樓梯上二樓 · 南門到村莊"},
+  attic:{sub:"v0.7 第一章 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
+  street:{sub:"v0.7 第一章 · 燈火鎮",hint:"旅館、藥草店、武器屋、防具屋、教堂都可走進門"},
+  field:{sub:"v0.7 第一章 · 星塵草原",hint:"碰到怪物開戰 · 北邊山道前往星塵塔 · 南邊大門回燈火鎮"},
+  herb:{sub:"v0.7 第一章 · 藥草店",hint:"櫃檯找店員買藥草 · 南門回村莊"},
+  weapon:{sub:"v0.7 第一章 · 武器屋",hint:"櫃檯買單手劍、雙手大劍與戒指 · 南門回村莊"},
+  armor:{sub:"v0.7 第一章 · 防具屋",hint:"櫃檯買頭盔、鎧甲、盾、鞋子 · 南門回村莊"},
+  church:{sub:"v0.7 第一章 · 星塵教堂",hint:"找神父祈禱回復、買飾品、存檔 · 南門回村莊"},
+  mountain:{sub:"v0.7 第一章 · 北邊山道",hint:"野狼與影蝕史萊姆出沒 · 北端星塵塔門 · 南口回草原"}
 };
 var camReady=false;
-var SCENE_SPAWN={inn:[-3.4,2.6,"down"],attic:[4.55,2.25,"up"],street:[-9,-5.0,"down"],field:[0,19.2,"up"],herb:[0,3.0,"up"]};
+var SCENE_SPAWN={inn:[-3.4,2.6,"down"],attic:[4.55,2.25,"up"],street:[-9,-5.0,"down"],field:[0,19.2,"up"],herb:[0,3.0,"up"],weapon:[0,3.0,"up"],armor:[0,3.0,"up"],church:[0,4.2,"up"],mountain:[0,17.5,"up"]};
 function setSceneImmediate(name,x,z,dir){
   scenes[current].remove(hero.sprite); scenes[current].remove(heroShadow);
   current=name;
@@ -2598,6 +3487,13 @@ function setSceneImmediate(name,x,z,dir){
   hero.sprite.position.y=floorY(x,z);
   heroShadow.position.set(x,hero.sprite.position.y+0.03,z);
   scenes[current].add(hero.sprite); scenes[current].add(heroShadow);
+  if(typeof rainChar!=="undefined"){
+    if(G.party.rain.joined||current==="mountain"){
+      scenes[current].add(rainChar.sprite); scenes[current].add(rainShadow);
+      if(G.party.rain.joined){rainChar.sprite.position.set(x-1.1,floorY(x-1.1,z+0.9),z+0.9);
+        rainShadow.position.set(x-1.1,floorY(x-1.1,z+0.9)+0.03,z+0.9);}
+    }
+  }
   subtitleEl.textContent=SCENE_INFO[name].sub;
   hintEl.textContent=SCENE_INFO[name].hint;
   if(!camReady){snapCamera();camReady=true;} /* 之後切換靠 lerp 平滑拉遠/拉近，不跳 */
@@ -2621,16 +3517,32 @@ function checkTriggers(){
     else if(p.z<-2.65&&p.x>7.2&&p.x<8.65&&p.y>2.4) switchScene("attic",4.55,2.25,"up");
   } else if(current==="herb"){
     if(p.z>4.45&&p.x>-0.8&&p.x<0.8) switchScene("street",9,-5.0,"down");
+  } else if(current==="weapon"){
+    if(p.z>4.45&&p.x>-0.8&&p.x<0.8) switchScene("street",-10,4.5,"up");
+  } else if(current==="armor"){
+    if(p.z>4.45&&p.x>-0.8&&p.x<0.8) switchScene("street",10,4.5,"up");
+  } else if(current==="church"){
+    if(p.z>5.45&&p.x>-0.8&&p.x<0.8) switchScene("street",-5.5,-8.9,"down");
   } else if(current==="attic"){
     if(p.z>4.05&&p.x>3.85&&p.x<5.35&&p.y<-0.8) switchScene("inn",7.9,-2.55,"down");
   } else if(current==="street"){
     if(p.z<VIL.innDoorZ+0.3&&p.x>VIL.innDoorX-0.85&&p.x<VIL.innDoorX+0.85) switchScene("inn",-3,5.1,"up");
     else if(p.z<-6.0&&p.x>9-0.85&&p.x<9+0.85) switchScene("herb",0,3.0,"up");
+    else if(p.z>5.15&&p.z<6.4&&p.x>-10.85&&p.x<-9.15) switchScene("weapon",0,3.0,"up");
+    else if(p.z>5.15&&p.z<6.4&&p.x>9.15&&p.x<10.85) switchScene("armor",0,3.0,"up");
+    else if(p.z<-10.3&&p.x>-6.35&&p.x<-4.65) switchScene("church",0,4.2,"up");
     else if(p.z>14.65&&p.x>-1.55&&p.x<1.55){
       if(G.stage>=2)switchScene("field",0,19.2,"up");
       else{p.z=13.6;openDlg("鎮口守衛","結界還沒恢復，先去廣場找村長確認任務再出鎮吧。");}}
   } else if(current==="field"){
     if(p.z>21.65&&p.x>-1.55&&p.x<1.55) switchScene("street",0,12.4,"up");
+    else if(p.z<-17.6&&p.x>-1.55&&p.x<1.55){
+      if(G.stage>=5)switchScene("mountain",0,17.5,"up");
+      else{p.z=-16.6;openDlg("路牌","山道落石還在清理。先回廣場找村長，他有第一章的消息。");}}
+  } else if(current==="mountain"){
+    if(p.z>19.65&&p.x>-1.55&&p.x<1.55) switchScene("field",0,-15.5,"down");
+    else if(!G.party.rain.joined&&!rainEventStarted&&Math.hypot(p.x-RAIN_EVENT.x,p.z-RAIN_EVENT.z)<3.4)
+      startRainEvent();
   }
 }
 /* 視野：室內正常大小；室外鏡頭拉遠約 1.8 倍、人物相對縮小、畫面開闊。
@@ -2638,7 +3550,7 @@ function checkTriggers(){
 var VIEW={indoorPortrait:10.8,indoorLand:15.0,outdoorPortrait:19.5,outdoorLand:26.0};
 function camTarget(){
   var p=hero.sprite.position, aspect=window.innerWidth/window.innerHeight, t;
-  if(current==="street"||current==="field"){
+  if(current==="street"||current==="field"||current==="mountain"){
     if(aspect<1) t={pos:[p.x,VIEW.outdoorPortrait+p.y*0.5,p.z+VIEW.outdoorPortrait],look:[p.x,p.y+0.2,p.z-1.4]};
     else t={pos:[p.x*0.88,VIEW.outdoorLand+p.y*0.4,p.z*0.88+VIEW.outdoorLand],look:[p.x*0.94,p.y*0.6,p.z*0.94-1.0]};
   } else if(aspect<1) t={pos:[p.x,VIEW.indoorPortrait+p.y*0.55,p.z+VIEW.indoorPortrait],look:[p.x,p.y+0.2,p.z-0.7]};
@@ -2671,7 +3583,7 @@ function moveHero(mx,mz,dt){
 }
 var minimapEl=document.getElementById("minimap"), minimapCtx=minimapEl.getContext("2d"), minimapT=0;
 function drawMinimap(t){
-  var show=(current==="street"||current==="field")&&!battleActive;
+  var show=(current==="street"||current==="field"||current==="mountain")&&!battleActive;
   minimapEl.style.display=show?"block":"none";
   if(!show||t-minimapT<0.18)return;
   minimapT=t;
@@ -2694,6 +3606,17 @@ function drawMinimap(t){
     g.beginPath(); g.arc(mx(VIL.altarX),mz(VIL.altarZ),6,0,7); g.fill();
     g.fillStyle="#fff"; g.font="bold 15px sans-serif"; g.fillText("祭壇",mx(0)+9,mz(-0.5)+5);
     g.fillText("鎮口",mx(0)+9,mz(14.2)-4);
+  } else if(current==="mountain"){
+    g.fillStyle="rgba(110,122,106,.95)";g.fillRect(0,0,W,H);
+    g.fillStyle="rgba(138,143,154,.95)";g.fillRect(0,0,mx(-4),H);g.fillRect(mx(4),0,W-mx(4),H);
+    g.strokeStyle="rgba(220,190,140,.95)";g.lineWidth=7;
+    g.beginPath();g.moveTo(mx(0),mz(19));g.lineTo(mx(0),mz(-18));g.stroke();
+    g.fillStyle="#b79aff";g.beginPath();g.arc(mx(0),mz(-18.6),6,0,7);g.fill();
+    g.fillStyle="#fff";g.font="bold 15px sans-serif";g.fillText("塔門",mx(0)+9,mz(-18.6)+5);
+    g.fillText("回草原",mx(0)+9,mz(19)-4);
+    slimes.forEach(function(sl){if(!sl.alive||sl.scene!=="mountain")return;
+      g.fillStyle=sl.kind==="wolf"?"#e8e8f4":(sl.kind==="shadow"?"#b79aff":"#ff8a8a");
+      g.beginPath();g.arc(mx(sl.x),mz(sl.z),4,0,7);g.fill();});
   } else {
     g.fillStyle="rgba(90,110,140,.95)"; g.fillRect(0,0,W,mz(-17.5));
     g.fillStyle="#fff"; g.font="bold 15px sans-serif"; g.fillText("高山",8,18);
@@ -2704,7 +3627,7 @@ function drawMinimap(t){
     g.strokeStyle="rgba(220,190,140,.9)"; g.lineWidth=6;
     g.beginPath(); g.moveTo(mx(0),mz(21)); g.lineTo(mx(0),mz(-16)); g.stroke();
     g.beginPath(); g.moveTo(mx(0),mz(2)); g.lineTo(mx(16),mz(2)); g.stroke();
-    slimes.forEach(function(sl){ if(!sl.alive)return;
+    slimes.forEach(function(sl){ if(!sl.alive||sl.scene!=="field")return;
       g.fillStyle=sl.kind==="slime"?"#5fe0b8":(sl.kind==="bat"?"#b79aff":"#ff8a8a");
       g.beginPath(); g.arc(mx(sl.x),mz(sl.z),4,0,7); g.fill(); });
     g.fillStyle="#fff"; g.fillText("路牌",mx(2)+7,mz(-15.6)+5);
@@ -2714,7 +3637,7 @@ function drawMinimap(t){
   g.fillStyle="#ffe27a"; g.strokeStyle="#7a4a10"; g.lineWidth=2;
   g.beginPath(); g.arc(mx(p.x),mz(p.z),6,0,7); g.fill(); g.stroke();
   g.fillStyle="#fff"; g.font="bold 14px sans-serif";
-  g.fillText(current==="street"?"燈火鎮":"村外草原",8,H-8);
+  g.fillText(current==="street"?"燈火鎮":(current==="mountain"?"北邊山道":"星塵草原"),8,H-8);
 }
 function animate(){
   requestAnimationFrame(animate);
@@ -2770,14 +3693,14 @@ function animate(){
   slimes.forEach(function(sl){
     if(!sl.alive){sl.respawn-=dt;if(sl.respawn<=0){sl.alive=true;sl.x=sl.homeX;sl.z=sl.homeZ;
       sl.mesh.visible=true;sl.shadow.visible=true;}return;}
-    if(current!=="field"||battleActive||dlgOpen||switching)return;
+    if(current!==sl.scene||battleActive||dlgOpen||switching)return;
     sl.timer-=dt;if(sl.timer<=0){sl.timer=1.4+Math.random()*2;sl.dir=Math.random()*Math.PI*2;}
     var dxHome=sl.homeX-sl.x,dzHome=sl.homeZ-sl.z;
     if(Math.hypot(dxHome,dzHome)>3.6)sl.dir=Math.atan2(dzHome,dxHome);
     var nx=sl.x+Math.cos(sl.dir)*dt*0.62,nz=sl.z+Math.sin(sl.dir)*dt*0.62;
-    if(!blocked(nx,sl.z,"field"))sl.x=nx;else sl.dir+=Math.PI*0.7;
-    if(!blocked(sl.x,nz,"field"))sl.z=nz;else sl.dir+=Math.PI*0.7;
-    var gy=hillH(sl.x,sl.z);
+    if(!blocked(nx,sl.z,sl.scene))sl.x=nx;else sl.dir+=Math.PI*0.7;
+    if(!blocked(sl.x,nz,sl.scene))sl.z=nz;else sl.dir+=Math.PI*0.7;
+    var gy=sl.scene==="mountain"?mountainH(sl.x,sl.z):hillH(sl.x,sl.z);
     if(sl.kind==="bat"){ /* 飛行敵人浮空盤旋，影子留在地面 */
       var hover=1.25+Math.sin(t*3.2+sl.phase)*0.22;
       sl.mesh.position.set(sl.x,gy+hover,sl.z);sl.shadow.position.set(sl.x,gy+0.03,sl.z);
@@ -2793,6 +3716,25 @@ function animate(){
   });
   if(window.__crystal){ window.__crystal.rotation.y=t*0.5;
     window.__crystal.position.y=4.15+Math.sin(t*1.3)*0.09; }
+  if(window.__towerCrystal){window.__towerCrystal.rotation.y=t*0.6;
+    window.__towerCrystal.position.y=3.0+Math.sin(t*1.5)*0.1;}
+  if(window.__towerSeal){window.__towerSeal.rotation.z=t*0.25;}
+  if(typeof rainChar!=="undefined"){
+    if(G.party.rain.joined&&!battleActive){
+      var rp=rainChar.sprite.position,hp2=hero.sprite.position;
+      var tx=hp2.x-1.05,tz=hp2.z+0.95,ddx=tx-rp.x,ddz=tz-rp.z,dd=Math.hypot(ddx,ddz);
+      if(dd>0.35){var step=Math.min(dd,dt*3.4);rp.x+=ddx/dd*step;rp.z+=ddz/dd*step;
+        rainChar.dir=Math.abs(ddx)>Math.abs(ddz)?(ddx>0?"right":"left"):(ddz>0?"down":"up");
+        rainChar.frame=Math.floor(t*6)%2===0?1:2;
+      }else{rainChar.dir=hero.dir;rainChar.frame=0;}
+      rp.y=floorY(rp.x,rp.z)+Math.abs(Math.sin(t*6))*(dd>0.35?0.05:0.01);
+      rainChar.sprite.material.map=rainChar.frames[rainChar.dir][rainChar.frame];
+      rainShadow.position.set(rp.x,floorY(rp.x,rp.z)+0.03,rp.z);
+    }else if(current==="mountain"){
+      rainChar.sprite.position.y=mountainH(RAIN_EVENT.x,RAIN_EVENT.z)+Math.abs(Math.sin(t*7))*0.07;
+      rainChar.sprite.material.map=rainChar.frames.left[Math.floor(t*6)%2===0?1:2];
+    }
+  }
   if(chestOpened&&chestLid&&chestLid.rotation.x>-1.85){
     chestLid.rotation.x-=dt*4.5;
     chestLid.position.y=0.79+Math.min(0.34,-chestLid.rotation.x*0.2);
@@ -2867,6 +3809,9 @@ window.__stardust={
   npcWanderers:npcWanderers, ENEMY_KINDS:ENEMY_KINDS, hillH:hillH, VIEW:VIEW,
   refreshPanel:refreshPanel, setSceneImmediate:setSceneImmediate,
   CHARACTERS:CHARACTERS, ABILITY_DEFS:ABILITY_DEFS, QUEST_DEFS:QUEST_DEFS, INTERIORS:INTERIORS,
+  EQUIP_DEFS:EQUIP_DEFS, charStats:charStats, learnedAbilities:learnedAbilities, ensureDefaults:ensureDefaults,
+  startRainEvent:startRainEvent, joinRain:joinRain, shopDialog:shopDialog, churchPray:churchPray,
+  equipItem:equipItem, playerAction:playerAction, refreshPanel:refreshPanel,
   applyAilment:applyAilment, nearestInteract:nearestInteract, getHeroStatus:function(){return Object.assign({},heroStatus);},
   selectChar:function(id){if(charById(id).joined)selectedChar=id;refreshPanel();},
   getSelectedChar:function(){return selectedChar;},
@@ -2893,7 +3838,7 @@ function fitCamera(){
 }
 fitCamera();
 window.addEventListener("resize",fitCamera);
-console.log("星塵勇者 v0.6 build "+VERSION);
+console.log("星塵勇者 v0.7 build "+VERSION);
 requestAnimationFrame(function(){var l=document.getElementById("loading");if(l)l.style.display="none";});
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
