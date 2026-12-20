@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>星塵勇者 v0.1b 序章原型</title>
+<title>星塵勇者 v0.1c 序章原型</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; background:#0b0e1a; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
@@ -30,6 +30,9 @@
   #gold { position:fixed; top:12px; right:14px; z-index:10; color:#ffe9b0; font-size:14px; font-weight:700;
     letter-spacing:1px; pointer-events:none; text-shadow:0 2px 6px rgba(0,0,0,.85);
     background:rgba(8,10,24,.5); border:1px solid rgba(255,233,176,.35); border-radius:999px; padding:4px 12px; }
+  #zoom { position:fixed; top:52px; right:14px; z-index:10; color:#cfd8ff; font-size:12px;
+    letter-spacing:1px; pointer-events:none; opacity:0; transition:opacity .4s;
+    background:rgba(8,10,24,.5); border:1px solid rgba(255,233,176,.35); border-radius:999px; padding:3px 10px; }
   #talkBtn { position:fixed; right:18px; bottom:86px; z-index:15; display:none;
     background:rgba(20,26,54,.88); color:#ffe9b0; border:2px solid #ffe9b0; border-radius:999px;
     font-size:15px; font-weight:700; letter-spacing:2px; padding:10px 20px; cursor:pointer; }
@@ -48,10 +51,11 @@
 <body>
 <div id="game"></div>
 <div id="vignette"></div>
-<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.1b 序章原型 · 燈火鎮旅館</p></div>
+<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.1c 序章原型 · 燈火鎮旅館</p></div>
 <div id="gold">🪙 0</div>
+<div id="zoom">🔍 100%</div>
 <div id="fade"></div>
-<div id="hint">搖桿 / 方向鍵移動 · 南門出鎮 · 東側樓梯上二樓</div>
+<div id="hint">搖桿 / 方向鍵移動 · 南門出鎮 · 東側樓梯上二樓 · 雙指縮放</div>
 <button id="talkBtn">💬 對話</button>
 <div id="joy"><div id="joyKnob"></div></div>
 <div id="dialogue"><div class="name" id="dlgName">旅館老闆娘</div><div class="text" id="dlgText"></div><div class="next">▼ 按 E / 點一下繼續</div></div>
@@ -60,7 +64,7 @@
 <script>
 (function(){
 "use strict";
-var VERSION = "20261220b";
+var VERSION = "20261220c";
 
 /* ---------- 程序生成紋理 ---------- */
 function makeTex(w,h,draw,rx,ry){
@@ -196,7 +200,7 @@ function makeChar(pal){
   });
   var mat=new THREE.SpriteMaterial({map:frames.down[0],transparent:true});
   var sp=new THREE.Sprite(mat);
-  sp.scale.set(1.32,1.76,1); sp.center.set(0.5,0.06);
+  sp.scale.set(1.32,1.76,1); sp.center.set(0.5,0.0);
   return {sprite:sp,frames:frames,dir:"down",frame:0};
 }
 
@@ -336,27 +340,50 @@ function chair(x,z,ry){
 }
 chair(2.6,3.6,Math.PI); chair(4.6,1.6,-Math.PI/2); chair(0.7,0.2,Math.PI/3);
 
-var shelf=box(3.4,3.3,0.65,mat(bookTex),5.6,1.65,-RD/2+0.45);
-collide(5.6,-RD/2+0.45,1.8,0.5);
-box(3.6,0.22,0.8,beamMat,5.6,3.4,-RD/2+0.45);
+var shelf=box(3.4,3.3,0.65,mat(bookTex),5.05,1.65,-RD/2+0.45);
+collide(5.05,-RD/2+0.45,1.8,0.5);
+box(3.6,0.22,0.8,beamMat,5.05,3.4,-RD/2+0.45);
 
 box(3.6,1.15,0.9,mat(woodTex),-1.6,0.57,-4.6);
 box(3.8,0.14,1.05,beamMat,-1.6,1.2,-4.6);
 collide(-1.6,-4.6,1.95,0.6);
 
-for(var i=0;i<7;i++){
-  box(1.9,0.32+i*0.02,0.85,mat(woodTex),7.8,0.22+i*0.34,4.6-i*0.82);
+/* 實心樓梯井：只能從南端第一階走上，梯下封死，側面/背後進不來
+   階梯 x 6.8~9.0（東牆封死）、南端 z=4.2、8 階每階升 0.32、頂平台 y=2.56、平台北端門 z=-3.3 */
+var STAIR={x0:6.8,x1:9.0,cx:7.9,zSouth:4.2,run:0.78,rise:0.32,steps:8,topY:2.56,platNorth:-3.3};
+for(var i=0;i<STAIR.steps;i++){
+  var topY=(i+1)*STAIR.rise, cz=STAIR.zSouth-STAIR.run*(i+0.5);
+  box(2.2,topY,STAIR.run,mat(woodTex),STAIR.cx,topY/2,cz);              /* 實心階體，梯下無空間 */
+  box(2.24,0.06,STAIR.run+0.04,mat(woodTex,0xc79a63),STAIR.cx,topY-0.03,cz); /* 踏面 */
 }
-box(0.14,1.05,5.6,beamMat,6.8,0.85,2.2);
-collide(6.8,2.2,0.14,2.9);
-/* 樓梯頂小平台與暗門口（走上去切換二樓） */
-box(1.9,0.3,1.1,mat(woodTex),7.8,2.32,-0.95);
-var stairDoor=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.6),
+box(2.2,STAIR.topY,1.26,mat(woodTex),STAIR.cx,STAIR.topY/2,-2.67);     /* 頂平台實心 */
+box(2.24,0.06,1.3,mat(woodTex,0xc79a63),STAIR.cx,STAIR.topY-0.03,-2.67);
+/* 梯下儲物間門面（裝飾，封死不可進入） */
+var storeDoor=new THREE.Mesh(new THREE.PlaneGeometry(0.95,1.5),mat(woodTex,0x6e4c2a));
+storeDoor.rotation.y=-Math.PI/2; storeDoor.position.set(6.79,0.78,3.3); sceneInn.add(storeDoor);
+var storeKnob=new THREE.Mesh(new THREE.SphereGeometry(0.055,10,10),mat(null,0xf2c94c,0.35));
+storeKnob.position.set(6.73,0.78,2.95); sceneInn.add(storeKnob);
+/* 西側扶手：斜欄杆＋立柱，平台段水平欄杆 */
+var rail=box(0.09,0.09,6.85,beamMat,6.88,2.32,1.08); rail.rotation.x=0.39;
+[[4.05,0.32],[2.5,0.96],[0.95,1.6],[-0.6,2.24],[-1.95,2.56]].forEach(function(pp){
+  box(0.09,0.88,0.09,beamMat,6.88,pp[1]+0.44,pp[0]);
+});
+box(0.09,0.09,1.32,beamMat,6.88,STAIR.topY+0.88,-2.67);
+box(0.09,0.88,0.09,beamMat,6.88,STAIR.topY+0.44,-3.25);
+/* 樓梯井西牆（平台以北封到北牆，背後進不來）＋平台北端門牆 */
+box(0.16,4.4,3.2,stoneMatSide,6.8,2.2,-4.9);
+box(0.5,4.4,0.24,stoneMat,7.02,2.2,STAIR.platNorth);
+box(0.5,4.4,0.24,stoneMat,8.78,2.2,STAIR.platNorth);
+var stairDoor=new THREE.Mesh(new THREE.PlaneGeometry(1.3,2.05),
   new THREE.MeshBasicMaterial({color:0x0a0c18}));
-stairDoor.position.set(7.8,3.6,-1.52); sceneInn.add(stairDoor);
-box(0.18,2.7,0.18,beamMat,6.98,3.55,-1.45);
-box(0.18,2.7,0.18,beamMat,8.62,3.55,-1.45);
-box(1.85,0.2,0.2,beamMat,7.8,4.95,-1.45);
+stairDoor.position.set(STAIR.cx,STAIR.topY+1.02,STAIR.platNorth-0.06); sceneInn.add(stairDoor);
+box(0.16,2.15,0.2,beamMat,7.2,STAIR.topY+1.07,STAIR.platNorth);
+box(0.16,2.15,0.2,beamMat,8.6,STAIR.topY+1.07,STAIR.platNorth);
+box(1.62,0.2,0.22,beamMat,STAIR.cx,STAIR.topY+2.2,STAIR.platNorth);
+/* 碰撞：西牆全段（北牆到樓梯南端）＋門牆兩側，門口只留中央通道 */
+collide(6.72,-1.15,0.08,5.35);
+collide(7.02,STAIR.platNorth,0.25,0.15);
+collide(8.78,STAIR.platNorth,0.25,0.15);
 
 function barrel(x,z){
   var b=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.46,1.05,14),mat(woodTex));
@@ -368,8 +395,8 @@ function barrel(x,z){
   collide(x,z,0.58,0.58);
 }
 barrel(-8.1,4.9); barrel(-7.0,5.3);
-box(1.0,1.0,1.0,mat(woodTex),6.2,0.5,5.4); collide(6.2,5.4,0.6,0.6);
-box(0.8,0.8,0.8,mat(woodTex),6.25,1.4,5.35);
+box(1.0,1.0,1.0,mat(woodTex),-5.6,0.5,-5.65); collide(-5.6,-5.65,0.6,0.6);
+box(0.8,0.8,0.8,mat(woodTex),-5.55,1.4,-5.6);
 
 /* 南門出口：走進門切換到街道 */
 var doorOpening=new THREE.Mesh(new THREE.PlaneGeometry(1.45,2.55),
@@ -414,7 +441,7 @@ candle(2.6,1.1,1.6,true);
 candle(-2.9,1.28,-4.6,true);
 candle(-0.3,1.28,-4.6,false);
 candle(-8.55,2.5,-1.4,false);
-candle(8.55,2.5,-3.4,false);
+candle(7.02,3.5,-3.18,false);
 candle(-4.45,1.72,6.05,false);
 
 var dustGeo=new THREE.BufferGeometry(), dustPos=[];
@@ -425,7 +452,7 @@ var dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({
 scene.add(dust);
 
 function blobShadow(){
-  var m=new THREE.Mesh(new THREE.CircleGeometry(0.42,20),
+  var m=new THREE.Mesh(new THREE.CircleGeometry(0.36,20),
     new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.32,depthWrite:false}));
   m.rotation.x=-Math.PI/2; m.position.y=0.03; buildScene.add(m); return m;
 }
@@ -485,6 +512,7 @@ hole.rotation.x=-Math.PI/2; hole.position.set(4.55,0.03,3.85); sceneAttic.add(ho
 for(var si=0;si<4;si++) box(1.6,0.16,0.46,mat(woodTex),4.55,0.52-si*0.17,3.05+si*0.48);
 box(0.14,0.85,2.1,beamMat,3.62,0.42,3.7);
 collide(3.62,3.7,0.14,1.05);
+collide(5.52,3.7,0.12,1.05);
 
 /* ---------- 燈火鎮街道 ---------- */
 buildScene=sceneStreet; buildName="street";
@@ -671,29 +699,50 @@ renderer.domElement.addEventListener("pointerdown",function(e){
 });
 
 var clock=new THREE.Clock(), animT=0;
+var zoom=1, zoomEl=document.getElementById("zoom"), zoomTimer=null;
+function setZoom(z){ zoom=Math.max(0.7,Math.min(1.8,z));
+  zoomEl.textContent="🔍 "+Math.round(zoom*100)+"%"; zoomEl.style.opacity="1";
+  clearTimeout(zoomTimer); zoomTimer=setTimeout(function(){ zoomEl.style.opacity="0"; },1200); }
+window.addEventListener("wheel",function(e){ e.preventDefault(); setZoom(zoom*Math.exp(-e.deltaY*0.0012)); },{passive:false});
+var pinchPtrs={}, pinchDist=0, pinchZoom=1;
+renderer.domElement.addEventListener("pointerdown",function(e){ pinchPtrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ks=Object.keys(pinchPtrs);
+  if(ks.length===2){ var a=pinchPtrs[ks[0]],b=pinchPtrs[ks[1]];
+    pinchDist=Math.hypot(a.x-b.x,a.y-b.y); pinchZoom=zoom; } });
+renderer.domElement.addEventListener("pointermove",function(e){ if(!pinchPtrs[e.pointerId]) return;
+  pinchPtrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ks=Object.keys(pinchPtrs);
+  if(ks.length===2&&pinchDist>0){ var a=pinchPtrs[ks[0]],b=pinchPtrs[ks[1]];
+    setZoom(pinchZoom*Math.hypot(a.x-b.x,a.y-b.y)/pinchDist); } });
+function pinchEnd(e){ delete pinchPtrs[e.pointerId]; }
+renderer.domElement.addEventListener("pointerup",pinchEnd);
+renderer.domElement.addEventListener("pointercancel",pinchEnd);
 var HERO_R=0.36;
-function inStairLane(x,z){ return x>6.95&&x<8.65&&z<5.05&&z>-1.15; }
+function smooth01(t){ t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t); }
 function floorY(x,z){
-  if(current!=="inn"||!inStairLane(x,z)||z>=5.02) return 0;
-  var idx=Math.max(0,Math.min(6,Math.floor((5.02-z)/0.82)));
-  return 0.38+idx*0.34;
+  if(current==="inn"){
+    if(x<6.95||x>8.85||z>=STAIR.zSouth) return 0;          /* 樓梯南端以南是地面 */
+    if(z<=STAIR.zSouth-STAIR.run*STAIR.steps) return STAIR.topY; /* 頂平台 */
+    var t=(STAIR.zSouth-z)/STAIR.run, i=Math.min(STAIR.steps-1,Math.floor(t));
+    return (i+smooth01(t-i))*STAIR.rise;                   /* 逐階平滑上升，腳踩踏面 */
+  }
+  if(current==="attic"){
+    if(x<3.8||x>5.3||z<=2.9) return 0;
+    return -smooth01((z-2.9)/1.2)*1.0;                     /* 下樓梯口逐階下降 */
+  }
+  return 0;
 }
 function blocked(x,z,sn){
   sn=sn||current;
   var b=bounds[sn], p=hero.sprite.position;
   var doorLane = sn==="inn" && x>-3.75 && x<-2.25;
-  var stairTop = sn==="inn" && x>7.05 && x<8.55;
   var atticStair = sn==="attic" && x>3.75 && x<5.45;
   if(x<-b.w/2+0.55||x>b.w/2-0.55) return true;
-  if(z<-b.d/2+0.55 && !stairTop) return true;
+  if(z<-b.d/2+0.55) return true;
   if(z>b.d/2-0.55 && !doorLane && !atticStair) return true;
   if(z>b.d/2+0.45) return true;
   if(z<-b.d/2-0.75) return true;
-  /* 樓梯只能從南端走上去，不能從側面穿進階梯 */
-  if(sn==="inn"&&current==="inn"){
-    if(inStairLane(x,z)&&z<4.3&&!inStairLane(p.x,p.z)&&p.z<4.3) return true;
-    if(p.y>0.15&&z<4.95&&(x<7.12||x>8.48)) return true;
-  }
+  /* 樓梯側面/背後/梯下全靠實心碰撞牆封死（西牆全段＋門牆），只能南端進出 */
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];
     if(c.scene!==sn) continue;
@@ -702,9 +751,9 @@ function blocked(x,z,sn){
   return false;
 }
 var SCENE_INFO={
-  inn:{sub:"v0.1b 序章原型 · 燈火鎮旅館",hint:"搖桿 / 方向鍵移動 · 南門出鎮 · 東側樓梯上二樓"},
-  attic:{sub:"v0.1b 序章原型 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
-  street:{sub:"v0.1b 序章原型 · 燈火鎮街道",hint:"鎮長在結界燈柱旁 · 北邊旅館門回房間"}
+  inn:{sub:"v0.1c 序章原型 · 燈火鎮旅館",hint:"搖桿 / 方向鍵移動 · 南門出鎮 · 東側樓梯上二樓 · 雙指縮放"},
+  attic:{sub:"v0.1c 序章原型 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
+  street:{sub:"v0.1c 序章原型 · 燈火鎮街道",hint:"鎮長在結界燈柱旁 · 北邊旅館門回房間"}
 };
 function setSceneImmediate(name,x,z,dir){
   scenes[current].remove(hero.sprite); scenes[current].remove(heroShadow);
@@ -732,22 +781,42 @@ function checkTriggers(){
   var p=hero.sprite.position;
   if(current==="inn"){
     if(p.z>5.85&&p.x>-3.75&&p.x<-2.25) switchScene("street",-3,-2.05,"down");
-    else if(p.z<-0.72&&p.x>7.05&&p.x<8.55) switchScene("attic",4.55,2.3,"up");
+    else if(p.z<-2.88&&p.x>7.3&&p.x<8.5&&p.y>2.4) switchScene("attic",4.55,2.25,"up");
   } else if(current==="attic"){
-    if(p.z>3.85&&p.x>3.75&&p.x<5.45) switchScene("inn",7.8,-0.5,"down");
+    if(p.z>4.02&&p.x>3.85&&p.x<5.35) switchScene("inn",7.9,-2.55,"down");
   } else if(current==="street"){
     if(p.z<-2.8&&p.x>-3.8&&p.x<-2.2) switchScene("inn",-3,5.1,"up");
   }
 }
 function camTarget(){
-  var p=hero.sprite.position, aspect=window.innerWidth/window.innerHeight;
-  if(aspect<1) return {pos:[p.x,10.8,p.z+10.8],look:[p.x,p.y+0.2,p.z-0.7]};
-  return {pos:[p.x*0.2,15.0,15.0+p.z*0.14],look:[p.x*0.24,p.y*0.4,-0.5+p.z*0.12]};
+  var p=hero.sprite.position, aspect=window.innerWidth/window.innerHeight, t;
+  if(aspect<1) t={pos:[p.x,10.8+p.y*0.55,p.z+10.8],look:[p.x,p.y+0.2,p.z-0.7]};
+  else t={pos:[p.x*0.2,15.0+p.y*0.35,15.0+p.z*0.14],look:[p.x*0.24,p.y*0.55,-0.5+p.z*0.12]};
+  for(var i=0;i<3;i++) t.pos[i]=t.look[i]+(t.pos[i]-t.look[i])/zoom; /* 縮放只動鏡頭距離 */
+  return t;
 }
 function snapCamera(){
   var t=camTarget();
   camera.position.set(t.pos[0],t.pos[1],t.pos[2]);
   camera.lookAt(t.look[0],t.look[1],t.look[2]);
+}
+function moveHero(mx,mz,dt){
+  var len=Math.hypot(mx,mz), moving=len>0.18;
+  if(moving){
+    mx/=Math.max(len,1); mz/=Math.max(len,1);
+    var sp=4.3*dt, p=hero.sprite.position;
+    if(!blocked(p.x+mx*sp,p.z)) p.x+=mx*sp;
+    if(!blocked(p.x,p.z+mz*sp)) p.z+=mz*sp;
+    hero.dir = Math.abs(mx)>Math.abs(mz) ? (mx>0?"right":"left") : (mz>0?"down":"up");
+    animT+=dt*7;
+    hero.frame = (Math.floor(animT)%2===0)?1:2;
+  } else hero.frame=0;
+  var targetY=floorY(hero.sprite.position.x,hero.sprite.position.z);
+  hero.sprite.position.y += (targetY-hero.sprite.position.y)*Math.min(1,dt*9);
+  if(Math.abs(targetY-hero.sprite.position.y)<0.01) hero.sprite.position.y=targetY;
+  heroShadow.position.x=hero.sprite.position.x;
+  heroShadow.position.z=hero.sprite.position.z;
+  heroShadow.position.y=hero.sprite.position.y+0.03;
 }
 function animate(){
   requestAnimationFrame(animate);
@@ -761,23 +830,10 @@ function animate(){
     if(keys["arrowdown"]||keys["s"]) mz+=1;
     mx+=joyVec.x; mz+=joyVec.y;
   }
-  var len=Math.hypot(mx,mz), moving=len>0.18;
-  if(moving){
-    mx/=Math.max(len,1); mz/=Math.max(len,1);
-    var sp=4.3*dt, p=hero.sprite.position;
-    if(!blocked(p.x+mx*sp,p.z)) p.x+=mx*sp;
-    if(!blocked(p.x,p.z+mz*sp)) p.z+=mz*sp;
-    hero.dir = Math.abs(mx)>Math.abs(mz) ? (mx>0?"right":"left") : (mz>0?"down":"up");
-    animT+=dt*7;
-    hero.frame = (Math.floor(animT)%2===0)?1:2;
-  } else hero.frame=0;
+  moveHero(mx,mz,dt);
   hero.sprite.material.map=hero.frames[hero.dir][hero.frame];
-  var targetY=floorY(hero.sprite.position.x,hero.sprite.position.z);
-  hero.sprite.position.y += (targetY-hero.sprite.position.y)*Math.min(1,dt*9);
-  if(Math.abs(targetY-hero.sprite.position.y)<0.01) hero.sprite.position.y=targetY;
-  heroShadow.position.x=hero.sprite.position.x;
-  heroShadow.position.z=hero.sprite.position.z;
-  heroShadow.position.y=hero.sprite.position.y+0.03;
+  /* 在樓梯上把 sprite 錨點下移，避免腿被前一階踏面擋住像沉進樓梯 */
+  hero.sprite.center.y=(current==="inn"&&hero.sprite.position.y>0.05)?-0.09:0;
   checkTriggers();
 
   npc.sprite.position.y=Math.sin(t*2.2)*0.03;
@@ -818,7 +874,7 @@ function animate(){
   var ms=/[?&]scene=(inn|attic|street)/.exec(q);
   var mp=/[?&]pos=(-?[\d.]+),(-?[\d.]+)/.exec(q);
   if(ms&&ms[1]!=="inn"){
-    if(ms[1]==="attic") setSceneImmediate("attic",4.55,2.3,"up");
+    if(ms[1]==="attic") setSceneImmediate("attic",4.55,2.25,"up");
     else setSceneImmediate("street",-3,-2.05,"down");
   }
   if(mp){
@@ -827,10 +883,14 @@ function animate(){
     hero.sprite.position.y=floorY(hero.sprite.position.x,hero.sprite.position.z);
     snapCamera();
   }
+  var mz2=/[?&]zoom=([\d.]+)/.exec(q);
+  if(mz2) setZoom(parseFloat(mz2[1]));
   if(/[?&]dialogue=1/.test(q)) tryTalk();
 })();
 window.__stardust={
   blocked:blocked, colliders:colliders, switchScene:switchScene, tryTalk:tryTalk, floorY:floorY,
+  moveHero:moveHero, checkTriggers:checkTriggers, setZoom:setZoom,
+  getZoom:function(){ return zoom; },
   getState:function(){ var p=hero.sprite.position;
     return {scene:current,x:p.x,y:p.y,z:p.z,gold:gold,chestOpened:chestOpened,switching:switching}; },
   setPos:function(x,z){ hero.sprite.position.x=x; hero.sprite.position.z=z;
@@ -848,7 +908,7 @@ function fitCamera(){
 }
 fitCamera();
 window.addEventListener("resize",fitCamera);
-console.log("星塵勇者 v0.1b build "+VERSION);
+console.log("星塵勇者 v0.1c build "+VERSION);
 })();
 </script>
 </body>
