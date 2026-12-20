@@ -2,8 +2,15 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>星塵勇者 v0.1d 序章原型</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#141a30">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>星塵勇者 v0.2 序章完整版</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; background:#0b0e1a; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
@@ -40,6 +47,63 @@
     background:rgba(16,20,44,.38); border:1.5px solid rgba(207,216,255,.4); touch-action:none; }
   #joyKnob { position:absolute; left:50%; top:50%; width:44px; height:44px; border-radius:50%;
     transform:translate(-50%,-50%); background:rgba(255,233,176,.75); border:2px solid rgba(255,255,255,.7); }
+  #hud { position:fixed; top:10px; right:12px; z-index:12; color:#fff; text-align:right;
+    background:rgba(5,8,20,.68); border:1px solid rgba(255,233,176,.45); border-radius:12px;
+    padding:7px 11px; font-size:12px; line-height:1.55; letter-spacing:.5px; pointer-events:none;
+    text-shadow:0 1px 3px #000; min-width:138px; }
+  #hud b{color:#ffe9b0} .bar{height:6px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin:2px 0 3px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#58d68d,#b8f26d);border-radius:99px;transition:width .35s}
+  .bar.mp i{background:linear-gradient(90deg,#4aa3ff,#9be7ff)}
+  #menuBtn,#installBtn{position:fixed;right:14px;z-index:16;background:rgba(20,26,54,.9);color:#ffe9b0;
+    border:1.5px solid rgba(255,233,176,.75);border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer}
+  #menuBtn{top:122px} #installBtn{top:164px;display:none}
+  #quest{position:fixed;left:12px;top:58px;z-index:11;color:#eaf0ff;background:rgba(5,8,20,.58);
+    border-left:3px solid #ffe27a;border-radius:8px;padding:6px 10px;font-size:12px;max-width:250px;pointer-events:none}
+  #panel,#ending{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;
+    background:rgba(3,5,14,.72);backdrop-filter:blur(3px);padding:18px}
+  .card{width:min(460px,94vw);max-height:88vh;overflow:auto;background:rgba(8,12,30,.97);color:#fff;
+    border:2px solid #e8ecff;border-radius:16px;padding:22px;box-shadow:0 18px 60px #000}
+  .card h2{color:#ffe9b0;letter-spacing:3px;margin-bottom:12px}.card p{line-height:1.75;margin:8px 0}
+  .card .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  button.act{background:#26366e;color:#fff;border:1.5px solid #cfd8ff;border-radius:10px;padding:10px 14px;
+    font-size:15px;font-weight:700;cursor:pointer}button.act:active{transform:scale(.97)}
+  button.act.primary{background:#8a6420;border-color:#ffe9b0}
+  #dlgChoices{display:none;gap:8px;flex-wrap:wrap;margin-top:12px}
+  #battle{position:fixed;inset:0;z-index:30;display:none;overflow:hidden;color:#fff;
+    background:linear-gradient(#8fc7e8 0 34%,#b9df9a 34% 55%,#4d8a45 56% 100%)}
+  #battle:before{content:"";position:absolute;inset:18% -10% auto;height:42%;
+    background:radial-gradient(ellipse at 18% 100%,#6f9d72 0 28%,transparent 29%),radial-gradient(ellipse at 55% 100%,#87b47d 0 34%,transparent 35%),radial-gradient(ellipse at 88% 100%,#5d8f6d 0 30%,transparent 31%)}
+  #battle:after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;
+    background:repeating-linear-gradient(96deg,rgba(255,255,255,.08) 0 3px,transparent 3px 24px),linear-gradient(rgba(0,0,0,0),rgba(20,60,25,.35))}
+  #enemyWrap{position:absolute;left:50%;top:25%;transform:translate(-50%,-50%);z-index:2;text-align:center}
+  #enemyImg{width:min(240px,48vw);image-rendering:pixelated;filter:drop-shadow(0 18px 12px rgba(0,0,0,.35));
+    animation:bob 1.5s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-12px) scale(1.03,.97)}}
+  #enemyName{display:inline-block;background:rgba(5,8,20,.72);border:1px solid #fff;border-radius:999px;padding:4px 14px;font-weight:800;letter-spacing:2px}
+  #enemyHp{width:190px;height:9px;background:rgba(0,0,0,.45);border:1px solid #fff;border-radius:99px;margin:8px auto;overflow:hidden}
+  #enemyHp i{display:block;height:100%;background:#ffcf5c;transition:width .35s}
+  #heroBattle{position:absolute;left:6%;bottom:29%;width:min(120px,25vw);z-index:2;image-rendering:pixelated;filter:drop-shadow(0 12px 8px rgba(0,0,0,.4))}
+  .shake{animation:shake .42s}@keyframes shake{20%{transform:translate(-50%,-50%) translateX(-14px)}45%{transform:translate(-50%,-50%) translateX(12px)}70%{transform:translate(-50%,-50%) translateX(-7px)}}
+  .hurt{filter:brightness(2.2) saturate(.3)!important}
+  #dmg{position:absolute;left:56%;top:18%;z-index:4;font-size:42px;font-weight:900;color:#fff;
+    -webkit-text-stroke:2px #7a2c1c;text-shadow:0 4px 0 #7a2c1c;opacity:0;pointer-events:none}
+  #dmg.show{animation:dmg .85s ease-out}@keyframes dmg{0%{opacity:0;transform:translateY(18px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-48px) scale(1.15)}}
+  #battleUI{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;
+    width:min(760px,calc(100vw - 20px));background:rgba(5,6,14,.93);border:2px solid #e8ecff;border-radius:14px;padding:13px 16px}
+  #battleLog{min-height:48px;font-size:16px;line-height:1.55}
+  #battleCmds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  #battleCmds button{background:#1c2852;color:#fff;border:1.5px solid #cfd8ff;border-radius:10px;padding:11px 4px;font-weight:800;cursor:pointer}
+  #battleCmds button:disabled{opacity:.42;cursor:default}
+  #loading{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 38%,#26366e,#0b0e1a 65%);color:#ffe9b0;letter-spacing:3px}
+  #loading .star{font-size:54px;animation:bob 1.4s ease-in-out infinite}
+  #toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:45;display:none;
+    background:rgba(5,8,20,.9);color:#ffe9b0;border:1px solid #ffe9b0;border-radius:999px;padding:8px 16px;font-weight:700}
+  @media (max-width:600px) {
+    #hud{min-width:118px;font-size:11px;padding:6px 9px}#menuBtn{top:116px}#installBtn{top:156px}
+    #quest{top:54px;max-width:190px;font-size:11px}#battleCmds{grid-template-columns:repeat(2,1fr)}
+    #enemyWrap{top:24%}#heroBattle{bottom:35%}#battleLog{font-size:15px;min-height:44px}
+  }
   @media (max-width:600px) {
     #title h1 { font-size:16px; }
     #hint { font-size:11px; bottom:8px; }
@@ -51,20 +115,45 @@
 <body>
 <div id="game"></div>
 <div id="vignette"></div>
-<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.1d 序章原型 · 燈火鎮旅館</p></div>
-<div id="gold">🪙 0</div>
+<div id="loading"><div class="star">✦</div><div>星塵勇者</div><small>正在點亮燈火鎮…</small></div>
+<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.2 序章完整版 · 燈火鎮旅館</p></div>
+<div id="quest">任務：找旅館老闆娘說話</div>
+<div id="hud"></div>
+<button id="menuBtn">☰ 選單</button>
+<button id="installBtn">📲 安裝遊戲</button>
+<div id="gold" style="display:none">🪙 0</div>
 <div id="zoom">🔍 100%</div>
 <div id="fade"></div>
+<div id="toast"></div>
 <div id="hint">搖桿 / 方向鍵移動 · 南門出鎮 · 東側樓梯上二樓 · 雙指縮放</div>
 <button id="talkBtn">💬 對話</button>
 <div id="joy"><div id="joyKnob"></div></div>
-<div id="dialogue"><div class="name" id="dlgName">旅館老闆娘</div><div class="text" id="dlgText"></div><div class="next">▼ 按 E / 點一下繼續</div></div>
+<div id="dialogue"><div class="name" id="dlgName">旅館老闆娘</div><div class="text" id="dlgText"></div>
+<div id="dlgChoices"></div><div class="next">▼ 按 E / 點一下繼續</div></div>
+<div id="battle">
+  <div id="enemyWrap"><div id="enemyName">星苔史萊姆</div><div id="enemyHp"><i></i></div><img id="enemyImg" alt="敵人"></div>
+  <img id="heroBattle" alt="阿姆"><div id="dmg"></div>
+  <div id="battleUI"><div id="battleLog"></div><div id="battleCmds">
+    <button data-cmd="attack">⚔️ 攻擊</button><button data-cmd="spell">✦ 星塵彈<br><small>MP 3</small></button>
+    <button data-cmd="herb">🌿 藥草</button><button data-cmd="flee">🏃 逃跑</button>
+  </div></div>
+</div>
+<div id="panel"><div class="card"><h2>冒險選單</h2><div id="panelBody"></div>
+<div class="row"><button class="act primary" id="saveBtn">💾 手動存檔</button>
+<button class="act" id="loadBtn">📂 讀取存檔</button><button class="act" id="muteBtn">🔊 音效開</button>
+<button class="act" id="panelInstall">📲 安裝 PWA</button><button class="act" id="panelClose">關閉</button></div>
+<p><small>進度自動存於此裝置瀏覽器；版本更新會延續。清網站資料或換裝置前請留意。</small></p></div></div>
+<div id="ending"><div class="card" style="text-align:center"><div style="font-size:52px">✦</div>
+<h2>序章完結</h2><p>結界燈重新亮起，燈火鎮的夜晚恢復安穩。</p><div id="endingStats"></div>
+<p><b>下一章預告：星塵草原</b><br>第一座星塵塔在遠方閃爍，小騎士雷恩即將加入旅程。</p>
+<p><small>進度已自動存檔，下一版開放新區域時可延續。</small></p>
+<div class="row" style="justify-content:center"><button class="act primary" id="endingClose">繼續探索燈火鎮</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
 "use strict";
-var VERSION = "20261220d";
+var VERSION = "20261220e";
 
 /* ---------- 程序生成紋理 ---------- */
 function makeTex(w,h,draw,rx,ry){
@@ -193,6 +282,12 @@ var npcPal={skin:"#ffd9b3",hair:"#c94f6d",hairDark:"#9e3752",cloak:"#d96a8a",clo
   body:"#fff2e2",belt:"#a33b5c",pants:"#8a4a5c",boots:"#5c3a2a",skirt:true,hat:"#f2e3c9"};
 var mayorPal={skin:"#f2c9a0",hair:"#d8d8e2",hairDark:"#a8a8b8",cloak:"#5c4a72",cloakDark:"#423354",
   body:"#7a5c8f",belt:"#3a2c22",pants:"#4a4258",boots:"#33261c",hat:"#4a3a5c"};
+var shopPal={skin:"#ffd9b3",hair:"#2f7a5c",hairDark:"#1e543e",cloak:"#3f9e6a",cloakDark:"#2c7350",
+  body:"#eaffea",belt:"#6e4c2a",pants:"#315c46",boots:"#4a3220",hat:"#f2e3c9"};
+var citizenPal={skin:"#f2c9a0",hair:"#7a4a26",hairDark:"#54321a",cloak:"#c96a3b",cloakDark:"#9e4f2a",
+  body:"#fff0d8",belt:"#5c3a22",pants:"#5c5c72",boots:"#3a2c20"};
+var citizen2Pal={skin:"#ffd9b3",hair:"#3a4a8f",hairDark:"#283468",cloak:"#7a6ad0",cloakDark:"#584aa8",
+  body:"#f0eaff",belt:"#4a3a6e",pants:"#4a4a72",boots:"#33261c",skirt:true};
 function makeChar(pal){
   var frames={};
   ["down","up","left","right"].forEach(function(d){
@@ -225,8 +320,11 @@ sceneAttic.fog=new THREE.Fog(0x1c162e,18,40);
 var sceneStreet=new THREE.Scene();
 sceneStreet.background=new THREE.Color(0x27324f);
 sceneStreet.fog=new THREE.Fog(0x2c3854,22,48);
-var scenes={inn:sceneInn,attic:sceneAttic,street:sceneStreet};
-var bounds={inn:{w:18,d:13},attic:{w:12,d:9},street:{w:20,d:14}};
+var sceneField=new THREE.Scene();
+sceneField.background=new THREE.Color(0x87b8d9);
+sceneField.fog=new THREE.Fog(0xa8c8d8,24,52);
+var scenes={inn:sceneInn,attic:sceneAttic,street:sceneStreet,field:sceneField};
+var bounds={inn:{w:18,d:13},attic:{w:12,d:9},street:{w:20,d:14},field:{w:24,d:18}};
 var current="inn", buildScene=sceneInn, buildName="inn", switching=false, gold=0;
 function addLights(sc,amb,ambI,dirI,warmI){
   sc.add(new THREE.AmbientLight(amb,ambI));
@@ -579,6 +677,7 @@ house(2.9,-5.3,4.4,3.2,0xd9e2ee,0x4a6a9e,false);
 house(7.7,-5.1,3.6,3.4,0xf0e0cc,0x6a8a4a,false);
 house(-8.0,-5.2,3.4,3.2,0xe2d2e8,0x7a4a72,false);
 
+var crystalObj=null, crystalLight=null, crystalParticles=null;
 function lampPost(x,z,lit){
   var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.1,2.5,10),mat(null,0x3a3f52,0.5));
   pole.position.set(x,1.25,z); pole.castShadow=true; sceneStreet.add(pole);
@@ -606,16 +705,16 @@ lampPost(-6.2,0.6,true); lampPost(6.2,0.6,true); lampPost(-6.2,4.6,false); lampP
     new THREE.MeshStandardMaterial({color:0x6a86b8,roughness:0.25,metalness:0.1,
       emissive:0x1a2c4a,emissiveIntensity:0.7,transparent:true,opacity:0.92}));
   crystal.position.set(bx,3.65,bz); crystal.castShadow=true; crystal.renderOrder=3; sceneStreet.add(crystal);
-  window.__crystal=crystal;
+  window.__crystal=crystal; crystalObj=crystal;
   collide(bx,bz,0.95,0.95);
 })();
 
 function tree(x,z,sc){
   var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16*sc,0.24*sc,1.3*sc,10),beamMat);
-  trunk.position.set(x,0.65*sc,z); trunk.castShadow=true; sceneStreet.add(trunk);
+  trunk.position.set(x,0.65*sc,z); trunk.castShadow=true; buildScene.add(trunk);
   [[0,1.9,0,1.05],[-0.55,1.55,0.2,0.75],[0.55,1.6,-0.15,0.8]].forEach(function(o){
     var leaf=new THREE.Mesh(new THREE.SphereGeometry(o[3]*sc,14,12),mat(null,0x2f7a44));
-    leaf.position.set(x+o[0]*sc,o[1]*sc,z+o[2]*sc); leaf.castShadow=true; sceneStreet.add(leaf);
+    leaf.position.set(x+o[0]*sc,o[1]*sc,z+o[2]*sc); leaf.castShadow=true; buildScene.add(leaf);
   });
   collide(x,z,0.4*sc,0.4*sc);
 }
@@ -637,6 +736,92 @@ sceneStreet.add(mayor.sprite);
 var mayorShadow=blobShadow();
 mayorShadow.position.x=1.9; mayorShadow.position.z=2.1;
 collide(1.9,2.1,0.55,0.45);
+
+/* 鎮口門、藥草店、鎮民、結界光效 */
+box(0.28,3.1,0.34,beamMat,-1.45,1.55,6.55); box(0.28,3.1,0.34,beamMat,1.45,1.55,6.55);
+box(3.5,0.34,0.42,beamMat,0,3.18,6.55); box(1.7,0.62,0.12,mat(woodTex),0,2.68,6.62);
+collide(-1.45,6.55,0.24,0.3); collide(1.45,6.55,0.24,0.3);
+var shopNpc=makeChar(shopPal); shopNpc.sprite.position.set(2.9,0,-2.55); sceneStreet.add(shopNpc.sprite);
+var shopShadow=blobShadow(); shopShadow.position.set(2.9,0.03,-2.55); collide(2.9,-2.55,0.55,0.45);
+box(0.16,1.7,0.16,beamMat,4.25,0.85,-2.8); box(1.15,0.62,0.1,mat(null,0x2f7a4d),4.25,1.78,-2.8);
+collide(4.25,-2.8,0.2,0.2);
+var citizenA=makeChar(citizenPal); citizenA.sprite.position.set(-2.3,0,2.5); sceneStreet.add(citizenA.sprite);
+var citizenAShadow=blobShadow(); citizenAShadow.position.set(-2.3,0.03,2.5); collide(-2.3,2.5,0.55,0.45);
+var citizenB=makeChar(citizen2Pal); citizenB.sprite.position.set(3.4,0,3.3); sceneStreet.add(citizenB.sprite);
+var citizenBShadow=blobShadow(); citizenBShadow.position.set(3.4,0.03,3.3); collide(3.4,3.3,0.55,0.45);
+crystalLight=new THREE.PointLight(0xffe27a,0,15,1.5); crystalLight.position.set(0.2,3.7,0.9); sceneStreet.add(crystalLight);
+(function(){
+  var pos=[]; for(var i=0;i<180;i++){ var a=Math.random()*Math.PI*2,r=0.5+Math.random()*2.4;
+    pos.push(0.2+Math.cos(a)*r,0.4+Math.random()*3.8,0.9+Math.sin(a)*r); }
+  var geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  crystalParticles=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffe9a0,size:0.11,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+  crystalParticles.visible=false; crystalParticles.renderOrder=18; sceneStreet.add(crystalParticles);
+})();
+
+/* ---------- 鎮外草原 ---------- */
+buildScene=sceneField; buildName="field";
+addLights(sceneField,0xbdd8ee,0.62,0.95,0.25);
+var grassTex=makeTex(256,256,function(g,w,h){ var r=rnd(91); g.fillStyle="#4d9448";g.fillRect(0,0,w,h);
+  for(var i=0;i<2400;i++){ g.fillStyle=["#5cab52","#3f843e","#71bd5e","#8ac96a"][(r()*4)|0];
+    g.fillRect(r()*w,r()*h,2,5+r()*6); } },8,6);
+var fieldGround=new THREE.Mesh(new THREE.PlaneGeometry(30,24),mat(grassTex));
+fieldGround.rotation.x=-Math.PI/2; fieldGround.receiveShadow=true; sceneField.add(fieldGround);
+var dirtTex=makeTex(256,256,function(g,w,h){ var r=rnd(55);g.fillStyle="#b99a68";g.fillRect(0,0,w,h);
+  for(var i=0;i<900;i++){g.fillStyle=r()>0.5?"#cbb07c":"#9e7f52";g.beginPath();g.arc(r()*w,r()*h,2+r()*5,0,7);g.fill();}},2,7);
+var fieldPath=new THREE.Mesh(new THREE.PlaneGeometry(3.2,18),mat(dirtTex));
+fieldPath.rotation.x=-Math.PI/2; fieldPath.position.set(0,0.02,0); fieldPath.receiveShadow=true; sceneField.add(fieldPath);
+/* 遠山與霧感山丘 */
+[[-11,-13,7,5],[0,-15,9,6.5],[11,-13,7.5,5.2],[-15,-7,6,4],[15,-7,6,4]].forEach(function(m){
+  var hill=new THREE.Mesh(new THREE.ConeGeometry(m[2],m[3],7),mat(null,0x5d8a72));
+  hill.position.set(m[0],m[3]/2-0.2,m[1]); hill.castShadow=false; sceneField.add(hill);
+  var snow=new THREE.Mesh(new THREE.ConeGeometry(m[2]*0.34,m[3]*0.34,7),mat(null,0xeef6ff));
+  snow.position.set(m[0],m[3]*0.83,m[1]); sceneField.add(snow);
+});
+tree(-8.5,-5.5,1.35); tree(8.8,-4.8,1.2); tree(-9.6,1.5,1.1); tree(9.8,2.4,1.3);
+tree(-6.8,5.8,1.0); tree(7.2,6.2,1.05); tree(-4.8,-7.2,0.95); tree(5.4,-7.0,1.0);
+function rock(x,z,s){ var r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),mat(stoneTex,0x9aa4b8));
+  r.position.set(x,s*0.55,z); r.rotation.set(x,z,x+z); r.castShadow=true;r.receiveShadow=true;sceneField.add(r);collide(x,z,s*0.85,s*0.85); }
+rock(-5.5,-2.5,0.75); rock(6.1,-1.2,0.95); rock(-7.8,4.2,0.65); rock(4.6,4.9,0.7); rock(9.2,-7,0.8);
+/* 花草點綴 */
+(function(){ var pos=[],col=[]; var cols=[new THREE.Color(0xffffff),new THREE.Color(0xffd166),new THREE.Color(0xff8fab)];
+  for(var i=0;i<260;i++){ pos.push((Math.random()-0.5)*22,0.12,(Math.random()-0.5)*16);
+    var c=cols[i%3]; col.push(c.r,c.g,c.b); }
+  var geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+  var pts=new THREE.Points(geo,new THREE.PointsMaterial({size:0.13,vertexColors:true,transparent:true,opacity:0.95}));
+  sceneField.add(pts); })();
+/* 南側回鎮門與邊界籬笆 */
+box(0.28,3.0,0.34,beamMat,-1.45,1.5,8.55); box(0.28,3.0,0.34,beamMat,1.45,1.5,8.55);
+box(3.5,0.34,0.42,beamMat,0,3.08,8.55); box(1.7,0.62,0.12,mat(woodTex),0,2.58,8.48);
+collide(-1.45,8.55,0.24,0.3); collide(1.45,8.55,0.24,0.3);
+for(var fx2=-11;fx2<=11;fx2+=1.5){ if(Math.abs(fx2)>1.7) box(0.14,0.85,0.14,beamMat,fx2,0.42,8.55); }
+box(9.2,0.12,0.1,beamMat,-6.4,0.68,8.55); box(9.2,0.12,0.1,beamMat,6.4,0.68,8.55);
+collide(-6.4,8.55,4.7,0.2); collide(6.4,8.55,4.7,0.2);
+barrel(2.5,7.6); box(0.9,0.9,0.9,mat(woodTex),-2.6,0.45,7.7); collide(-2.6,7.7,0.55,0.55);
+
+/* 原創星苔史萊姆：青綠水滴身、星塵核心、頭頂小芽（非 DQ 造型） */
+function slimeCanvas(){
+  var c=document.createElement("canvas"); c.width=48;c.height=36; var g=c.getContext("2d");
+  function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h);}
+  px(22,2,4,5,"#3f9e4d"); px(17,1,7,4,"#69c24a"); px(25,0,7,4,"#8ad95e");
+  px(18,7,12,4,"#174d4a"); px(12,11,24,4,"#174d4a"); px(8,15,32,13,"#174d4a"); px(11,28,26,4,"#174d4a");
+  px(20,8,8,3,"#7fe0c3"); px(14,12,20,3,"#54c9a8"); px(10,15,28,12,"#35b58f"); px(13,27,22,3,"#278a70");
+  px(13,16,7,5,"#b8f2dc"); px(16,13,4,4,"#d8fff0");
+  px(17,19,4,6,"#10243a"); px(28,19,4,6,"#10243a"); px(18,20,1,2,"#fff"); px(29,20,1,2,"#fff");
+  px(13,25,5,2,"rgba(255,150,150,.8)"); px(31,25,5,2,"rgba(255,150,150,.8)");
+  px(23,24,3,3,"#ffe27a"); px(22,25,5,1,"#ffe27a"); px(24,23,1,5,"#ffe27a");
+  return c;
+}
+var slimeTex=new THREE.CanvasTexture(slimeCanvas());
+slimeTex.magFilter=THREE.NearestFilter; slimeTex.minFilter=THREE.NearestFilter; slimeTex.encoding=THREE.sRGBEncoding;
+var slimes=[];
+[[-4.5,-3.5],[4.8,-4.2],[-7,0.5],[7.5,1.2],[0.5,-6.3]].forEach(function(pos,i){
+  var geo=new THREE.PlaneGeometry(1.55,1.16); geo.translate(0,0.58,0);
+  var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:slimeTex,transparent:false,alphaTest:0.5,depthTest:true,depthWrite:true,side:THREE.DoubleSide}));
+  m.position.set(pos[0],0,pos[1]); m.renderOrder=2; sceneField.add(m);
+  var sh=blobShadow(); sh.position.set(pos[0],0.03,pos[1]); sh.scale.set(1.35,1,1);
+  slimes.push({mesh:m,shadow:sh,x:pos[0],z:pos[1],homeX:pos[0],homeZ:pos[1],dir:Math.random()*6.28,timer:Math.random()*2,phase:i*1.7,alive:true,respawn:0});
+});
 
 buildScene=sceneInn; buildName="inn";
 
@@ -666,59 +851,242 @@ var dlg=document.getElementById("dialogue"), dlgText=document.getElementById("dl
     dlgName=document.getElementById("dlgName"), talkBtn=document.getElementById("talkBtn"),
     goldEl=document.getElementById("gold"), subtitleEl=document.getElementById("subtitle"),
     hintEl=document.getElementById("hint"), fadeEl=document.getElementById("fade");
-var dlgOpen=false, typeTimer=null;
-function nearestInteract(){
-  var p=hero.sprite.position;
-  if(current==="inn"){
-    var n=npc.sprite.position;
-    if(Math.hypot(p.x-n.x,p.z-n.z)<2.6)
-      return {kind:"npc",label:"💬 對話",sprite:npc.sprite,name:"旅館老闆娘",
-              text:"阿姆，結界燈昨晚熄了，鎮長在等你，喵。"};
-  } else if(current==="attic"){
-    if(Math.hypot(p.x-CHEST.x,p.z-CHEST.z)<2.2)
-      return {kind:"chest",label:"🎁 開寶箱",x:CHEST.x,z:CHEST.z,name:"寶箱",text:""};
-  } else if(current==="street"){
-    var m=mayor.sprite.position;
-    if(Math.hypot(p.x-m.x,p.z-m.z)<2.6)
-      return {kind:"mayor",label:"💬 對話",sprite:mayor.sprite,name:"鎮長",
-              text:"阿姆，結界燈熄了，拜託你了！"};
-  }
-  return null;
-}
-function openDlg(name,text){
-  dlgOpen=true; dlg.style.display="block"; talkBtn.style.display="none";
-  dlgName.textContent=name;
-  var i=0; dlgText.textContent="";
-  clearInterval(typeTimer);
-  typeTimer=setInterval(function(){
-    i++; dlgText.textContent=text.slice(0,i);
-    if(i>=text.length) clearInterval(typeTimer);
-  },55);
-}
-function closeDlg(){ dlgOpen=false; dlg.style.display="none"; clearInterval(typeTimer); }
-function tryTalk(){
-  if(dlgOpen){ closeDlg(); return; }
-  if(switching) return;
-  var t=nearestInteract(); if(!t) return;
-  var p=hero.sprite.position;
-  var tx=t.sprite?t.sprite.position.x:t.x, tz=t.sprite?t.sprite.position.z:t.z;
-  hero.dir = Math.abs(tx-p.x)>Math.abs(tz-p.z) ? (tx>p.x?"right":"left") : (tz>p.z?"down":"up");
-  if(t.kind==="chest"){
-    if(!chestOpened){
-      chestOpened=true; gold+=50; goldEl.textContent="🪙 "+gold;
-      openDlg("寶箱","寶箱裡有 50 金幣！（金幣 +50）");
-    } else openDlg("寶箱","寶箱是空的。");
-  } else openDlg(t.name,t.text);
+/* ---------- 遊戲狀態、存檔、音效、劇情、戰鬥 ---------- */
+var SAVE_KEY="stardust-hero-save-v1";
+var G={lv:1,exp:0,hp:28,maxHp:28,mp:10,maxMp:10,gold:0,herbs:2,stage:0,kills:0,shard:false,lit:false,
+  chestOpened:false,muted:false,scene:"inn",x:-3.4,z:2.6,dir:"down",ended:false};
+var battleActive=false,battleLock=false,battleSlime=null,enemy=null,battleCooldown=0;
+var hudEl=document.getElementById("hud"),questEl=document.getElementById("quest"),toastEl=document.getElementById("toast");
+function toast(msg){toastEl.textContent=msg;toastEl.style.display="block";
+  clearTimeout(toast._t);toast._t=setTimeout(function(){toastEl.style.display="none";},2200);}
+function questText(){return ["任務：找旅館老闆娘說話","任務：到街道找鎮長","任務：出鎮打倒史萊姆 "+Math.min(G.kills,3)+"/3，取得星塵碎片",
+  "任務：回結界燈柱點亮結界","序章完成：結界已恢復"][G.stage]||"";}
+function updateHUD(){gold=G.gold;chestOpened=G.chestOpened;goldEl.textContent="🪙 "+G.gold;
+  hudEl.innerHTML="<b>阿姆 Lv."+G.lv+"</b>　🪙 "+G.gold+"　🌿 "+G.herbs+(G.shard?"　✦ 碎片":"")+
+   "<br>HP "+Math.max(0,G.hp)+"/"+G.maxHp+"<div class='bar'><i style='width:"+Math.max(0,G.hp/G.maxHp*100)+"%'></i></div>"+
+   "MP "+G.mp+"/"+G.maxMp+"<div class='bar mp'><i style='width:"+(G.mp/G.maxMp*100)+"%'></i></div>"+
+   "<small>EXP "+G.exp+"/"+(20*G.lv)+"</small>";
+  questEl.textContent=questText();
+  document.getElementById("muteBtn").textContent=G.muted?"🔇 音效關":"🔊 音效開";}
+function collectSave(){var p=hero.sprite.position;G.scene=current;G.x=p.x;G.z=p.z;G.dir=hero.dir;G.gold=gold;G.chestOpened=chestOpened;return G;}
+function saveGame(manual){try{localStorage.setItem(SAVE_KEY,JSON.stringify(collectSave()));
+  if(manual){toast("💾 已存檔");sfx("save");}return true;}catch(e){if(manual)toast("存檔失敗：瀏覽器儲存不可用");return false;}}
+function applyCrystal(){if(!crystalObj)return;
+  if(G.lit){crystalObj.material.color.set(0xffe9a0);crystalObj.material.emissive.set(0xffb52e);
+    crystalObj.material.emissiveIntensity=1.6;if(crystalLight)crystalLight.intensity=1.8;
+    if(crystalParticles)crystalParticles.visible=true;}
+  else{crystalObj.material.color.set(0x6a86b8);crystalObj.material.emissive.set(0x1a2c4a);
+    crystalObj.material.emissiveIntensity=0.7;if(crystalLight)crystalLight.intensity=0;
+    if(crystalParticles)crystalParticles.visible=false;}}
+function loadGame(manual){try{var raw=localStorage.getItem(SAVE_KEY);if(!raw){if(manual)toast("尚無存檔");return false;}
+  var data=JSON.parse(raw);Object.keys(G).forEach(function(k){if(data[k]!==undefined)G[k]=data[k];});
+  gold=G.gold;chestOpened=G.chestOpened;applyCrystal();updateHUD();
+  if(scenes[G.scene])setSceneImmediate(G.scene,G.x,G.z,G.dir);
+  if(manual){toast("📂 已讀取存檔");sfx("save");}return true;}catch(e){if(manual)toast("讀檔失敗");return false;}}
+
+/* Web Audio 合成音效與 BGM（旋律＋低音，非單音） */
+var audioCtx=null,bgmTimer=null,bgmStep=0;
+function ensureAudio(){if(G.muted)return null;
+  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+  if(audioCtx.state==="suspended")audioCtx.resume();startBgm();return audioCtx;}
+function tone(freq,dur,type,vol,delay,slide){var ctx=ensureAudio();if(!ctx)return;
+  var t=ctx.currentTime+(delay||0),o=ctx.createOscillator(),gn=ctx.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);
+  gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(vol||0.12,t+0.015);
+  gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(gn);gn.connect(ctx.destination);
+  o.start(t);o.stop(t+dur+0.03);}
+function sfx(name){if(G.muted)return;
+  if(name==="attack"){tone(520,.16,"sawtooth",.07,0,-360);tone(180,.12,"square",.05,.03,-80);}
+  else if(name==="spell"){tone(660,.22,"sine",.1);tone(990,.28,"sine",.09,.08);tone(1320,.34,"triangle",.08,.16);}
+  else if(name==="hurt"){tone(160,.22,"square",.09,0,-70);}
+  else if(name==="heal"){tone(523,.2,"sine",.09);tone(659,.2,"sine",.09,.1);tone(784,.32,"sine",.09,.2);}
+  else if(name==="win"){[523,659,784,1047].forEach(function(f,i){tone(f,.28,"triangle",.11,i*.13);});}
+  else if(name==="level"){[392,523,659,784,1047,1319].forEach(function(f,i){tone(f,.34,"triangle",.11,i*.11);});}
+  else if(name==="light"){[262,392,523,659,784,1047].forEach(function(f,i){tone(f,.7,"sine",.1,i*.16);tone(f*2,.5,"triangle",.035,i*.16);});}
+  else if(name==="coin"){tone(988,.12,"square",.06);tone(1319,.22,"square",.06,.08);}
+  else if(name==="save"){tone(784,.16,"sine",.08);tone(1047,.24,"sine",.08,.1);}
+  else if(name==="talk"){tone(740,.07,"triangle",.045);}}
+function startBgm(){if(bgmTimer||G.muted||!audioCtx)return;
+  var melody=[523,587,659,784,659,587,523,587,440,523,587,659,587,523,440,392,
+              523,587,659,880,784,659,587,659,523,587,440,392,440,523,0,0];
+  var bass=[131,196,175,196,147,196,131,196];
+  bgmTimer=setInterval(function(){if(G.muted||!audioCtx)return;
+    var f=melody[bgmStep%melody.length];if(f)tone(f,.34,"triangle",.035);
+    if(bgmStep%4===0)tone(bass[(bgmStep/4)%bass.length],.85,"sine",.045);
+    if(bgmStep%8===4)tone(1047,.18,"sine",.018);
+    bgmStep++;},285);}
+window.addEventListener("pointerdown",ensureAudio);window.addEventListener("keydown",ensureAudio);
+
+/* 多頁對話與選項 */
+var dlgOpen=false,typeTimer=null,dlgQueue=[],dlgCallback=null,dlgChoicesEl=document.getElementById("dlgChoices");
+function renderChoices(choices){dlgChoicesEl.innerHTML="";
+  if(!choices||!choices.length){dlgChoicesEl.style.display="none";return;}
+  dlgChoicesEl.style.display="flex";
+  choices.forEach(function(ch){var b=document.createElement("button");b.className="act";b.textContent=ch.label;
+    b.onclick=function(ev){ev.stopPropagation();dlgChoicesEl.style.display="none";closeDlg(true);ch.action();};
+    dlgChoicesEl.appendChild(b);});}
+function openDlg(name,text,cb,choices){dlgOpen=true;dlg.style.display="block";talkBtn.style.display="none";
+  dlgName.textContent=name;dlgCallback=cb||null;renderChoices(choices);sfx("talk");
+  var i=0;dlgText.textContent="";clearInterval(typeTimer);
+  typeTimer=setInterval(function(){i++;dlgText.textContent=text.slice(0,i);
+    if(i>=text.length)clearInterval(typeTimer);},42);}
+function openPages(pages,cb){if(!pages.length){if(cb)cb();return;}
+  var first=pages[0];openDlg(first.name,first.text,function(){openPages(pages.slice(1),cb);},first.choices);}
+function closeDlg(suppress){dlgOpen=false;dlg.style.display="none";clearInterval(typeTimer);renderChoices(null);
+  var cb=dlgCallback;dlgCallback=null;if(cb&&!suppress)cb();}
+function advanceDlg(){if(dlgChoicesEl.style.display==="flex")return;closeDlg();}
+
+function nearestInteract(){var p=hero.sprite.position;
+  if(current==="inn"){var n=npc.sprite.position;
+    if(Math.hypot(p.x-n.x,p.z-n.z)<2.6)return{kind:"npc",label:"💬 對話",sprite:npc.sprite};}
+  else if(current==="attic"){if(Math.hypot(p.x-CHEST.x,p.z-CHEST.z)<2.2)
+    return{kind:"chest",label:"🎁 開寶箱",x:CHEST.x,z:CHEST.z};}
+  else if(current==="street"){
+    if(G.stage===3&&Math.hypot(p.x-0.2,p.z-0.9)<2.4)
+      return{kind:"crystal",label:"✦ 點亮結界",x:0.2,z:0.9};
+    var cand=[{kind:"mayor",label:"💬 對話",sprite:mayor.sprite},
+      {kind:"shop",label:"🌿 藥草店",sprite:shopNpc.sprite},
+      {kind:"citizenA",label:"💬 對話",sprite:citizenA.sprite},
+      {kind:"citizenB",label:"💬 對話",sprite:citizenB.sprite},
+      {kind:"crystal",label:G.stage===3?"✦ 點亮結界":"🔍 結界燈柱",x:0.2,z:0.9}];
+    var best=null,bd=2.7;cand.forEach(function(c){var tx=c.sprite?c.sprite.position.x:c.x,tz=c.sprite?c.sprite.position.z:c.z;
+      var d=Math.hypot(p.x-tx,p.z-tz);if(d<bd){bd=d;best=c;}});return best;}
+  return null;}
+function restAtInn(){var cost=G.gold>=10?10:0;G.gold-=cost;G.hp=G.maxHp;G.mp=G.maxMp;updateHUD();sfx("heal");
+  openPages([{name:"旅館老闆娘",text:(cost?"收你 10 金幣。":"這次不收錢，鎮子還靠你呢。")+"好好睡一覺吧，喵。"},
+    {name:"系統",text:"HP 與 MP 全回復了！"}],function(){saveGame(false);});}
+function lightBarrier(){G.stage=4;G.lit=true;applyCrystal();updateHUD();sfx("light");saveGame(false);
+  openPages([{name:"系統",text:"阿姆把星塵碎片放上結界燈柱，水晶亮起溫暖的金光！"},
+    {name:"鎮長",text:"亮了！結界恢復了，燈火鎮得救了！"},
+    {name:"鎮民",text:"謝謝你，阿姆！今晚終於能安心睡覺了！"},
+    {name:"旅館老闆娘",text:"我就知道你做得到，喵。"}],function(){
+      G.ended=true;saveGame(false);
+      document.getElementById("endingStats").innerHTML="<p>等級 Lv."+G.lv+"　金幣 "+G.gold+"　打倒史萊姆 "+G.kills+" 隻</p>";
+      document.getElementById("ending").style.display="flex";});}
+function tryTalk(){if(battleActive)return;if(dlgOpen){advanceDlg();return;}if(switching)return;
+  var t=nearestInteract();if(!t)return;var p=hero.sprite.position;
+  var tx=t.sprite?t.sprite.position.x:t.x,tz=t.sprite?t.sprite.position.z:t.z;
+  hero.dir=Math.abs(tx-p.x)>Math.abs(tz-p.z)?(tx>p.x?"right":"left"):(tz>p.z?"down":"up");
+  if(t.kind==="chest"){if(!chestOpened){chestOpened=true;G.chestOpened=true;G.gold+=50;updateHUD();sfx("coin");
+      openDlg("寶箱","寶箱裡有 50 金幣！（金幣 +50）",function(){saveGame(false);});}
+    else openDlg("寶箱","寶箱是空的。");return;}
+  if(t.kind==="npc"){
+    if(G.stage===0){G.stage=1;updateHUD();
+      openPages([{name:"旅館老闆娘",text:"阿姆，你醒了！結界燈昨晚熄了，鎮外魔物越來越近，喵。"},
+        {name:"旅館老闆娘",text:"鎮長在街道的結界燈柱旁等你，快去找他吧。"}],function(){saveGame(false);});}
+    else openDlg("旅館老闆娘","要休息一下嗎？住宿 10 金幣，HP/MP 全回復，喵。",null,[
+      {label:"🛏️ 休息（10 金幣）",action:restAtInn},
+      {label:"💬 聊聊",action:function(){openDlg("旅館老闆娘",G.lit?"結界亮著，今晚客人都能安心睡了，喵。":"出鎮前記得帶藥草，史萊姆看起來可愛，撞人可不輕，喵。");}},
+      {label:"離開",action:function(){}}]);return;}
+  if(t.kind==="mayor"){
+    if(G.stage<=1){G.stage=2;updateHUD();
+      openPages([{name:"鎮長",text:"阿姆，結界燈熄了，拜託你了！"},
+        {name:"鎮長",text:"鎮外草原的星苔史萊姆身上有星塵碎片。打倒 3 隻取得碎片，就能重新點亮結界。"},
+        {name:"鎮長",text:"從南邊鎮口出去，碰到史萊姆就會開戰。藥草店在東邊房子前。"}],function(){saveGame(false);});}
+    else if(G.stage===2)openDlg("鎮長","打倒史萊姆 "+Math.min(G.kills,3)+"/3 隻，取得星塵碎片後回燈柱這裡。");
+    else if(G.stage===3)openDlg("鎮長","你拿到星塵碎片了！快到結界燈柱前點亮它。");
+    else openDlg("鎮長","結界恢復後，商隊明天就能進鎮了。謝謝你，阿姆。");return;}
+  if(t.kind==="shop"){openDlg("藥草店店員","歡迎光臨！藥草一株 12 金幣，戰鬥中回復 HP 18。",null,[
+    {label:"🌿 買藥草（12 金幣）",action:function(){
+      if(G.gold>=12){G.gold-=12;G.herbs++;updateHUD();sfx("coin");openDlg("藥草店店員","謝謝惠顧！藥草現在有 "+G.herbs+" 株。",function(){saveGame(false);});}
+      else openDlg("藥草店店員","金幣不夠喔，打倒史萊姆可以賺金幣。");}},
+    {label:"離開",action:function(){}}]);return;}
+  if(t.kind==="crystal"){
+    if(G.stage===3&&G.shard)lightBarrier();
+    else if(G.lit)openDlg("結界燈柱","水晶散發溫暖金光，結界守護著燈火鎮。");
+    else openDlg("結界燈柱","水晶黯淡無光。需要星塵碎片才能重新點亮。");return;}
+  if(t.kind==="citizenA"){openDlg("鎮民",G.lit?"結界亮了，謝謝你，阿姆！":"昨晚結界燈熄了，大家都不敢出鎮……");return;}
+  if(t.kind==="citizenB"){openDlg("鎮民",G.lit?"今晚可以安心看星星了。":"聽說鎮外史萊姆身上有星塵碎片，是真的嗎？");return;}
 }
 talkBtn.addEventListener("click",tryTalk);
-dlg.addEventListener("click",tryTalk);
-renderer.domElement.addEventListener("pointerdown",function(e){
-  var t=nearestInteract(); if(!t) return;
-  var v=new THREE.Vector3(t.sprite?t.sprite.position.x:t.x,0.9,t.sprite?t.sprite.position.z:t.z);
-  v.project(camera);
-  var sx=(v.x*0.5+0.5)*window.innerWidth, sy=(-v.y*0.5+0.5)*window.innerHeight;
-  if(Math.hypot(e.clientX-sx,e.clientY-sy)<80) tryTalk();
-});
+dlg.addEventListener("click",function(){if(dlgOpen)advanceDlg();});
+renderer.domElement.addEventListener("pointerdown",function(e){if(battleActive||dlgOpen)return;
+  var t=nearestInteract();if(!t)return;
+  var v=new THREE.Vector3(t.sprite?t.sprite.position.x:t.x,0.9,t.sprite?t.sprite.position.z:t.z);v.project(camera);
+  var sx=(v.x*0.5+0.5)*window.innerWidth,sy=(-v.y*0.5+0.5)*window.innerHeight;
+  if(Math.hypot(e.clientX-sx,e.clientY-sy)<80)tryTalk();});
+
+/* 回合戰鬥 */
+var battleEl=document.getElementById("battle"),battleLog=document.getElementById("battleLog"),
+  enemyWrap=document.getElementById("enemyWrap"),enemyImg=document.getElementById("enemyImg"),
+  enemyHpBar=document.querySelector("#enemyHp i"),dmgEl=document.getElementById("dmg");
+enemyImg.src=slimeTex.image.toDataURL();
+document.getElementById("heroBattle").src=hero.frames.up[0].image.toDataURL();
+function setCmds(enabled){document.querySelectorAll("#battleCmds button").forEach(function(b){
+  var cmd=b.getAttribute("data-cmd");b.disabled=!enabled||(cmd==="spell"&&G.mp<3)||(cmd==="herb"&&G.herbs<=0);
+  if(cmd==="herb")b.innerHTML="🌿 藥草 ×"+G.herbs;});}
+function showDmg(txt,color){dmgEl.textContent=txt;dmgEl.style.color=color||"#fff";
+  dmgEl.classList.remove("show");void dmgEl.offsetWidth;dmgEl.classList.add("show");}
+function startBattle(slime){if(battleActive||dlgOpen||switching)return;
+  battleActive=true;battleLock=true;battleSlime=slime;closeDlg(true);
+  var bonus=Math.min(12,G.kills*2);
+  enemy={name:"星苔史萊姆",hp:24+bonus,maxHp:24+bonus,atk:6+Math.min(4,G.kills)};
+  battleEl.style.display="block";enemyWrap.classList.remove("shake");enemyImg.classList.remove("hurt");
+  enemyHpBar.style.width="100%";battleLog.textContent="野生的星苔史萊姆出現了！";setCmds(false);sfx("spell");
+  setTimeout(function(){battleLock=false;setCmds(true);},650);}
+function endBattle(){battleEl.style.display="none";battleActive=false;battleLock=false;battleSlime=null;enemy=null;battleCooldown=2.2;updateHUD();}
+function gainRewards(){var exp=12,goldGain=14+((Math.random()*7)|0);G.exp+=exp;G.gold+=goldGain;G.kills++;
+  var gotShard=false;if(G.kills>=3&&!G.shard){G.shard=true;gotShard=true;if(G.stage===2)G.stage=3;}
+  var leveled=false;while(G.exp>=20*G.lv){G.exp-=20*G.lv;G.lv++;G.maxHp+=6;G.maxMp+=3;G.hp=G.maxHp;G.mp=G.maxMp;leveled=true;}
+  updateHUD();return{exp:exp,gold:goldGain,gotShard:gotShard,leveled:leveled};}
+function enemyTurn(after){if(!enemy||enemy.hp<=0)return;
+  setTimeout(function(){var dmg=Math.max(1,enemy.atk+((Math.random()*5)|0)-2-G.lv);G.hp-=dmg;updateHUD();sfx("hurt");
+    showDmg("-"+dmg,"#ffb0a0");battleLog.textContent="星苔史萊姆撞向阿姆，造成 "+dmg+" 點傷害！";
+    if(G.hp<=0){setTimeout(defeat,900);return;}
+    setTimeout(function(){battleLock=false;setCmds(true);if(after)after();},650);},650);}
+function victory(){var r=gainRewards();sfx(r.leveled?"level":"win");
+  battleLog.textContent="勝利！獲得經驗 "+r.exp+"、金幣 "+r.gold+"。"+(r.leveled?" 阿姆升到 Lv."+G.lv+"，HP/MP 全回復！":"");
+  if(battleSlime){battleSlime.alive=false;battleSlime.respawn=18;battleSlime.mesh.visible=false;battleSlime.shadow.visible=false;}
+  setTimeout(function(){endBattle();saveGame(false);
+    if(r.gotShard)openPages([{name:"系統",text:"史萊姆留下了閃閃發光的星塵碎片！"},
+      {name:"阿姆",text:"拿到了！快回鎮上點亮結界燈。"}]);
+    else if(G.stage===2)toast("史萊姆 "+Math.min(G.kills,3)+"/3");},1250);}
+function defeat(){var lost=Math.floor(G.gold/2);G.gold-=lost;G.hp=Math.ceil(G.maxHp/2);G.mp=G.maxMp;updateHUD();
+  endBattle();setSceneImmediate("inn",-3.4,2.6,"down");saveGame(false);
+  openPages([{name:"旅館老闆娘",text:"阿姆！你被鎮民救回來了，先躺下休息，喵。"},
+    {name:"系統",text:"戰敗：遺失金幣 "+lost+"，HP 回復一半。"}]);}
+function playerAction(cmd){if(!battleActive||battleLock||!enemy)return;battleLock=true;setCmds(false);
+  if(cmd==="flee"){if(Math.random()<0.78){battleLog.textContent="阿姆成功逃跑了！";sfx("talk");
+      setTimeout(endBattle,650);}else{battleLog.textContent="沒能逃掉！";enemyTurn();}return;}
+  if(cmd==="herb"){if(G.herbs<=0){battleLock=false;setCmds(true);return;}
+    G.herbs--;var heal=Math.min(18,G.maxHp-G.hp);G.hp+=heal;updateHUD();sfx("heal");showDmg("+"+heal,"#a8ffb0");
+    battleLog.textContent="阿姆使用藥草，HP 回復 "+heal+"。";enemyTurn();return;}
+  var dmg,msg;
+  if(cmd==="spell"){if(G.mp<3){battleLock=false;setCmds(true);return;}
+    G.mp-=3;dmg=12+((Math.random()*6)|0)+G.lv*2;msg="阿姆施放星塵彈！星光擊中史萊姆";sfx("spell");}
+  else{dmg=7+((Math.random()*5)|0)+G.lv*2;msg="阿姆揮劍攻擊！";sfx("attack");}
+  enemy.hp-=dmg;updateHUD();enemyHpBar.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+"%";
+  enemyWrap.classList.remove("shake");void enemyWrap.offsetWidth;enemyWrap.classList.add("shake");
+  enemyImg.classList.add("hurt");setTimeout(function(){enemyImg.classList.remove("hurt");},320);
+  showDmg(dmg);battleLog.textContent=msg+"，造成 "+dmg+" 點傷害！";
+  if(enemy.hp<=0){battleLog.textContent+=" 星苔史萊姆被打倒了！";setTimeout(victory,750);}
+  else enemyTurn();}
+document.querySelectorAll("#battleCmds button").forEach(function(b){
+  b.addEventListener("click",function(){playerAction(b.getAttribute("data-cmd"));});});
+
+/* 選單與 PWA 安裝 */
+var panelEl=document.getElementById("panel"),deferredInstall=null;
+function refreshPanel(){document.getElementById("panelBody").innerHTML=
+  "<p><b>阿姆 Lv."+G.lv+"</b>　HP "+G.hp+"/"+G.maxHp+"　MP "+G.mp+"/"+G.maxMp+"</p>"+
+  "<p>金幣 "+G.gold+"　藥草 "+G.herbs+"　經驗 "+G.exp+"/"+(20*G.lv)+"</p><p>"+questText()+"</p>";updateHUD();}
+document.getElementById("menuBtn").onclick=function(){refreshPanel();panelEl.style.display="flex";};
+document.getElementById("panelClose").onclick=function(){panelEl.style.display="none";};
+document.getElementById("saveBtn").onclick=function(){saveGame(true);refreshPanel();};
+document.getElementById("loadBtn").onclick=function(){if(loadGame(true)){panelEl.style.display="none";refreshPanel();}};
+document.getElementById("muteBtn").onclick=function(){G.muted=!G.muted;
+  if(G.muted&&bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+  updateHUD();saveGame(false);if(!G.muted)ensureAudio();};
+function doInstall(){if(deferredInstall){deferredInstall.prompt();
+    deferredInstall.userChoice.then(function(){deferredInstall=null;
+      document.getElementById("installBtn").style.display="none";});}
+  else toast("用瀏覽器選單「加入主畫面」即可安裝");}
+document.getElementById("installBtn").onclick=doInstall;
+document.getElementById("panelInstall").onclick=doInstall;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;
+  document.getElementById("installBtn").style.display="block";});
+document.getElementById("endingClose").onclick=function(){document.getElementById("ending").style.display="none";};
+updateHUD();applyCrystal();
 
 var clock=new THREE.Clock(), animT=0;
 var zoom=1, zoomEl=document.getElementById("zoom"), zoomTimer=null;
@@ -764,7 +1132,7 @@ function floorY(x,z){
 function blocked(x,z,sn){
   sn=sn||current;
   var b=bounds[sn], p=hero.sprite.position;
-  var doorLane = sn==="inn" && x>-3.75 && x<-2.25;
+  var doorLane = (sn==="inn" && x>-3.75 && x<-2.25) || ((sn==="street"||sn==="field") && x>-1.25 && x<1.25);
   var atticStair = sn==="attic" && x>3.75 && x<5.45;
   if(x<-b.w/2+0.55||x>b.w/2-0.55) return true;
   if(z<-b.d/2+0.55) return true;
@@ -780,9 +1148,10 @@ function blocked(x,z,sn){
   return false;
 }
 var SCENE_INFO={
-  inn:{sub:"v0.1d 序章原型 · 燈火鎮旅館",hint:"搖桿 / 方向鍵移動 · 南門出鎮 · 東側樓梯上二樓 · 雙指縮放"},
-  attic:{sub:"v0.1d 序章原型 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
-  street:{sub:"v0.1d 序章原型 · 燈火鎮街道",hint:"鎮長在結界燈柱旁 · 北邊旅館門回房間"}
+  inn:{sub:"v0.2 序章完整版 · 燈火鎮旅館",hint:"搖桿 / 方向鍵移動 · 南門到街道 · 東側樓梯上二樓 · 雙指縮放"},
+  attic:{sub:"v0.2 序章完整版 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
+  street:{sub:"v0.2 序章完整版 · 燈火鎮街道",hint:"鎮長與結界燈柱在廣場 · 南邊鎮口出鎮 · 北邊旅館門回房間"},
+  field:{sub:"v0.2 序章完整版 · 鎮外草原",hint:"碰到星苔史萊姆開戰 · 南邊門回燈火鎮"}
 };
 function setSceneImmediate(name,x,z,dir){
   scenes[current].remove(hero.sprite); scenes[current].remove(heroShadow);
@@ -793,7 +1162,7 @@ function setSceneImmediate(name,x,z,dir){
   scenes[current].add(hero.sprite); scenes[current].add(heroShadow);
   subtitleEl.textContent=SCENE_INFO[name].sub;
   hintEl.textContent=SCENE_INFO[name].hint;
-  snapCamera();
+  snapCamera(); saveGame(false);
 }
 function switchScene(name,x,z,dir){
   if(switching||name===current) return;
@@ -815,6 +1184,11 @@ function checkTriggers(){
     if(p.z>4.05&&p.x>3.85&&p.x<5.35&&p.y<-0.8) switchScene("inn",7.9,-2.55,"down");
   } else if(current==="street"){
     if(p.z<-2.8&&p.x>-3.8&&p.x<-2.2) switchScene("inn",-3,5.1,"up");
+    else if(p.z>6.75&&p.x>-1.25&&p.x<1.25){
+      if(G.stage>=2)switchScene("field",0,7.15,"up");
+      else{p.z=6.15;openDlg("鎮口守衛","結界還沒恢復，先去找鎮長確認任務再出鎮吧。");}}
+  } else if(current==="field"){
+    if(p.z>8.75&&p.x>-1.25&&p.x<1.25) switchScene("street",0,5.75,"up");
   }
 }
 function camTarget(){
@@ -852,7 +1226,7 @@ function animate(){
   var dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
 
   var mx=0,mz=0;
-  if(!dlgOpen&&!switching){
+  if(!dlgOpen&&!switching&&!battleActive&&panelEl.style.display!=="flex"&&document.getElementById("ending").style.display!=="flex"){
     if(keys["arrowleft"]||keys["a"]) mx-=1;
     if(keys["arrowright"]||keys["d"]) mx+=1;
     if(keys["arrowup"]||keys["w"]) mz-=1;
@@ -867,6 +1241,31 @@ function animate(){
   npc.sprite.material.map=npc.frames.down[Math.floor(t*1.6)%2===0?0:1];
   mayor.sprite.position.y=Math.sin(t*1.8+1)*0.03;
   mayor.sprite.material.map=mayor.frames.down[Math.floor(t*1.4)%2===0?0:1];
+  shopNpc.sprite.position.y=Math.sin(t*2+2)*0.03;
+  shopNpc.sprite.material.map=shopNpc.frames.down[Math.floor(t*1.5)%2===0?0:1];
+  citizenA.sprite.position.y=Math.sin(t*1.7+3)*0.03;
+  citizenA.sprite.material.map=citizenA.frames.down[Math.floor(t*1.3)%2===0?0:1];
+  citizenB.sprite.position.y=Math.sin(t*1.9+4)*0.03;
+  citizenB.sprite.material.map=citizenB.frames.down[Math.floor(t*1.6+1)%2===0?0:1];
+  if(crystalParticles&&crystalParticles.visible){crystalParticles.rotation.y=t*0.35;
+    crystalParticles.position.y=Math.sin(t*1.4)*0.12;}
+  if(battleCooldown>0)battleCooldown-=dt;
+  slimes.forEach(function(sl){
+    if(!sl.alive){sl.respawn-=dt;if(sl.respawn<=0){sl.alive=true;sl.x=sl.homeX;sl.z=sl.homeZ;
+      sl.mesh.visible=true;sl.shadow.visible=true;}return;}
+    if(current!=="field"||battleActive||dlgOpen||switching)return;
+    sl.timer-=dt;if(sl.timer<=0){sl.timer=1.4+Math.random()*2;sl.dir=Math.random()*Math.PI*2;}
+    var dxHome=sl.homeX-sl.x,dzHome=sl.homeZ-sl.z;
+    if(Math.hypot(dxHome,dzHome)>3.6)sl.dir=Math.atan2(dzHome,dxHome);
+    var nx=sl.x+Math.cos(sl.dir)*dt*0.62,nz=sl.z+Math.sin(sl.dir)*dt*0.62;
+    if(!blocked(nx,sl.z,"field"))sl.x=nx;else sl.dir+=Math.PI*0.7;
+    if(!blocked(sl.x,nz,"field"))sl.z=nz;else sl.dir+=Math.PI*0.7;
+    var hop=Math.abs(Math.sin(t*5+sl.phase))*0.14;
+    sl.mesh.position.set(sl.x,hop,sl.z);sl.shadow.position.set(sl.x,0.03,sl.z);
+    sl.mesh.scale.set(1+Math.sin(t*5+sl.phase)*0.05,1-Math.sin(t*5+sl.phase)*0.05,1);
+    var hp=hero.sprite.position;
+    if(battleCooldown<=0&&Math.hypot(hp.x-sl.x,hp.z-sl.z)<1.05)startBattle(sl);
+  });
   if(window.__crystal){ window.__crystal.rotation.y=t*0.5;
     window.__crystal.position.y=3.65+Math.sin(t*1.3)*0.08; }
   if(chestOpened&&chestLid&&chestLid.rotation.x>-1.85){
@@ -891,35 +1290,42 @@ function animate(){
   camera.position.z+=(ct.pos[2]-camera.position.z)*k;
   camera.lookAt(ct.look[0],ct.look[1],ct.look[2]);
 
-  var tgt=(!dlgOpen&&!switching)?nearestInteract():null;
+  var tgt=(!dlgOpen&&!switching&&!battleActive)?nearestInteract():null;
   talkBtn.style.display=tgt?"block":"none";
   if(tgt) talkBtn.textContent=tgt.label;
   renderer.render(scenes[current],camera);
 }
 (function initFromUrl(){
   var q=location.search;
-  var ms=/[?&]scene=(inn|attic|street)/.exec(q);
+  if(!/[?&]nosave=1/.test(q))loadGame(false);
+  var ms=/[?&]scene=(inn|attic|street|field)/.exec(q);
   var mp=/[?&]pos=(-?[\d.]+),(-?[\d.]+)/.exec(q);
-  if(ms&&ms[1]!=="inn"){
-    if(ms[1]==="attic") setSceneImmediate("attic",4.55,2.25,"up");
-    else setSceneImmediate("street",-3,-2.05,"down");
+  var mstage=/[?&]stage=(\d)/.exec(q); if(mstage){G.stage=parseInt(mstage[1],10);updateHUD();}
+  if(/[?&]lit=1/.test(q)){G.stage=4;G.lit=true;G.shard=true;applyCrystal();updateHUD();}
+  if(ms){
+    if(ms[1]==="attic")setSceneImmediate("attic",4.55,2.25,"up");
+    else if(ms[1]==="street")setSceneImmediate("street",-3,-2.05,"down");
+    else if(ms[1]==="field")setSceneImmediate("field",0,7.15,"up");
+    else setSceneImmediate("inn",-3.4,2.6,"down");
   }
-  if(mp){
-    hero.sprite.position.x=parseFloat(mp[1]);
-    hero.sprite.position.z=parseFloat(mp[2]);
-    hero.sprite.position.y=floorY(hero.sprite.position.x,hero.sprite.position.z);
-    snapCamera();
-  }
-  var mz2=/[?&]zoom=([\d.]+)/.exec(q);
-  if(mz2) setZoom(parseFloat(mz2[1]));
-  if(/[?&]dialogue=1/.test(q)) tryTalk();
+  if(mp){hero.sprite.position.x=parseFloat(mp[1]);hero.sprite.position.z=parseFloat(mp[2]);
+    hero.sprite.position.y=floorY(hero.sprite.position.x,hero.sprite.position.z);snapCamera();}
+  var mz2=/[?&]zoom=([\d.]+)/.exec(q);if(mz2)setZoom(parseFloat(mz2[1]));
+  if(/[?&]dialogue=1/.test(q))tryTalk();
+  if(/[?&]battle=1/.test(q)){if(current!=="field")setSceneImmediate("field",0,3,"up");
+    setTimeout(function(){startBattle(slimes[0]);},250);}
+  if(/[?&]ending=1/.test(q)){document.getElementById("endingStats").innerHTML="<p>等級 Lv."+G.lv+"　金幣 "+G.gold+"　打倒史萊姆 "+G.kills+" 隻</p>";
+    document.getElementById("ending").style.display="flex";}
 })();
 window.__stardust={
   blocked:blocked, colliders:colliders, switchScene:switchScene, tryTalk:tryTalk, floorY:floorY,
   moveHero:moveHero, checkTriggers:checkTriggers, setZoom:setZoom,
   getZoom:function(){ return zoom; },
+  G:G, slimes:slimes, startBattle:startBattle, playerAction:playerAction,
+  saveGame:saveGame, loadGame:loadGame, lightBarrier:lightBarrier, updateHUD:updateHUD,
   getState:function(){ var p=hero.sprite.position;
-    return {scene:current,x:p.x,y:p.y,z:p.z,gold:gold,chestOpened:chestOpened,switching:switching}; },
+    return {scene:current,x:p.x,y:p.y,z:p.z,gold:G.gold,chestOpened:chestOpened,switching:switching,
+      stage:G.stage,kills:G.kills,shard:G.shard,lit:G.lit,hp:G.hp,mp:G.mp,lv:G.lv,battle:battleActive}; },
   setPos:function(x,z){ hero.sprite.position.x=x; hero.sprite.position.z=z;
     hero.sprite.position.y=floorY(x,z); }
 };
@@ -935,7 +1341,10 @@ function fitCamera(){
 }
 fitCamera();
 window.addEventListener("resize",fitCamera);
-console.log("星塵勇者 v0.1d build "+VERSION);
+console.log("星塵勇者 v0.2 build "+VERSION);
+requestAnimationFrame(function(){var l=document.getElementById("loading");if(l)l.style.display="none";});
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 })();
 </script>
 </body>
