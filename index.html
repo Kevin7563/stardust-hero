@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>星塵勇者 v0.1 序章原型</title>
+<title>星塵勇者 v0.1b 序章原型</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; background:#0b0e1a; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
@@ -26,6 +26,10 @@
   #dialogue .text { font-size:17px; line-height:1.65; letter-spacing:1px; min-height:28px; }
   #dialogue .next { text-align:right; font-size:11px; color:#9fb0e8; margin-top:4px; animation:blink 1s infinite; }
   @keyframes blink { 50% { opacity:.25; } }
+  #fade { position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; z-index:40; transition:opacity .26s ease; }
+  #gold { position:fixed; top:12px; right:14px; z-index:10; color:#ffe9b0; font-size:14px; font-weight:700;
+    letter-spacing:1px; pointer-events:none; text-shadow:0 2px 6px rgba(0,0,0,.85);
+    background:rgba(8,10,24,.5); border:1px solid rgba(255,233,176,.35); border-radius:999px; padding:4px 12px; }
   #talkBtn { position:fixed; right:18px; bottom:86px; z-index:15; display:none;
     background:rgba(20,26,54,.88); color:#ffe9b0; border:2px solid #ffe9b0; border-radius:999px;
     font-size:15px; font-weight:700; letter-spacing:2px; padding:10px 20px; cursor:pointer; }
@@ -44,17 +48,19 @@
 <body>
 <div id="game"></div>
 <div id="vignette"></div>
-<div id="title"><h1>星塵勇者</h1><p>v0.1 序章原型 · 燈火鎮旅館</p></div>
-<div id="hint">方向鍵 / WASD 移動 · 靠近老闆娘按 E 對話</div>
+<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.1b 序章原型 · 燈火鎮旅館</p></div>
+<div id="gold">🪙 0</div>
+<div id="fade"></div>
+<div id="hint">搖桿 / 方向鍵移動 · 南門出鎮 · 東側樓梯上二樓</div>
 <button id="talkBtn">💬 對話</button>
 <div id="joy"><div id="joyKnob"></div></div>
-<div id="dialogue"><div class="name">旅館老闆娘</div><div class="text" id="dlgText"></div><div class="next">▼ 按 E / 點一下繼續</div></div>
+<div id="dialogue"><div class="name" id="dlgName">旅館老闆娘</div><div class="text" id="dlgText"></div><div class="next">▼ 按 E / 點一下繼續</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
 "use strict";
-var VERSION = "20261220a";
+var VERSION = "20261220b";
 
 /* ---------- 程序生成紋理 ---------- */
 function makeTex(w,h,draw,rx,ry){
@@ -181,6 +187,8 @@ var heroPal={skin:"#ffd9b3",hair:"#5a3a22",hairDark:"#402818",cloak:"#2f5fd0",cl
   body:"#e8ecf4",belt:"#6e4c2a",pants:"#3a4468",boots:"#4a3220",star:true};
 var npcPal={skin:"#ffd9b3",hair:"#c94f6d",hairDark:"#9e3752",cloak:"#d96a8a",cloakDark:"#b04a68",
   body:"#fff2e2",belt:"#a33b5c",pants:"#8a4a5c",boots:"#5c3a2a",skirt:true,hat:"#f2e3c9"};
+var mayorPal={skin:"#f2c9a0",hair:"#d8d8e2",hairDark:"#a8a8b8",cloak:"#5c4a72",cloakDark:"#423354",
+  body:"#7a5c8f",belt:"#3a2c22",pants:"#4a4258",boots:"#33261c",hat:"#4a3a5c"};
 function makeChar(pal){
   var frames={};
   ["down","up","left","right"].forEach(function(d){
@@ -203,6 +211,28 @@ document.getElementById("game").appendChild(renderer.domElement);
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x141a30);
 scene.fog=new THREE.Fog(0x1a2038,20,42);
+var sceneInn=scene;
+var sceneAttic=new THREE.Scene();
+sceneAttic.background=new THREE.Color(0x181226);
+sceneAttic.fog=new THREE.Fog(0x1c162e,18,40);
+var sceneStreet=new THREE.Scene();
+sceneStreet.background=new THREE.Color(0x27324f);
+sceneStreet.fog=new THREE.Fog(0x2c3854,22,48);
+var scenes={inn:sceneInn,attic:sceneAttic,street:sceneStreet};
+var bounds={inn:{w:18,d:13},attic:{w:12,d:9},street:{w:20,d:14}};
+var current="inn", buildScene=sceneInn, buildName="inn", switching=false, gold=0;
+function addLights(sc,amb,ambI,dirI,warmI){
+  sc.add(new THREE.AmbientLight(amb,ambI));
+  var dl=new THREE.DirectionalLight(0xbcd2ff,dirI);
+  dl.position.set(-6,12,4); dl.castShadow=true;
+  dl.shadow.mapSize.set(1024,1024);
+  dl.shadow.camera.left=-13; dl.shadow.camera.right=13;
+  dl.shadow.camera.top=13; dl.shadow.camera.bottom=-13;
+  sc.add(dl);
+  var wl=new THREE.PointLight(0xffb45e,warmI,17,1.6);
+  wl.position.set(0,3.4,0.5); sc.add(wl);
+  return wl;
+}
 
 var camera=new THREE.PerspectiveCamera(42,window.innerWidth/window.innerHeight,0.1,100);
 camera.position.set(0,15.5,15.5); camera.lookAt(0,0,-0.6);
@@ -222,10 +252,10 @@ function box(w,h,d,m,x,y,z,shadow){
   var mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
   mesh.position.set(x,y,z);
   mesh.castShadow=shadow!==false; mesh.receiveShadow=true;
-  scene.add(mesh); return mesh;
+  buildScene.add(mesh); return mesh;
 }
 var colliders=[];
-function collide(x,z,hw,hd){ colliders.push({x:x,z:z,hw:hw,hd:hd}); }
+function collide(x,z,hw,hd){ colliders.push({scene:buildName,x:x,z:z,hw:hw,hd:hd}); }
 
 var RW=18,RD=13;
 var floor=new THREE.Mesh(new THREE.PlaneGeometry(RW,RD),mat(woodTex));
@@ -245,7 +275,7 @@ var beamMat=mat(null,0x5a3d22);
 box(RW,0.35,0.65,beamMat,0,4.45,-RD/2-0.25);
 box(RW,0.3,0.6,beamMat,0,0.15,-RD/2-0.2);
 
-function windowUnit(x){
+function windowUnit(x,zBack){ zBack=(zBack==null?-RD/2:zBack);
   var grp=new THREE.Group();
   var frame=new THREE.Mesh(new THREE.BoxGeometry(1.9,2.3,0.14),beamMat);
   grp.add(frame);
@@ -260,14 +290,14 @@ function windowUnit(x){
     var cur=new THREE.Mesh(new THREE.BoxGeometry(0.34,2.2,0.06),mat(null,0x7e9fd9));
     cur.position.set(cx,0,0.16); grp.add(cur);
   });
-  grp.position.set(x,2.55,-RD/2+0.03);
-  scene.add(grp);
+  grp.position.set(x,2.55,zBack+0.03);
+  buildScene.add(grp);
   var shaft=new THREE.Mesh(new THREE.PlaneGeometry(1.7,7.5),
     new THREE.MeshBasicMaterial({color:0x9fc0ff,transparent:true,opacity:0.10,
       blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-  shaft.position.set(x+0.7,1.7,-RD/2+2.6);
+  shaft.position.set(x+0.7,1.7,zBack+2.6);
   shaft.rotation.x=1.08; shaft.rotation.z=0.12;
-  scene.add(shaft);
+  buildScene.add(shaft);
 }
 windowUnit(-4.6); windowUnit(0.4);
 
@@ -301,7 +331,7 @@ function chair(x,z,ry){
     var l=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.55,0.1),beamMat);
     l.position.set(p[0],0.27,p[1]); g.add(l);
   });
-  g.position.set(x,0,z); g.rotation.y=ry; scene.add(g);
+  g.position.set(x,0,z); g.rotation.y=ry; buildScene.add(g);
   collide(x,z,0.45,0.45);
 }
 chair(2.6,3.6,Math.PI); chair(4.6,1.6,-Math.PI/2); chair(0.7,0.2,Math.PI/3);
@@ -318,20 +348,44 @@ for(var i=0;i<7;i++){
   box(1.9,0.32+i*0.02,0.85,mat(woodTex),7.8,0.22+i*0.34,4.6-i*0.82);
 }
 box(0.14,1.05,5.6,beamMat,6.8,0.85,2.2);
-collide(7.8,2.2,1.05,3.0);
+collide(6.8,2.2,0.14,2.9);
+/* 樓梯頂小平台與暗門口（走上去切換二樓） */
+box(1.9,0.3,1.1,mat(woodTex),7.8,2.32,-0.95);
+var stairDoor=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.6),
+  new THREE.MeshBasicMaterial({color:0x0a0c18}));
+stairDoor.position.set(7.8,3.6,-1.52); sceneInn.add(stairDoor);
+box(0.18,2.7,0.18,beamMat,6.98,3.55,-1.45);
+box(0.18,2.7,0.18,beamMat,8.62,3.55,-1.45);
+box(1.85,0.2,0.2,beamMat,7.8,4.95,-1.45);
 
 function barrel(x,z){
   var b=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.46,1.05,14),mat(woodTex));
-  b.position.set(x,0.52,z); b.castShadow=true; b.receiveShadow=true; scene.add(b);
+  b.position.set(x,0.52,z); b.castShadow=true; b.receiveShadow=true; buildScene.add(b);
   [0.22,0.82].forEach(function(y){
     var ring=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.035,8,20),mat(null,0x3a3f52,0.5));
-    ring.rotation.x=Math.PI/2; ring.position.set(x,y,z); scene.add(ring);
+    ring.rotation.x=Math.PI/2; ring.position.set(x,y,z); buildScene.add(ring);
   });
   collide(x,z,0.58,0.58);
 }
 barrel(-8.1,4.9); barrel(-7.0,5.3);
 box(1.0,1.0,1.0,mat(woodTex),6.2,0.5,5.4); collide(6.2,5.4,0.6,0.6);
 box(0.8,0.8,0.8,mat(woodTex),6.25,1.4,5.35);
+
+/* 南門出口：走進門切換到街道 */
+var doorOpening=new THREE.Mesh(new THREE.PlaneGeometry(1.45,2.55),
+  new THREE.MeshBasicMaterial({color:0x0a0f22}));
+doorOpening.position.set(-3,1.28,RD/2+0.42); sceneInn.add(doorOpening);
+box(0.24,2.8,0.34,beamMat,-3.86,1.4,RD/2+0.28);
+box(0.24,2.8,0.34,beamMat,-2.14,1.4,RD/2+0.28);
+box(2.0,0.28,0.38,beamMat,-3,2.92,RD/2+0.28);
+box(1.1,0.5,0.1,mat(woodTex),-3,3.35,RD/2+0.3);
+collide(-3.86,RD/2+0.1,0.16,0.35);
+collide(-2.14,RD/2+0.1,0.16,0.35);
+var doorMat=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.1),mat(rugTex));
+doorMat.rotation.x=-Math.PI/2; doorMat.position.set(-3,0.025,5.75);
+doorMat.receiveShadow=true; sceneInn.add(doorMat);
+box(0.14,1.7,0.14,beamMat,-4.45,0.85,6.05);
+collide(-4.45,6.05,0.16,0.16);
 
 var flames=[];
 function candle(x,y,z,withLight){
@@ -354,13 +408,14 @@ function candle(x,y,z,withLight){
     var li=new THREE.PointLight(0xffa64d,0.95,9,1.8);
     li.position.y=0.75; g.add(li); flames.push({flame:flame,glow:glow,light:li,seed:Math.random()*10});
   } else flames.push({flame:flame,glow:glow,light:null,seed:Math.random()*10});
-  g.position.set(x,y,z); scene.add(g);
+  g.position.set(x,y,z); buildScene.add(g);
 }
 candle(2.6,1.1,1.6,true);
 candle(-2.9,1.28,-4.6,true);
 candle(-0.3,1.28,-4.6,false);
 candle(-8.55,2.5,-1.4,false);
 candle(8.55,2.5,-3.4,false);
+candle(-4.45,1.72,6.05,false);
 
 var dustGeo=new THREE.BufferGeometry(), dustPos=[];
 for(var d=0;d<260;d++) dustPos.push((Math.random()-0.5)*16,Math.random()*4.2+0.3,(Math.random()-0.5)*11);
@@ -372,7 +427,7 @@ scene.add(dust);
 function blobShadow(){
   var m=new THREE.Mesh(new THREE.CircleGeometry(0.42,20),
     new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.32,depthWrite:false}));
-  m.rotation.x=-Math.PI/2; m.position.y=0.03; scene.add(m); return m;
+  m.rotation.x=-Math.PI/2; m.position.y=0.03; buildScene.add(m); return m;
 }
 var hero=makeChar(heroPal), npc=makeChar(npcPal);
 hero.sprite.position.set(-3.4,0,2.6);
@@ -381,6 +436,159 @@ scene.add(hero.sprite); scene.add(npc.sprite);
 var heroShadow=blobShadow(), npcShadow=blobShadow();
 npcShadow.position.x=0.9; npcShadow.position.z=-4.35;
 collide(0.9,-4.35,0.55,0.45);
+
+/* ---------- 二樓閣樓 ---------- */
+var chestLid=null, chestOpened=false;
+var CHEST={x:3.7,z:-3.1};
+buildScene=sceneAttic; buildName="attic";
+addLights(sceneAttic,0x8d7fc0,0.42,0.4,1.0);
+var aFloor=new THREE.Mesh(new THREE.PlaneGeometry(12,9),mat(woodTex));
+aFloor.rotation.x=-Math.PI/2; aFloor.receiveShadow=true; sceneAttic.add(aFloor);
+var aRug=new THREE.Mesh(new THREE.PlaneGeometry(4.4,3.2),mat(rugTex));
+aRug.rotation.x=-Math.PI/2; aRug.position.set(-0.6,0.02,0.4); aRug.receiveShadow=true; sceneAttic.add(aRug);
+box(12,3.8,0.5,stoneMat,0,1.9,-4.75);
+box(0.5,3.8,9,stoneMatSide,-6.25,1.9,0);
+box(0.5,3.8,9,stoneMatSide, 6.25,1.9,0);
+var aFront=new THREE.Mesh(new THREE.BoxGeometry(12,1.0,0.5),
+  new THREE.MeshStandardMaterial({map:stoneTex,transparent:true,opacity:0.42,roughness:0.9}));
+aFront.position.set(0,0.5,4.75); sceneAttic.add(aFront);
+box(12,0.32,0.6,beamMat,0,3.9,-4.75);
+windowUnit(1.9,-4.5);
+bed(-4.1,-2.1);
+box(2.6,2.7,0.6,mat(bookTex),-0.9,1.35,-4.15);
+collide(-0.9,-4.15,1.4,0.45);
+box(2.8,0.2,0.75,beamMat,-0.9,2.8,-4.15);
+barrel(-5.0,3.0);
+box(0.95,0.95,0.95,mat(woodTex),-3.6,0.48,3.3); collide(-3.6,3.3,0.58,0.58);
+candle(-3.6,0.98,3.3,true);
+/* 寶箱 */
+(function(){
+  var g=new THREE.Group();
+  var base=new THREE.Mesh(new THREE.BoxGeometry(1.25,0.62,0.85),mat(woodTex));
+  base.position.y=0.31; base.castShadow=true; base.receiveShadow=true; g.add(base);
+  chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.34,0.9),mat(null,0x7a4a26));
+  chestLid.position.set(0,0.79,-0.06); chestLid.castShadow=true; g.add(chestLid);
+  [-0.42,0.42].forEach(function(bx){
+    var band=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.98,0.92),mat(null,0xc9a13b,0.4));
+    band.position.set(bx,0.48,0); g.add(band);
+  });
+  var lock=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.32,0.1),mat(null,0xf2c94c,0.35));
+  lock.position.set(0,0.62,0.48); g.add(lock);
+  g.position.set(CHEST.x,0,CHEST.z); sceneAttic.add(g);
+  collide(CHEST.x,CHEST.z,0.75,0.55);
+})();
+candle(5.3,1.5,-3.9,false);
+/* 下樓梯口（南側，走進去回一樓） */
+var hole=new THREE.Mesh(new THREE.PlaneGeometry(1.75,2.0),
+  new THREE.MeshBasicMaterial({color:0x0a0c18}));
+hole.rotation.x=-Math.PI/2; hole.position.set(4.55,0.03,3.85); sceneAttic.add(hole);
+for(var si=0;si<4;si++) box(1.6,0.16,0.46,mat(woodTex),4.55,0.52-si*0.17,3.05+si*0.48);
+box(0.14,0.85,2.1,beamMat,3.62,0.42,3.7);
+collide(3.62,3.7,0.14,1.05);
+
+/* ---------- 燈火鎮街道 ---------- */
+buildScene=sceneStreet; buildName="street";
+addLights(sceneStreet,0x93a7d9,0.55,0.7,0.7);
+var grass=new THREE.Mesh(new THREE.PlaneGeometry(30,22),mat(null,0x274d33));
+grass.rotation.x=-Math.PI/2; grass.position.y=-0.03; grass.receiveShadow=true; sceneStreet.add(grass);
+var cobbleTex=stoneTex.clone(); cobbleTex.repeat.set(7,3.4); cobbleTex.needsUpdate=true;
+var plaza=new THREE.Mesh(new THREE.PlaneGeometry(20,9.6),mat(cobbleTex,0xb9c0d4));
+plaza.rotation.x=-Math.PI/2; plaza.position.set(0,0.0,-0.4); plaza.receiveShadow=true; sceneStreet.add(plaza);
+var road=new THREE.Mesh(new THREE.PlaneGeometry(20,3.0),mat(cobbleTex,0x8f7f68));
+road.rotation.x=-Math.PI/2; road.position.set(0,0.015,3.6); road.receiveShadow=true; sceneStreet.add(road);
+
+function house(x,z,w,d,wallColor,roofColor,withDoor){
+  box(w,2.9,d,mat(null,wallColor),x,1.45,z);
+  box(w+0.25,0.3,d+0.25,beamMat,x,2.95,z);
+  var slabD=d*0.74;
+  var rN=box(w+0.9,0.18,slabD,mat(woodTex,roofColor),x,3.72,z-d*0.25); rN.rotation.x=-0.62;
+  var rS=box(w+0.9,0.18,slabD,mat(woodTex,roofColor),x,3.72,z+d*0.25); rS.rotation.x=0.62;
+  box(w+0.95,0.22,0.3,beamMat,x,4.32,z);
+  var fz=z+d/2;
+  [-w/2+0.25,w/2-0.25].forEach(function(off){ box(0.24,2.9,0.12,beamMat,x+off,1.45,fz+0.04); });
+  box(w,0.24,0.12,beamMat,x,2.55,fz+0.04);
+  [-w/4,w/4].forEach(function(off){
+    if(withDoor&&Math.abs(off)<1.2) return;
+    var win=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.0),
+      new THREE.MeshBasicMaterial({color:0xffd98a}));
+    win.position.set(x+off,1.75,fz+0.07); sceneStreet.add(win);
+    box(0.95,0.1,0.08,beamMat,x+off,2.3,fz+0.06);
+    box(0.95,0.1,0.08,beamMat,x+off,1.2,fz+0.06);
+  });
+  if(withDoor){
+    box(1.25,2.15,0.14,mat(woodTex,0x8a5c34),x,1.08,fz+0.05);
+    var knob=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,10),mat(null,0xf2c94c,0.35));
+    knob.position.set(x+0.42,1.05,fz+0.16); sceneStreet.add(knob);
+    box(1.7,0.16,0.7,beamMat,x,2.42,fz+0.3);
+    box(1.15,0.55,0.1,mat(woodTex),x,2.85,fz+0.1);
+  }
+  collide(x,z,w/2+0.05,d/2+0.05);
+}
+house(-3,-5.1,5.2,3.4,0xe8dcc2,0xa8503c,true);   /* 旅館，門朝南 */
+house(2.9,-5.3,4.4,3.2,0xd9e2ee,0x4a6a9e,false);
+house(7.7,-5.1,3.6,3.4,0xf0e0cc,0x6a8a4a,false);
+house(-8.0,-5.2,3.4,3.2,0xe2d2e8,0x7a4a72,false);
+
+function lampPost(x,z,lit){
+  var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.1,2.5,10),mat(null,0x3a3f52,0.5));
+  pole.position.set(x,1.25,z); pole.castShadow=true; sceneStreet.add(pole);
+  box(0.5,0.14,0.5,beamMat,x,2.62,z);
+  var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.21,14,12),
+    new THREE.MeshBasicMaterial({color:lit?0xffd98a:0x5a6a8a}));
+  bulb.position.set(x,2.36,z); sceneStreet.add(bulb);
+  if(lit){
+    var li=new THREE.PointLight(0xffbe6e,1.0,10,1.8);
+    li.position.set(x,2.4,z); sceneStreet.add(li);
+    flames.push({flame:bulb,glow:bulb,light:li,seed:Math.random()*10});
+  }
+  collide(x,z,0.24,0.24);
+}
+lampPost(-6.2,0.6,true); lampPost(6.2,0.6,true); lampPost(-6.2,4.6,false); lampPost(6.2,4.6,true);
+
+/* 結界燈柱（已熄滅） */
+(function(){
+  var bx=0.2,bz=0.9;
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(0.85,1.05,0.55,8),mat(stoneTex));
+  base.position.set(bx,0.27,bz); base.castShadow=true; base.receiveShadow=true; sceneStreet.add(base);
+  var pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,2.6,8),mat(stoneTex));
+  pillar.position.set(bx,1.8,bz); pillar.castShadow=true; sceneStreet.add(pillar);
+  var crystal=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),
+    new THREE.MeshStandardMaterial({color:0x6a86b8,roughness:0.25,metalness:0.1,
+      emissive:0x1a2c4a,emissiveIntensity:0.7,transparent:true,opacity:0.92}));
+  crystal.position.set(bx,3.65,bz); crystal.castShadow=true; sceneStreet.add(crystal);
+  window.__crystal=crystal;
+  collide(bx,bz,0.95,0.95);
+})();
+
+function tree(x,z,sc){
+  var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16*sc,0.24*sc,1.3*sc,10),beamMat);
+  trunk.position.set(x,0.65*sc,z); trunk.castShadow=true; sceneStreet.add(trunk);
+  [[0,1.9,0,1.05],[-0.55,1.55,0.2,0.75],[0.55,1.6,-0.15,0.8]].forEach(function(o){
+    var leaf=new THREE.Mesh(new THREE.SphereGeometry(o[3]*sc,14,12),mat(null,0x2f7a44));
+    leaf.position.set(x+o[0]*sc,o[1]*sc,z+o[2]*sc); leaf.castShadow=true; sceneStreet.add(leaf);
+  });
+  collide(x,z,0.4*sc,0.4*sc);
+}
+tree(-7.6,-1.2,1.15); tree(8.4,2.2,1.0); tree(-8.6,3.8,0.9); tree(4.9,5.6,1.05);
+barrel(-5.9,-2.7); barrel(5.4,-3.0);
+box(0.95,0.95,0.95,mat(woodTex),-0.4,0.48,-3.0); collide(-0.4,-3.0,0.58,0.58);
+/* 南側矮籬笆 */
+for(var fx=-9;fx<=9;fx+=1.5){
+  if(Math.abs(fx)<1.6) continue;
+  box(0.14,0.85,0.14,beamMat,fx,0.42,6.55);
+}
+box(7.6,0.12,0.1,beamMat,-5.4,0.68,6.55);
+box(7.6,0.12,0.1,beamMat,5.4,0.68,6.55);
+collide(-5.4,6.55,3.9,0.2); collide(5.4,6.55,3.9,0.2);
+
+var mayor=makeChar(mayorPal);
+mayor.sprite.position.set(1.9,0,2.1);
+sceneStreet.add(mayor.sprite);
+var mayorShadow=blobShadow();
+mayorShadow.position.x=1.9; mayorShadow.position.z=2.1;
+collide(1.9,2.1,0.55,0.45);
+
+buildScene=sceneInn; buildName="inn";
 
 var keys={}, joyVec={x:0,y:0};
 window.addEventListener("keydown",function(e){
@@ -405,55 +613,148 @@ function joyEnd(e){ if(e.pointerId===joyId){ joyId=null; joyVec.x=joyVec.y=0;
 joy.addEventListener("pointerup",joyEnd); joy.addEventListener("pointercancel",joyEnd);
 
 var dlg=document.getElementById("dialogue"), dlgText=document.getElementById("dlgText"),
-    talkBtn=document.getElementById("talkBtn");
+    dlgName=document.getElementById("dlgName"), talkBtn=document.getElementById("talkBtn"),
+    goldEl=document.getElementById("gold"), subtitleEl=document.getElementById("subtitle"),
+    hintEl=document.getElementById("hint"), fadeEl=document.getElementById("fade");
 var dlgOpen=false, typeTimer=null;
-var DLG="阿姆，結界燈昨晚熄了，鎮長在等你，喵。";
-function nearNpc(){
-  var p=hero.sprite.position, n=npc.sprite.position;
-  return Math.hypot(p.x-n.x,p.z-n.z)<2.6;
+function nearestInteract(){
+  var p=hero.sprite.position;
+  if(current==="inn"){
+    var n=npc.sprite.position;
+    if(Math.hypot(p.x-n.x,p.z-n.z)<2.6)
+      return {kind:"npc",label:"💬 對話",sprite:npc.sprite,name:"旅館老闆娘",
+              text:"阿姆，結界燈昨晚熄了，鎮長在等你，喵。"};
+  } else if(current==="attic"){
+    if(Math.hypot(p.x-CHEST.x,p.z-CHEST.z)<2.2)
+      return {kind:"chest",label:"🎁 開寶箱",x:CHEST.x,z:CHEST.z,name:"寶箱",text:""};
+  } else if(current==="street"){
+    var m=mayor.sprite.position;
+    if(Math.hypot(p.x-m.x,p.z-m.z)<2.6)
+      return {kind:"mayor",label:"💬 對話",sprite:mayor.sprite,name:"鎮長",
+              text:"阿姆，結界燈熄了，拜託你了！"};
+  }
+  return null;
 }
-function openDlg(){
+function openDlg(name,text){
   dlgOpen=true; dlg.style.display="block"; talkBtn.style.display="none";
+  dlgName.textContent=name;
   var i=0; dlgText.textContent="";
   clearInterval(typeTimer);
   typeTimer=setInterval(function(){
-    i++; dlgText.textContent=DLG.slice(0,i);
-    if(i>=DLG.length) clearInterval(typeTimer);
+    i++; dlgText.textContent=text.slice(0,i);
+    if(i>=text.length) clearInterval(typeTimer);
   },55);
 }
 function closeDlg(){ dlgOpen=false; dlg.style.display="none"; clearInterval(typeTimer); }
 function tryTalk(){
   if(dlgOpen){ closeDlg(); return; }
-  if(nearNpc()){
-    var p=hero.sprite.position, n=npc.sprite.position;
-    hero.dir = Math.abs(n.x-p.x)>Math.abs(n.z-p.z) ? (n.x>p.x?"right":"left") : (n.z>p.z?"down":"up");
-    openDlg();
-  }
+  if(switching) return;
+  var t=nearestInteract(); if(!t) return;
+  var p=hero.sprite.position;
+  var tx=t.sprite?t.sprite.position.x:t.x, tz=t.sprite?t.sprite.position.z:t.z;
+  hero.dir = Math.abs(tx-p.x)>Math.abs(tz-p.z) ? (tx>p.x?"right":"left") : (tz>p.z?"down":"up");
+  if(t.kind==="chest"){
+    if(!chestOpened){
+      chestOpened=true; gold+=50; goldEl.textContent="🪙 "+gold;
+      openDlg("寶箱","寶箱裡有 50 金幣！（金幣 +50）");
+    } else openDlg("寶箱","寶箱是空的。");
+  } else openDlg(t.name,t.text);
 }
 talkBtn.addEventListener("click",tryTalk);
 dlg.addEventListener("click",tryTalk);
 renderer.domElement.addEventListener("pointerdown",function(e){
-  var v=npc.sprite.position.clone(); v.y+=0.9; v.project(camera);
+  var t=nearestInteract(); if(!t) return;
+  var v=new THREE.Vector3(t.sprite?t.sprite.position.x:t.x,0.9,t.sprite?t.sprite.position.z:t.z);
+  v.project(camera);
   var sx=(v.x*0.5+0.5)*window.innerWidth, sy=(-v.y*0.5+0.5)*window.innerHeight;
-  if(Math.hypot(e.clientX-sx,e.clientY-sy)<70) tryTalk();
+  if(Math.hypot(e.clientX-sx,e.clientY-sy)<80) tryTalk();
 });
-if(/[?&]dialogue=1/.test(location.search)) openDlg();
 
 var clock=new THREE.Clock(), animT=0;
-function blocked(x,z){
-  if(x<-RW/2+0.55||x>RW/2-0.55||z<-RD/2+0.55||z>RD/2-0.55) return true;
+var HERO_R=0.36;
+function inStairLane(x,z){ return x>6.95&&x<8.65&&z<5.05&&z>-1.15; }
+function floorY(x,z){
+  if(current!=="inn"||!inStairLane(x,z)||z>=5.02) return 0;
+  var idx=Math.max(0,Math.min(6,Math.floor((5.02-z)/0.82)));
+  return 0.38+idx*0.34;
+}
+function blocked(x,z,sn){
+  sn=sn||current;
+  var b=bounds[sn], p=hero.sprite.position;
+  var doorLane = sn==="inn" && x>-3.75 && x<-2.25;
+  var stairTop = sn==="inn" && x>7.05 && x<8.55;
+  var atticStair = sn==="attic" && x>3.75 && x<5.45;
+  if(x<-b.w/2+0.55||x>b.w/2-0.55) return true;
+  if(z<-b.d/2+0.55 && !stairTop) return true;
+  if(z>b.d/2-0.55 && !doorLane && !atticStair) return true;
+  if(z>b.d/2+0.45) return true;
+  if(z<-b.d/2-0.75) return true;
+  /* 樓梯只能從南端走上去，不能從側面穿進階梯 */
+  if(sn==="inn"&&current==="inn"){
+    if(inStairLane(x,z)&&z<4.3&&!inStairLane(p.x,p.z)&&p.z<4.3) return true;
+    if(p.y>0.15&&z<4.95&&(x<7.12||x>8.48)) return true;
+  }
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];
-    if(Math.abs(x-c.x)<c.hw+0.32 && Math.abs(z-c.z)<c.hd+0.32) return true;
+    if(c.scene!==sn) continue;
+    if(Math.abs(x-c.x)<c.hw+HERO_R && Math.abs(z-c.z)<c.hd+HERO_R) return true;
   }
   return false;
+}
+var SCENE_INFO={
+  inn:{sub:"v0.1b 序章原型 · 燈火鎮旅館",hint:"搖桿 / 方向鍵移動 · 南門出鎮 · 東側樓梯上二樓"},
+  attic:{sub:"v0.1b 序章原型 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
+  street:{sub:"v0.1b 序章原型 · 燈火鎮街道",hint:"鎮長在結界燈柱旁 · 北邊旅館門回房間"}
+};
+function setSceneImmediate(name,x,z,dir){
+  scenes[current].remove(hero.sprite); scenes[current].remove(heroShadow);
+  current=name;
+  hero.sprite.position.set(x,0,z); hero.dir=dir||"down"; hero.frame=0;
+  hero.sprite.position.y=floorY(x,z);
+  heroShadow.position.set(x,hero.sprite.position.y+0.03,z);
+  scenes[current].add(hero.sprite); scenes[current].add(heroShadow);
+  subtitleEl.textContent=SCENE_INFO[name].sub;
+  hintEl.textContent=SCENE_INFO[name].hint;
+  snapCamera();
+}
+function switchScene(name,x,z,dir){
+  if(switching||name===current) return;
+  switching=true; closeDlg();
+  fadeEl.style.opacity="1";
+  setTimeout(function(){
+    setSceneImmediate(name,x,z,dir);
+    fadeEl.style.opacity="0";
+    setTimeout(function(){ switching=false; },300);
+  },280);
+}
+function checkTriggers(){
+  if(switching||dlgOpen) return;
+  var p=hero.sprite.position;
+  if(current==="inn"){
+    if(p.z>5.85&&p.x>-3.75&&p.x<-2.25) switchScene("street",-3,-2.05,"down");
+    else if(p.z<-0.72&&p.x>7.05&&p.x<8.55) switchScene("attic",4.55,2.3,"up");
+  } else if(current==="attic"){
+    if(p.z>3.85&&p.x>3.75&&p.x<5.45) switchScene("inn",7.8,-0.5,"down");
+  } else if(current==="street"){
+    if(p.z<-2.8&&p.x>-3.8&&p.x<-2.2) switchScene("inn",-3,5.1,"up");
+  }
+}
+function camTarget(){
+  var p=hero.sprite.position, aspect=window.innerWidth/window.innerHeight;
+  if(aspect<1) return {pos:[p.x,10.8,p.z+10.8],look:[p.x,p.y+0.2,p.z-0.7]};
+  return {pos:[p.x*0.2,15.0,15.0+p.z*0.14],look:[p.x*0.24,p.y*0.4,-0.5+p.z*0.12]};
+}
+function snapCamera(){
+  var t=camTarget();
+  camera.position.set(t.pos[0],t.pos[1],t.pos[2]);
+  camera.lookAt(t.look[0],t.look[1],t.look[2]);
 }
 function animate(){
   requestAnimationFrame(animate);
   var dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
 
   var mx=0,mz=0;
-  if(!dlgOpen){
+  if(!dlgOpen&&!switching){
     if(keys["arrowleft"]||keys["a"]) mx-=1;
     if(keys["arrowright"]||keys["d"]) mx+=1;
     if(keys["arrowup"]||keys["w"]) mz-=1;
@@ -471,11 +772,25 @@ function animate(){
     hero.frame = (Math.floor(animT)%2===0)?1:2;
   } else hero.frame=0;
   hero.sprite.material.map=hero.frames[hero.dir][hero.frame];
+  var targetY=floorY(hero.sprite.position.x,hero.sprite.position.z);
+  hero.sprite.position.y += (targetY-hero.sprite.position.y)*Math.min(1,dt*9);
+  if(Math.abs(targetY-hero.sprite.position.y)<0.01) hero.sprite.position.y=targetY;
   heroShadow.position.x=hero.sprite.position.x;
   heroShadow.position.z=hero.sprite.position.z;
+  heroShadow.position.y=hero.sprite.position.y+0.03;
+  checkTriggers();
 
   npc.sprite.position.y=Math.sin(t*2.2)*0.03;
   npc.sprite.material.map=npc.frames.down[Math.floor(t*1.6)%2===0?0:1];
+  mayor.sprite.position.y=Math.sin(t*1.8+1)*0.03;
+  mayor.sprite.material.map=mayor.frames.down[Math.floor(t*1.4)%2===0?0:1];
+  if(window.__crystal){ window.__crystal.rotation.y=t*0.5;
+    window.__crystal.position.y=3.65+Math.sin(t*1.3)*0.08; }
+  if(chestOpened&&chestLid&&chestLid.rotation.x>-1.85){
+    chestLid.rotation.x-=dt*4.5;
+    chestLid.position.y=0.79+Math.min(0.34,-chestLid.rotation.x*0.2);
+    chestLid.position.z=-0.06+chestLid.rotation.x*0.16;
+  }
 
   flames.forEach(function(f){
     var n=Math.sin(t*11+f.seed)*0.5+Math.sin(t*23+f.seed*2)*0.3;
@@ -487,29 +802,53 @@ function animate(){
   dust.rotation.y=t*0.012;
   dust.position.y=Math.sin(t*0.35)*0.12;
 
-  var hp=hero.sprite.position;
-  camera.position.x += (hp.x*0.16-camera.position.x)*0.04;
-  camera.lookAt(hp.x*0.22,0,-0.6+hp.z*0.1);
+  var ct=camTarget(), k=Math.min(1,dt*5);
+  camera.position.x+=(ct.pos[0]-camera.position.x)*k;
+  camera.position.y+=(ct.pos[1]-camera.position.y)*k;
+  camera.position.z+=(ct.pos[2]-camera.position.z)*k;
+  camera.lookAt(ct.look[0],ct.look[1],ct.look[2]);
 
-  talkBtn.style.display=(!dlgOpen&&nearNpc())?"block":"none";
-  renderer.render(scene,camera);
+  var tgt=(!dlgOpen&&!switching)?nearestInteract():null;
+  talkBtn.style.display=tgt?"block":"none";
+  if(tgt) talkBtn.textContent=tgt.label;
+  renderer.render(scenes[current],camera);
 }
+(function initFromUrl(){
+  var q=location.search;
+  var ms=/[?&]scene=(inn|attic|street)/.exec(q);
+  var mp=/[?&]pos=(-?[\d.]+),(-?[\d.]+)/.exec(q);
+  if(ms&&ms[1]!=="inn"){
+    if(ms[1]==="attic") setSceneImmediate("attic",4.55,2.3,"up");
+    else setSceneImmediate("street",-3,-2.05,"down");
+  }
+  if(mp){
+    hero.sprite.position.x=parseFloat(mp[1]);
+    hero.sprite.position.z=parseFloat(mp[2]);
+    hero.sprite.position.y=floorY(hero.sprite.position.x,hero.sprite.position.z);
+    snapCamera();
+  }
+  if(/[?&]dialogue=1/.test(q)) tryTalk();
+})();
+window.__stardust={
+  blocked:blocked, colliders:colliders, switchScene:switchScene, tryTalk:tryTalk, floorY:floorY,
+  getState:function(){ var p=hero.sprite.position;
+    return {scene:current,x:p.x,y:p.y,z:p.z,gold:gold,chestOpened:chestOpened,switching:switching}; },
+  setPos:function(x,z){ hero.sprite.position.x=x; hero.sprite.position.z=z;
+    hero.sprite.position.y=floorY(x,z); }
+};
 animate();
 
 function fitCamera(){
   var aspect=window.innerWidth/window.innerHeight;
   camera.aspect=aspect;
-  var dist=Math.max(1,Math.min(2.05,1.18/aspect));
-  camera.position.y=15.5*dist;
-  camera.position.z=15.5*dist;
-  camera.fov=aspect<1?50:42;
-  scene.fog.near=20*dist; scene.fog.far=46*dist;
+  camera.fov=aspect<1?52:42;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth,window.innerHeight);
+  snapCamera();
 }
 fitCamera();
 window.addEventListener("resize",fitCamera);
-console.log("星塵勇者 v0.1 build "+VERSION);
+console.log("星塵勇者 v0.1b build "+VERSION);
 })();
 </script>
 </body>
