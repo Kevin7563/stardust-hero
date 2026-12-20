@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>星塵勇者 v0.2 序章完整版</title>
+<title>星塵勇者 v0.3 序章完整版</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; background:#0b0e1a; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
@@ -69,31 +69,49 @@
     font-size:15px;font-weight:700;cursor:pointer}button.act:active{transform:scale(.97)}
   button.act.primary{background:#8a6420;border-color:#ffe9b0}
   #dlgChoices{display:none;gap:8px;flex-wrap:wrap;margin-top:12px}
-  #battle{position:fixed;inset:0;z-index:30;display:none;overflow:hidden;color:#fff;
-    background:linear-gradient(#8fc7e8 0 34%,#b9df9a 34% 55%,#4d8a45 56% 100%)}
-  #battle:before{content:"";position:absolute;inset:18% -10% auto;height:42%;
-    background:radial-gradient(ellipse at 18% 100%,#6f9d72 0 28%,transparent 29%),radial-gradient(ellipse at 55% 100%,#87b47d 0 34%,transparent 35%),radial-gradient(ellipse at 88% 100%,#5d8f6d 0 30%,transparent 31%)}
-  #battle:after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;
-    background:repeating-linear-gradient(96deg,rgba(255,255,255,.08) 0 3px,transparent 3px 24px),linear-gradient(rgba(0,0,0,0),rgba(20,60,25,.35))}
-  #enemyWrap{position:absolute;left:50%;top:25%;transform:translate(-50%,-50%);z-index:2;text-align:center}
-  #enemyImg{width:min(240px,48vw);image-rendering:pixelated;filter:drop-shadow(0 18px 12px rgba(0,0,0,.35));
-    animation:bob 1.5s ease-in-out infinite}
-  @keyframes bob{50%{transform:translateY(-12px) scale(1.03,.97)}}
-  #enemyName{display:inline-block;background:rgba(5,8,20,.72);border:1px solid #fff;border-radius:999px;padding:4px 14px;font-weight:800;letter-spacing:2px}
-  #enemyHp{width:190px;height:9px;background:rgba(0,0,0,.45);border:1px solid #fff;border-radius:99px;margin:8px auto;overflow:hidden}
-  #enemyHp i{display:block;height:100%;background:#ffcf5c;transition:width .35s}
-  #heroBattle{position:absolute;left:6%;bottom:29%;width:min(120px,25vw);z-index:2;image-rendering:pixelated;filter:drop-shadow(0 12px 8px rgba(0,0,0,.4))}
-  .shake{animation:shake .42s}@keyframes shake{20%{transform:translate(-50%,-50%) translateX(-14px)}45%{transform:translate(-50%,-50%) translateX(12px)}70%{transform:translate(-50%,-50%) translateX(-7px)}}
-  .hurt{filter:brightness(2.2) saturate(.3)!important}
-  #dmg{position:absolute;left:56%;top:18%;z-index:4;font-size:42px;font-weight:900;color:#fff;
-    -webkit-text-stroke:2px #7a2c1c;text-shadow:0 4px 0 #7a2c1c;opacity:0;pointer-events:none}
-  #dmg.show{animation:dmg .85s ease-out}@keyframes dmg{0%{opacity:0;transform:translateY(18px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-48px) scale(1.15)}}
-  #battleUI{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;
-    width:min(760px,calc(100vw - 20px));background:rgba(5,6,14,.93);border:2px solid #e8ecff;border-radius:14px;padding:13px 16px}
+  #battle{position:fixed;inset:0;z-index:30;display:none;overflow:hidden;color:#fff;background:#87b8d9}
+  #battleBg{position:absolute;inset:0;width:100%;height:100%}
+  #enemyWrap{position:absolute;right:13%;top:27%;z-index:2;text-align:center;will-change:transform}
+  #enemyImg{width:min(270px,52vw);image-rendering:pixelated;filter:drop-shadow(0 16px 10px rgba(0,0,0,.35));
+    animation:bob 1.6s ease-in-out infinite;position:relative;z-index:2}
+  @keyframes bob{50%{transform:translateY(-11px) scale(1.03,.97)}}
+  #enemyName{display:inline-block;background:rgba(5,8,20,.72);border:1px solid #fff;border-radius:999px;padding:4px 14px;font-weight:800;letter-spacing:2px;position:relative;z-index:3}
+  #enemyHp{width:200px;height:10px;background:rgba(0,0,0,.45);border:1px solid #fff;border-radius:99px;margin:8px auto;overflow:hidden;position:relative;z-index:3}
+  #enemyHp i{display:block;height:100%;background:linear-gradient(90deg,#ff9d5c,#ffcf5c);transition:width .35s}
+  #heroWrap{position:absolute;left:11%;bottom:27%;z-index:2;will-change:transform}
+  #heroBattle{width:min(168px,34vw);image-rendering:pixelated;filter:drop-shadow(0 14px 9px rgba(0,0,0,.4));
+    animation:heroIdle 1.8s ease-in-out infinite;position:relative;z-index:2}
+  @keyframes heroIdle{50%{transform:translateY(-5px)}}
+  .bshadow{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);width:72%;height:22px;
+    background:radial-gradient(ellipse,rgba(10,40,18,.5),transparent 70%);border-radius:50%;z-index:1}
+  .hurt{filter:brightness(2.4) saturate(.25) hue-rotate(-18deg)!important}
+  .dmgNum{position:absolute;z-index:6;font-size:44px;font-weight:900;color:#fff;pointer-events:none;opacity:0;
+    -webkit-text-stroke:2px #7a2c1c;text-shadow:0 4px 0 #7a2c1c}
+  #dmgEnemy{right:20%;top:20%} #dmgHero{left:17%;bottom:52%}
+  .dmgNum.show{animation:dmg .9s ease-out}
+  @keyframes dmg{0%{opacity:0;transform:translateY(18px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-52px) scale(1.15)}}
+  #orbFx{position:absolute;z-index:5;width:34px;height:34px;border-radius:50%;opacity:0;pointer-events:none;
+    background:radial-gradient(circle,#fffbe8 0 22%,#ffe27a 45%,rgba(255,160,40,.55) 72%,transparent 78%);
+    box-shadow:0 0 34px 12px rgba(255,205,80,.75)}
+  #shieldFx{position:absolute;inset:-14% -22%;z-index:3;border-radius:50%;opacity:0;pointer-events:none;
+    border:4px solid rgba(170,220,255,.95);background:radial-gradient(circle,transparent 52%,rgba(120,190,255,.34) 78%,rgba(190,230,255,.6));
+    box-shadow:0 0 28px rgba(140,205,255,.8),inset 0 0 28px rgba(140,205,255,.55);transition:opacity .25s}
+  #slashFx{position:absolute;z-index:5;width:150px;height:16px;opacity:0;pointer-events:none;border-radius:99px;
+    background:linear-gradient(90deg,transparent,#fff 30%,#ffe9b0 55%,transparent);
+    transform:translate(-50%,-50%) rotate(-38deg);filter:blur(.4px)}
+  #slashFx.show{animation:slash .34s ease-out}
+  @keyframes slash{0%{opacity:0;transform:translate(-70%,-90%) rotate(-38deg) scaleX(.4)}
+    35%{opacity:1}100%{opacity:0;transform:translate(-30%,-10%) rotate(-38deg) scaleX(1.25)}}
+  #fxLayer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+  .fxP{position:absolute;border-radius:3px;pointer-events:none;box-shadow:0 0 8px rgba(255,230,160,.8)}
+  #battleUI{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;
+    width:min(780px,calc(100vw - 20px));background:rgba(5,6,14,.93);border:2px solid #e8ecff;border-radius:14px;padding:13px 16px}
   #battleLog{min-height:48px;font-size:16px;line-height:1.55}
-  #battleCmds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  #battleCmds{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
   #battleCmds button{background:#1c2852;color:#fff;border:1.5px solid #cfd8ff;border-radius:10px;padding:11px 4px;font-weight:800;cursor:pointer}
   #battleCmds button:disabled{opacity:.42;cursor:default}
+  #minimap{position:fixed;left:12px;top:96px;z-index:11;width:112px;height:88px;display:none;
+    background:rgba(5,8,20,.62);border:1.5px solid rgba(255,233,176,.55);border-radius:12px}
   #loading{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;
     background:radial-gradient(circle at 50% 38%,#26366e,#0b0e1a 65%);color:#ffe9b0;letter-spacing:3px}
   #loading .star{font-size:54px;animation:bob 1.4s ease-in-out infinite}
@@ -101,8 +119,9 @@
     background:rgba(5,8,20,.9);color:#ffe9b0;border:1px solid #ffe9b0;border-radius:999px;padding:8px 16px;font-weight:700}
   @media (max-width:600px) {
     #hud{min-width:118px;font-size:11px;padding:6px 9px}#menuBtn{top:116px}#installBtn{top:156px}
-    #quest{top:54px;max-width:190px;font-size:11px}#battleCmds{grid-template-columns:repeat(2,1fr)}
-    #enemyWrap{top:24%}#heroBattle{bottom:35%}#battleLog{font-size:15px;min-height:44px}
+    #quest{top:54px;max-width:190px;font-size:11px}#battleCmds{grid-template-columns:repeat(3,1fr)}
+    #enemyWrap{right:4%;top:21%}#heroWrap{left:3%;bottom:34%}#battleLog{font-size:15px;min-height:44px}
+    #minimap{top:92px;width:92px;height:72px}
   }
   @media (max-width:600px) {
     #title h1 { font-size:16px; }
@@ -116,7 +135,7 @@
 <div id="game"></div>
 <div id="vignette"></div>
 <div id="loading"><div class="star">✦</div><div>星塵勇者</div><small>正在點亮燈火鎮…</small></div>
-<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.2 序章完整版 · 燈火鎮旅館</p></div>
+<div id="title"><h1>星塵勇者</h1><p id="subtitle">v0.3 序章完整版 · 燈火鎮旅館</p></div>
 <div id="quest">任務：找旅館老闆娘說話</div>
 <div id="hud"></div>
 <button id="menuBtn">☰ 選單</button>
@@ -130,11 +149,17 @@
 <div id="joy"><div id="joyKnob"></div></div>
 <div id="dialogue"><div class="name" id="dlgName">旅館老闆娘</div><div class="text" id="dlgText"></div>
 <div id="dlgChoices"></div><div class="next">▼ 按 E / 點一下繼續</div></div>
+<canvas id="minimap" width="224" height="176"></canvas>
 <div id="battle">
-  <div id="enemyWrap"><div id="enemyName">星苔史萊姆</div><div id="enemyHp"><i></i></div><img id="enemyImg" alt="敵人"></div>
-  <img id="heroBattle" alt="阿姆"><div id="dmg"></div>
+  <canvas id="battleBg"></canvas>
+  <div id="enemyWrap"><div id="enemyName">星苔史萊姆</div><div id="enemyHp"><i></i></div>
+    <div class="bshadow"></div><img id="enemyImg" alt="敵人"></div>
+  <div id="heroWrap"><div class="bshadow"></div><img id="heroBattle" alt="阿姆"><div id="shieldFx"></div></div>
+  <div id="orbFx"></div><div id="slashFx"></div><div id="fxLayer"></div>
+  <div id="dmgEnemy" class="dmgNum"></div><div id="dmgHero" class="dmgNum"></div>
   <div id="battleUI"><div id="battleLog"></div><div id="battleCmds">
     <button data-cmd="attack">⚔️ 攻擊</button><button data-cmd="spell">✦ 星塵彈<br><small>MP 3</small></button>
+    <button data-cmd="defend">🛡️ 防禦</button>
     <button data-cmd="herb">🌿 藥草</button><button data-cmd="flee">🏃 逃跑</button>
   </div></div>
 </div>
@@ -153,7 +178,7 @@
 <script>
 (function(){
 "use strict";
-var VERSION = "20261220e";
+var VERSION = "20261220f";
 
 /* ---------- 程序生成紋理 ---------- */
 function makeTex(w,h,draw,rx,ry){
@@ -319,12 +344,12 @@ sceneAttic.background=new THREE.Color(0x181226);
 sceneAttic.fog=new THREE.Fog(0x1c162e,18,40);
 var sceneStreet=new THREE.Scene();
 sceneStreet.background=new THREE.Color(0x27324f);
-sceneStreet.fog=new THREE.Fog(0x2c3854,22,48);
+sceneStreet.fog=new THREE.Fog(0x2c3854,30,72);
 var sceneField=new THREE.Scene();
 sceneField.background=new THREE.Color(0x87b8d9);
-sceneField.fog=new THREE.Fog(0xa8c8d8,24,52);
+sceneField.fog=new THREE.Fog(0xa8c8d8,34,86);
 var scenes={inn:sceneInn,attic:sceneAttic,street:sceneStreet,field:sceneField};
-var bounds={inn:{w:18,d:13},attic:{w:12,d:9},street:{w:20,d:14},field:{w:24,d:18}};
+var bounds={inn:{w:18,d:13},attic:{w:12,d:9},street:{w:38,d:30},field:{w:56,d:44}};
 var current="inn", buildScene=sceneInn, buildName="inn", switching=false, gold=0;
 function addLights(sc,amb,ambI,dirI,warmI){
   sc.add(new THREE.AmbientLight(amb,ambI));
@@ -634,172 +659,466 @@ collide(3.62,3.7,0.14,1.05);
 collide(5.52,3.7,0.12,1.05);
 candle(5.48,0.98,2.95,false);
 
-/* ---------- 燈火鎮街道 ---------- */
+/* ---------- 燈火鎮村莊（v0.3：圍欄平原、房舍散落、道路相通、中央廣場星塵祭壇） ---------- */
 buildScene=sceneStreet; buildName="street";
-addLights(sceneStreet,0x93a7d9,0.55,0.7,0.7);
-var grass=new THREE.Mesh(new THREE.PlaneGeometry(30,22),mat(null,0x274d33));
-grass.rotation.x=-Math.PI/2; grass.position.y=-0.03; grass.receiveShadow=true; sceneStreet.add(grass);
-var cobbleTex=stoneTex.clone(); cobbleTex.repeat.set(7,3.4); cobbleTex.needsUpdate=true;
-var plaza=new THREE.Mesh(new THREE.PlaneGeometry(20,9.6),mat(cobbleTex,0xb9c0d4));
-plaza.rotation.x=-Math.PI/2; plaza.position.set(0,0.0,-0.4); plaza.receiveShadow=true; sceneStreet.add(plaza);
-var road=new THREE.Mesh(new THREE.PlaneGeometry(20,3.0),mat(cobbleTex,0x8f7f68));
-road.rotation.x=-Math.PI/2; road.position.set(0,0.015,3.6); road.receiveShadow=true; sceneStreet.add(road);
+addLights(sceneStreet,0x93a7d9,0.55,0.75,0.55);
+sceneStreet.fog=new THREE.Fog(0x2c3854,30,72);
+var VIL={w:38,d:30,gateZ:14.2,altarX:0,altarZ:-0.5,innDoorX:-9,innDoorZ:-6.3};
 
-function house(x,z,w,d,wallColor,roofColor,withDoor){
-  box(w,2.9,d,mat(null,wallColor),x,1.45,z);
-  box(w+0.25,0.3,d+0.25,beamMat,x,2.95,z);
-  var slabD=d*0.74;
-  var rN=box(w+0.9,0.18,slabD,mat(woodTex,roofColor),x,3.72,z-d*0.25); rN.rotation.x=-0.62;
-  var rS=box(w+0.9,0.18,slabD,mat(woodTex,roofColor),x,3.72,z+d*0.25); rS.rotation.x=0.62;
-  box(w+0.95,0.22,0.3,beamMat,x,4.32,z);
-  var fz=z+d/2;
-  [-w/2+0.25,w/2-0.25].forEach(function(off){ box(0.24,2.9,0.12,beamMat,x+off,1.45,fz+0.04); });
-  box(w,0.24,0.12,beamMat,x,2.55,fz+0.04);
-  [-w/4,w/4].forEach(function(off){
-    if(withDoor&&Math.abs(off)<1.2) return;
-    var win=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.0),
-      new THREE.MeshBasicMaterial({color:0xffd98a}));
-    win.position.set(x+off,1.75,fz+0.07); sceneStreet.add(win);
-    box(0.95,0.1,0.08,beamMat,x+off,2.3,fz+0.06);
-    box(0.95,0.1,0.08,beamMat,x+off,1.2,fz+0.06);
-  });
-  if(withDoor){
-    box(1.25,2.15,0.14,mat(woodTex,0x8a5c34),x,1.08,fz+0.05);
-    var knob=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,10),mat(null,0xf2c94c,0.35));
-    knob.position.set(x+0.42,1.05,fz+0.16); sceneStreet.add(knob);
-    box(1.7,0.16,0.7,beamMat,x,2.42,fz+0.3);
-    box(1.15,0.55,0.1,mat(woodTex),x,2.85,fz+0.1);
-  }
-  collide(x,z,w/2+0.05,d/2+0.05);
+/* 草地基底＋廣場＋道路網（石板主路十字＋土路支線連各房舍） */
+var vilGrassTex=makeTex(256,256,function(g,w,h){ var r=rnd(140); g.fillStyle="#3d7a40";g.fillRect(0,0,w,h);
+  for(var i=0;i<2200;i++){ g.fillStyle=["#4c8f4a","#356b38","#5da355","#6fb45e"][(r()*4)|0];
+    g.fillRect(r()*w,r()*h,2,5+r()*6); }
+  for(var j=0;j<26;j++){ g.fillStyle="rgba(120,96,60,.35)"; g.beginPath();
+    g.arc(r()*w,r()*h,4+r()*10,0,7); g.fill(); } },10,8);
+var vilGround=new THREE.Mesh(new THREE.PlaneGeometry(64,52),mat(vilGrassTex));
+vilGround.rotation.x=-Math.PI/2; vilGround.position.y=-0.04; vilGround.receiveShadow=true; sceneStreet.add(vilGround);
+var cobbleTex=stoneTex.clone(); cobbleTex.repeat.set(3,14); cobbleTex.needsUpdate=true;
+var cobbleTexH=stoneTex.clone(); cobbleTexH.repeat.set(16,1.6); cobbleTexH.needsUpdate=true;
+function flatPlane(w,d,tex,color,x,z,y){
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(tex,color));
+  m.rotation.x=-Math.PI/2; m.position.set(x,y==null?0.01:y,z); m.receiveShadow=true; sceneStreet.add(m); return m;
 }
-house(-3,-5.1,5.2,3.4,0xe8dcc2,0xa8503c,true);   /* 旅館，門朝南 */
-house(2.9,-5.3,4.4,3.2,0xd9e2ee,0x4a6a9e,false);
-house(7.7,-5.1,3.6,3.4,0xf0e0cc,0x6a8a4a,false);
-house(-8.0,-5.2,3.4,3.2,0xe2d2e8,0x7a4a72,false);
+flatPlane(3.4,29,cobbleTex,0xc2c9dc,0,0.4);                 /* 南北主路：鎮口→廣場→北 */
+flatPlane(33,3.2,cobbleTexH,0xc2c9dc,0,-0.5,0.012);         /* 東西主路 */
+var plazaTex=makeTex(512,512,function(g,w,h){
+  g.fillStyle="#8e9ab6"; g.fillRect(0,0,w,h);
+  var r=rnd(61);
+  for(var y=0;y<8;y++)for(var x=0;x<8;x++){ var v=128+r()*30;
+    g.fillStyle="rgb("+v+","+(v+6)+","+(v+26)+")"; g.fillRect(x*64+2,y*64+2,60,60); }
+  g.strokeStyle="#e8c87a"; g.lineWidth=7;
+  g.beginPath(); g.arc(256,256,196,0,7); g.stroke();
+  g.lineWidth=3; g.beginPath(); g.arc(256,256,158,0,7); g.stroke();
+  g.save(); g.translate(256,256);
+  g.strokeStyle="#f2dd9a"; g.lineWidth=6;
+  g.beginPath();
+  for(var i=0;i<8;i++){ var a=i*Math.PI/4-Math.PI/2, a2=a+Math.PI/8;
+    g.lineTo(Math.cos(a)*150,Math.sin(a)*150); g.lineTo(Math.cos(a2)*62,Math.sin(a2)*62); }
+  g.closePath(); g.stroke();
+  g.fillStyle="#ffe27a"; g.beginPath(); g.arc(0,0,20,0,7); g.fill();
+  g.restore();
+},1,1);
+flatPlane(13,13,plazaTex,0xffffff,0,-0.5,0.02);             /* 中央廣場星紋地磚 */
+var dirtTexV=makeTex(256,256,function(g,w,h){ var r=rnd(77);g.fillStyle="#b99a68";g.fillRect(0,0,w,h);
+  for(var i=0;i<900;i++){g.fillStyle=r()>0.5?"#cbb07c":"#9e7f52";g.beginPath();g.arc(r()*w,r()*h,2+r()*5,0,7);g.fill();}},1,5);
+flatPlane(2.2,7.5,dirtTexV,0xffffff,-9,-3.4,0.008);         /* 支路→旅館 */
+flatPlane(2.2,7.5,dirtTexV,0xffffff,9,-3.4,0.008);          /* 支路→藥草店 */
+flatPlane(2.2,6.5,dirtTexV,0xffffff,-10,3.2,0.008);
+flatPlane(2.2,6.5,dirtTexV,0xffffff,10,3.2,0.008);
+flatPlane(2.0,5.5,dirtTexV,0xffffff,-5.5,-9.5,0.008);
+flatPlane(2.0,5.5,dirtTexV,0xffffff,5.5,-9.5,0.008);
+
+/* 木柵欄環繞村莊（實例化立柱＋橫欄），南側留鎮口門 */
+(function fence(){
+  var postGeo=new THREE.BoxGeometry(0.16,1.05,0.16);
+  var positions=[];
+  var x,z;
+  for(x=-18.4;x<=18.4;x+=1.15){ positions.push([x,-14.2]); if(Math.abs(x)>1.9) positions.push([x,14.2]); }
+  for(z=-13.1;z<=13.1;z+=1.15){ positions.push([-18.4,z]); positions.push([18.4,z]); }
+  var inst=new THREE.InstancedMesh(postGeo,beamMat,positions.length);
+  var m4=new THREE.Matrix4();
+  positions.forEach(function(p,i){ m4.makeTranslation(p[0],0.52,p[1]); inst.setMatrixAt(i,m4); });
+  inst.castShadow=true; inst.receiveShadow=true; sceneStreet.add(inst);
+  function rail(w,d,x2,z2,y){ var r=box(w,0.11,d,beamMat,x2,y,z2); r.castShadow=false; }
+  [0.42,0.82].forEach(function(y){
+    rail(37,0.09,0,-14.2,y); rail(16.4,0.09,-10.1,14.2,y); rail(16.4,0.09,10.1,14.2,y);
+    rail(0.09,28.4,-18.4,0,y); rail(0.09,28.4,18.4,0,y);
+  });
+  collide(0,-14.2,18.6,0.25); collide(-10.1,14.2,8.4,0.25); collide(10.1,14.2,8.4,0.25);
+  collide(-18.4,0,0.25,14.4); collide(18.4,0,0.25,14.4);
+})();
+
+function signTexture(text,bg){
+  var c=document.createElement("canvas"); c.width=256; c.height=96;
+  var g=c.getContext("2d");
+  g.fillStyle=bg||"#6e4c2a"; g.fillRect(0,0,256,96);
+  g.strokeStyle="#e8c87a"; g.lineWidth=5; g.strokeRect(7,7,242,82);
+  g.fillStyle="#ffe9b0"; g.font="bold 44px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+  g.textAlign="center"; g.textBaseline="middle"; g.fillText(text,128,52);
+  var t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t;
+}
+var smokePuffs=[];
+var smokeTex=makeTex(64,64,function(gg){
+  var gr=gg.createRadialGradient(32,32,3,32,32,32);
+  gr.addColorStop(0,"rgba(240,244,252,.85)"); gr.addColorStop(0.55,"rgba(220,228,242,.4)");
+  gr.addColorStop(1,"rgba(210,220,238,0)"); gg.fillStyle=gr; gg.fillRect(0,0,64,64);
+});
+function house(x,z,w,d,wallColor,roofColor,sign,doorSide){
+  box(w,2.9,d,mat(null,wallColor),x,1.45,z);
+  box(w+0.3,0.32,d+0.3,beamMat,x,2.95,z);
+  var slabD=d*0.76;
+  var rN=box(w+1.0,0.18,slabD,mat(woodTex,roofColor),x,3.78,z-d*0.25); rN.rotation.x=-0.62;
+  var rS=box(w+1.0,0.18,slabD,mat(woodTex,roofColor),x,3.78,z+d*0.25); rS.rotation.x=0.62;
+  box(w+1.05,0.24,0.34,beamMat,x,4.42,z);
+  /* 山牆三角 */
+  [-1,1].forEach(function(s){
+    var shape=new THREE.Shape();
+    shape.moveTo(-d/2,0); shape.lineTo(d/2,0); shape.lineTo(0,1.35); shape.closePath();
+    var gable=new THREE.Mesh(new THREE.ShapeGeometry(shape),mat(null,wallColor));
+    gable.rotation.y=s*Math.PI/2; gable.position.set(x+s*(w/2-0.01),3.05,z);
+    sceneStreet.add(gable);
+  });
+  /* 煙囪＋炊煙 */
+  box(0.55,1.3,0.55,mat(stoneTex),x+w/2-0.8,4.35,z-0.5);
+  for(var si=0;si<4;si++){
+    var puff=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,transparent:true,opacity:0.35,depthWrite:false}));
+    puff.position.set(x+w/2-0.8,5.2+si*0.55,z-0.5); puff.scale.set(0.7+si*0.3,0.7+si*0.3,1);
+    puff.renderOrder=14; sceneStreet.add(puff);
+    smokePuffs.push({sp:puff,baseX:x+w/2-0.8,baseZ:z-0.5,phase:si*0.25+Math.random()});
+  }
+  var fz=z+d/2;
+  [-w/2+0.25,w/2-0.25].forEach(function(off){ box(0.26,2.9,0.14,beamMat,x+off,1.45,fz+0.05); });
+  box(w,0.26,0.14,beamMat,x,2.55,fz+0.05);
+  box(w,0.22,0.14,beamMat,x,0.35,fz+0.05);
+  [-w/4,w/4].forEach(function(off){
+    if(doorSide&&Math.abs(off)<1.3) return;
+    var win=new THREE.Mesh(new THREE.PlaneGeometry(0.9,1.05),
+      new THREE.MeshBasicMaterial({color:0xffd98a}));
+    win.position.set(x+off,1.8,fz+0.08); sceneStreet.add(win);
+    box(1.0,0.11,0.1,beamMat,x+off,2.38,fz+0.07);
+    box(1.0,0.11,0.1,beamMat,x+off,1.22,fz+0.07);
+    box(0.08,1.05,0.06,beamMat,x+off,1.8,fz+0.1);
+    box(1.05,0.22,0.3,mat(null,0x8a5c34),x+off,1.05,fz+0.18);   /* 花箱 */
+    [-0.32,0,0.32].forEach(function(fo){
+      var fl=new THREE.Mesh(new THREE.SphereGeometry(0.13,8,8),
+        mat(null,[0xff8fab,0xffd166,0xff6b6b][(Math.random()*3)|0]));
+      fl.position.set(x+off+fo,1.24,fz+0.2); sceneStreet.add(fl);
+    });
+  });
+  if(doorSide){
+    box(1.3,2.2,0.16,mat(woodTex,0x8a5c34),x,1.1,fz+0.06);
+    var knob=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,10),mat(null,0xf2c94c,0.35));
+    knob.position.set(x+0.44,1.05,fz+0.18); sceneStreet.add(knob);
+    box(1.9,0.16,0.85,beamMat,x,2.5,fz+0.38);
+    box(1.7,0.14,0.6,mat(stoneTex),x,0.07,fz+0.45);
+    if(sign){
+      var board=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.72),
+        new THREE.MeshBasicMaterial({map:signTexture(sign)}));
+      board.position.set(x,2.52,fz+0.86); sceneStreet.add(board);
+    }
+  }
+  collide(x,z,w/2+0.08,d/2+0.08);
+}
+house(-9,-8.2,6.2,3.8,0xe8dcc2,0xa8503c,"燈火旅館",true);
+house(9,-8.2,5.4,3.8,0xd9e2ee,0x3f7a4d,"藥草店",true);
+house(-10,7.2,5.0,3.6,0xf0e0cc,0x6a8a4a,null,true);
+house(10,7.2,5.0,3.6,0xe2d2e8,0x7a4a72,null,true);
+house(-5.5,-12.3,4.6,3.4,0xf2e6d2,0x4a6a9e,null,true);
+house(5.5,-12.3,4.6,3.4,0xe6d8c8,0xb06a35,null,true);
+house(-15.5,-3.5,4.2,3.4,0xdce8d2,0x8a5c34,null,true);
+house(15.5,-3.5,4.2,3.4,0xf0dcd2,0x5c6a9e,null,true);
 
 var crystalObj=null, crystalLight=null, crystalParticles=null;
 function lampPost(x,z,lit){
-  var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.1,2.5,10),mat(null,0x3a3f52,0.5));
-  pole.position.set(x,1.25,z); pole.castShadow=true; sceneStreet.add(pole);
-  box(0.5,0.14,0.5,beamMat,x,2.62,z);
-  var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.21,14,12),
+  var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.11,2.6,10),mat(null,0x3a3f52,0.5));
+  pole.position.set(x,1.3,z); pole.castShadow=true; sceneStreet.add(pole);
+  box(0.55,0.16,0.55,beamMat,x,2.78,z);
+  box(0.44,0.5,0.44,mat(null,0x2c3248,0.5),x,2.48,z);
+  var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.2,14,12),
     new THREE.MeshBasicMaterial({color:lit?0xffd98a:0x5a6a8a}));
-  bulb.position.set(x,2.36,z); sceneStreet.add(bulb);
+  bulb.position.set(x,2.48,z); sceneStreet.add(bulb);
   if(lit){
-    var li=new THREE.PointLight(0xffbe6e,1.0,10,1.8);
-    li.position.set(x,2.4,z); sceneStreet.add(li);
-    flames.push({flame:bulb,glow:bulb,light:li,seed:Math.random()*10});
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:makeTex(64,64,function(gg){
+        var gr=gg.createRadialGradient(32,32,2,32,32,32);
+        gr.addColorStop(0,"rgba(255,214,140,.95)"); gr.addColorStop(0.4,"rgba(255,180,80,.4)");
+        gr.addColorStop(1,"rgba(255,160,60,0)"); gg.fillStyle=gr; gg.fillRect(0,0,64,64);
+      }),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+    glow.scale.set(2.3,2.3,1); glow.position.set(x,2.48,z); glow.renderOrder=20; sceneStreet.add(glow);
+    var li=new THREE.PointLight(0xffbe6e,0.85,11,1.8);
+    li.position.set(x,2.55,z); sceneStreet.add(li);
+    flames.push({flame:bulb,glow:glow,light:li,seed:Math.random()*10});
   }
-  collide(x,z,0.24,0.24);
+  collide(x,z,0.26,0.26);
 }
-lampPost(-6.2,0.6,true); lampPost(6.2,0.6,true); lampPost(-6.2,4.6,false); lampPost(6.2,4.6,true);
+lampPost(-2.4,-6.5,true); lampPost(2.4,-6.5,true);
+lampPost(-2.4,5.5,true); lampPost(2.4,5.5,true);
+lampPost(-7.5,-2.6,true); lampPost(7.5,-2.6,true);
+lampPost(-2.4,11.5,true); lampPost(2.4,11.5,false);
+lampPost(-13.5,1.8,false); lampPost(13.5,1.8,true);
 
-/* 結界燈柱（已熄滅） */
-(function(){
-  var bx=0.2,bz=0.9;
-  var base=new THREE.Mesh(new THREE.CylinderGeometry(0.85,1.05,0.55,8),mat(stoneTex));
-  base.position.set(bx,0.27,bz); base.castShadow=true; base.receiveShadow=true; sceneStreet.add(base);
-  var pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,2.6,8),mat(stoneTex));
-  pillar.position.set(bx,1.8,bz); pillar.castShadow=true; sceneStreet.add(pillar);
-  var crystal=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),
+/* 中央廣場星塵祭壇：三層石台階＋星紋柱＋水晶 */
+(function altar(){
+  var bx=VIL.altarX,bz=VIL.altarZ;
+  [[4.6,0.28],[3.6,0.56],[2.6,0.84]].forEach(function(s){
+    var step=new THREE.Mesh(new THREE.CylinderGeometry(s[0]/2,s[0]/2+0.18,0.28,8),mat(stoneTex));
+    step.position.set(bx,s[1]-0.14,bz); step.castShadow=true; step.receiveShadow=true; sceneStreet.add(step);
+  });
+  var pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.38,2.7,8),mat(stoneTex));
+  pillar.position.set(bx,0.84+1.35,bz); pillar.castShadow=true; sceneStreet.add(pillar);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.07,10,28),mat(null,0xc9a13b,0.35));
+  ring.rotation.x=Math.PI/2; ring.position.set(bx,3.35,bz); sceneStreet.add(ring);
+  var crystal=new THREE.Mesh(new THREE.OctahedronGeometry(0.58),
     new THREE.MeshStandardMaterial({color:0x6a86b8,roughness:0.25,metalness:0.1,
       emissive:0x1a2c4a,emissiveIntensity:0.7,transparent:true,opacity:0.92}));
-  crystal.position.set(bx,3.65,bz); crystal.castShadow=true; crystal.renderOrder=3; sceneStreet.add(crystal);
+  crystal.position.set(bx,4.15,bz); crystal.castShadow=true; crystal.renderOrder=3; sceneStreet.add(crystal);
   window.__crystal=crystal; crystalObj=crystal;
-  collide(bx,bz,0.95,0.95);
-})();
-
-function tree(x,z,sc){
-  var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16*sc,0.24*sc,1.3*sc,10),beamMat);
-  trunk.position.set(x,0.65*sc,z); trunk.castShadow=true; buildScene.add(trunk);
-  [[0,1.9,0,1.05],[-0.55,1.55,0.2,0.75],[0.55,1.6,-0.15,0.8]].forEach(function(o){
-    var leaf=new THREE.Mesh(new THREE.SphereGeometry(o[3]*sc,14,12),mat(null,0x2f7a44));
-    leaf.position.set(x+o[0]*sc,o[1]*sc,z+o[2]*sc); leaf.castShadow=true; buildScene.add(leaf);
+  [-1.7,1.7].forEach(function(off){
+    box(0.34,1.15,0.34,mat(stoneTex),bx+off,0.57,bz+1.55);
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10),
+      new THREE.MeshBasicMaterial({color:0x8fb8e8}));
+    orb.position.set(bx+off,1.32,bz+1.55); sceneStreet.add(orb);
+    collide(bx+off,bz+1.55,0.3,0.3);
   });
-  collide(x,z,0.4*sc,0.4*sc);
-}
-tree(-7.6,-1.2,1.15); tree(8.4,2.2,1.0); tree(-8.6,3.8,0.9); tree(4.9,5.6,1.05);
-barrel(-5.9,-2.7); barrel(5.4,-3.0);
-box(0.95,0.95,0.95,mat(woodTex),-0.4,0.48,-3.0); collide(-0.4,-3.0,0.58,0.58);
-/* 南側矮籬笆 */
-for(var fx=-9;fx<=9;fx+=1.5){
-  if(Math.abs(fx)<1.6) continue;
-  box(0.14,0.85,0.14,beamMat,fx,0.42,6.55);
-}
-box(7.6,0.12,0.1,beamMat,-5.4,0.68,6.55);
-box(7.6,0.12,0.1,beamMat,5.4,0.68,6.55);
-collide(-5.4,6.55,3.9,0.2); collide(5.4,6.55,3.9,0.2);
-
-var mayor=makeChar(mayorPal);
-mayor.sprite.position.set(1.9,0,2.1);
-sceneStreet.add(mayor.sprite);
-var mayorShadow=blobShadow();
-mayorShadow.position.x=1.9; mayorShadow.position.z=2.1;
-collide(1.9,2.1,0.55,0.45);
-
-/* 鎮口門、藥草店、鎮民、結界光效 */
-box(0.28,3.1,0.34,beamMat,-1.45,1.55,6.55); box(0.28,3.1,0.34,beamMat,1.45,1.55,6.55);
-box(3.5,0.34,0.42,beamMat,0,3.18,6.55); box(1.7,0.62,0.12,mat(woodTex),0,2.68,6.62);
-collide(-1.45,6.55,0.24,0.3); collide(1.45,6.55,0.24,0.3);
-var shopNpc=makeChar(shopPal); shopNpc.sprite.position.set(2.9,0,-2.55); sceneStreet.add(shopNpc.sprite);
-var shopShadow=blobShadow(); shopShadow.position.set(2.9,0.03,-2.55); collide(2.9,-2.55,0.55,0.45);
-box(0.16,1.7,0.16,beamMat,4.25,0.85,-2.8); box(1.15,0.62,0.1,mat(null,0x2f7a4d),4.25,1.78,-2.8);
-collide(4.25,-2.8,0.2,0.2);
-var citizenA=makeChar(citizenPal); citizenA.sprite.position.set(-2.3,0,2.5); sceneStreet.add(citizenA.sprite);
-var citizenAShadow=blobShadow(); citizenAShadow.position.set(-2.3,0.03,2.5); collide(-2.3,2.5,0.55,0.45);
-var citizenB=makeChar(citizen2Pal); citizenB.sprite.position.set(3.4,0,3.3); sceneStreet.add(citizenB.sprite);
-var citizenBShadow=blobShadow(); citizenBShadow.position.set(3.4,0.03,3.3); collide(3.4,3.3,0.55,0.45);
-crystalLight=new THREE.PointLight(0xffe27a,0,15,1.5); crystalLight.position.set(0.2,3.7,0.9); sceneStreet.add(crystalLight);
+  collide(bx,bz,1.75,1.75);
+})();
+crystalLight=new THREE.PointLight(0xffe27a,0,17,1.5);
+crystalLight.position.set(VIL.altarX,4.2,VIL.altarZ); sceneStreet.add(crystalLight);
 (function(){
-  var pos=[]; for(var i=0;i<180;i++){ var a=Math.random()*Math.PI*2,r=0.5+Math.random()*2.4;
-    pos.push(0.2+Math.cos(a)*r,0.4+Math.random()*3.8,0.9+Math.sin(a)*r); }
+  var pos=[]; for(var i=0;i<220;i++){ var a=Math.random()*Math.PI*2,r=0.6+Math.random()*3.0;
+    pos.push(VIL.altarX+Math.cos(a)*r,0.5+Math.random()*4.2,VIL.altarZ+Math.sin(a)*r); }
   var geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
-  crystalParticles=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffe9a0,size:0.11,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+  crystalParticles=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffe9a0,size:0.12,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
   crystalParticles.visible=false; crystalParticles.renderOrder=18; sceneStreet.add(crystalParticles);
 })();
 
-/* ---------- 鎮外草原 ---------- */
+function tree(x,z,sc,yBase){
+  yBase=yBase||0;
+  var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16*sc,0.26*sc,1.4*sc,10),beamMat);
+  trunk.position.set(x,yBase+0.7*sc,z); trunk.castShadow=true; buildScene.add(trunk);
+  [[0,2.05,0,1.1],[-0.6,1.65,0.22,0.8],[0.6,1.72,-0.16,0.85],[0.1,2.55,-0.1,0.7]].forEach(function(o){
+    var leaf=new THREE.Mesh(new THREE.SphereGeometry(o[3]*sc,14,12),
+      mat(null,[0x1f6634,0x27753d,0x1c5c30][(Math.random()*3)|0]));
+    leaf.position.set(x+o[0]*sc,yBase+o[1]*sc,z+o[2]*sc); leaf.castShadow=true; buildScene.add(leaf);
+  });
+  collide(x,z,0.42*sc,0.42*sc);
+}
+tree(-6.8,-5.6,1.15); tree(6.8,-5.6,1.05); tree(-14.5,4.5,1.25); tree(14.5,4.8,1.15);
+tree(-4.2,10.8,1.0); tree(4.6,10.5,1.1); tree(-16.5,-8.5,1.2); tree(16.5,-8.8,1.1);
+tree(-13,11.5,0.95); tree(13.2,11.8,1.0); tree(-2.8,-11.8,0.9); tree(2.8,-11.8,0.95);
+
+/* 水井、木桶、箱子、花圃 */
+(function well(){
+  var wx=-6.2,wz=3.4;
+  var ringW=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.95,0.85,12,1,true),
+    new THREE.MeshStandardMaterial({map:stoneTex,side:THREE.DoubleSide,roughness:0.9}));
+  ringW.position.set(wx,0.42,wz); ringW.castShadow=true; ringW.receiveShadow=true; sceneStreet.add(ringW);
+  var water=new THREE.Mesh(new THREE.CircleGeometry(0.78,20),
+    new THREE.MeshBasicMaterial({color:0x2c5a8a}));
+  water.rotation.x=-Math.PI/2; water.position.set(wx,0.62,wz); sceneStreet.add(water);
+  box(0.14,1.9,0.14,beamMat,wx-0.85,0.95,wz); box(0.14,1.9,0.14,beamMat,wx+0.85,0.95,wz);
+  var roofL=box(1.35,0.1,1.5,mat(woodTex,0xa8503c),wx-0.5,2.12,wz); roofL.rotation.z=0.5;
+  var roofR=box(1.35,0.1,1.5,mat(woodTex,0xa8503c),wx+0.5,2.12,wz); roofR.rotation.z=-0.5;
+  collide(wx,wz,1.0,1.0);
+})();
+barrel(-5.6,-5.9); barrel(6.1,-5.7); barrel(-12.9,5.4); barrel(12.7,5.2);
+box(0.95,0.95,0.95,mat(woodTex),-11.9,0.48,-5.6); collide(-11.9,-5.6,0.58,0.58);
+box(0.95,0.95,0.95,mat(woodTex),12.1,0.48,-5.8); collide(12.1,-5.8,0.58,0.58);
+box(0.8,0.8,0.8,mat(woodTex),12.05,1.35,-5.75);
+(function flowers(){
+  var pos=[],col=[]; var cols=[new THREE.Color(0xffffff),new THREE.Color(0xffd166),
+    new THREE.Color(0xff8fab),new THREE.Color(0xc39bff)];
+  var beds=[[-6.8,-4.2],[6.8,-4.2],[-3.6,3.2],[3.6,3.2],[-12,10.6],[12,10.6],[-7,-11],[7,-11]];
+  beds.forEach(function(b){
+    box(2.6,0.22,1.1,mat(null,0x5c4630),b[0],0.11,b[1]);
+    collide(b[0],b[1],1.35,0.6);
+    for(var i=0;i<46;i++){ pos.push(b[0]+(Math.random()-0.5)*2.3,0.34+Math.random()*0.14,b[1]+(Math.random()-0.5)*0.85);
+      var c=cols[(Math.random()*4)|0]; col.push(c.r,c.g,c.b); }
+  });
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+  sceneStreet.add(new THREE.Points(geo,new THREE.PointsMaterial({size:0.15,vertexColors:true})));
+})();
+
+/* 鎮口大門（南）＋招牌 */
+box(0.34,3.6,0.4,beamMat,-1.9,1.8,14.2); box(0.34,3.6,0.4,beamMat,1.9,1.8,14.2);
+box(4.6,0.4,0.5,beamMat,0,3.75,14.2);
+var gateSign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,0.94),
+  new THREE.MeshBasicMaterial({map:signTexture("燈火鎮"),side:THREE.DoubleSide}));
+gateSign.position.set(0,3.05,14.2); sceneStreet.add(gateSign);
+collide(-1.9,14.2,0.3,0.35); collide(1.9,14.2,0.3,0.35);
+lampPost(-2.9,13.4,true); lampPost(2.9,13.4,true);
+
+/* NPC：村長與村民聚集廣場（可走動），藥草店員、鎮口守衛 */
+var npcWanderers=[];
+function addWanderer(char,x,z,homeR,kind){
+  char.sprite.position.set(x,0,z); sceneStreet.add(char.sprite);
+  var sh=blobShadow(); sh.position.set(x,0.03,z);
+  var col={scene:"street",x:x,z:z,hw:0.5,hd:0.42}; colliders.push(col);
+  var w={char:char,shadow:sh,col:col,x:x,z:z,homeX:x,homeZ:z,homeR:homeR||2.2,
+    tx:x,tz:z,timer:Math.random()*3,kind:kind};
+  npcWanderers.push(w); return w;
+}
+var mayor=makeChar(mayorPal);
+addWanderer(mayor,2.6,1.6,1.6,"mayor");
+var shopNpc=makeChar(shopPal);
+addWanderer(shopNpc,9,-5.15,0.7,"shop");
+var citizenA=makeChar(citizenPal);
+addWanderer(citizenA,-3.1,1.9,2.4,"citizenA");
+var citizenB=makeChar(citizen2Pal);
+addWanderer(citizenB,3.6,3.4,2.4,"citizenB");
+var citizenC=makeChar(citizenPal);
+addWanderer(citizenC,-4.4,-3.2,2.0,"citizenC");
+var guardPal={skin:"#f2c9a0",hair:"#3a3f52",hairDark:"#262a3a",cloak:"#8a93a8",cloakDark:"#5f6880",
+  body:"#c8d2e4",belt:"#4a3220",pants:"#4a5468",boots:"#33261c",hat:"#6a7488"};
+var guard=makeChar(guardPal);
+addWanderer(guard,2.7,12.6,0.8,"guard");
+
+/* ---------- 村外大草原（v0.3：樹林、山丘、河流小橋、高山邊界、路牌封閉下一章入口） ---------- */
 buildScene=sceneField; buildName="field";
 addLights(sceneField,0xbdd8ee,0.62,0.95,0.25);
+sceneField.fog=new THREE.Fog(0xa8c8d8,34,86);
+sceneField.background=new THREE.Color(0x87b8d9);
+var FIELD={w:56,d:44,gateZ:21.2,signX:2.0,signZ:-15.6};
+var HILLS=[{x:-11,z:-11,r:7,h:1.25},{x:7,z:13,r:6,h:1.0},{x:-15,z:9,r:5.5,h:0.85}];
+function hillH(x,z){
+  var y=0;
+  for(var i=0;i<HILLS.length;i++){ var h=HILLS[i];
+    var d=Math.hypot(x-h.x,z-h.z);
+    if(d<h.r){ var t=1-d/h.r; y=Math.max(y,h.h*t*t*(3-2*t)); } }
+  return y;
+}
 var grassTex=makeTex(256,256,function(g,w,h){ var r=rnd(91); g.fillStyle="#4d9448";g.fillRect(0,0,w,h);
   for(var i=0;i<2400;i++){ g.fillStyle=["#5cab52","#3f843e","#71bd5e","#8ac96a"][(r()*4)|0];
-    g.fillRect(r()*w,r()*h,2,5+r()*6); } },8,6);
-var fieldGround=new THREE.Mesh(new THREE.PlaneGeometry(30,24),mat(grassTex));
-fieldGround.rotation.x=-Math.PI/2; fieldGround.receiveShadow=true; sceneField.add(fieldGround);
-var dirtTex=makeTex(256,256,function(g,w,h){ var r=rnd(55);g.fillStyle="#b99a68";g.fillRect(0,0,w,h);
-  for(var i=0;i<900;i++){g.fillStyle=r()>0.5?"#cbb07c":"#9e7f52";g.beginPath();g.arc(r()*w,r()*h,2+r()*5,0,7);g.fill();}},2,7);
-var fieldPath=new THREE.Mesh(new THREE.PlaneGeometry(3.2,18),mat(dirtTex));
-fieldPath.rotation.x=-Math.PI/2; fieldPath.position.set(0,0.02,0); fieldPath.receiveShadow=true; sceneField.add(fieldPath);
-/* 遠山與霧感山丘 */
-[[-11,-13,7,5],[0,-15,9,6.5],[11,-13,7.5,5.2],[-15,-7,6,4],[15,-7,6,4]].forEach(function(m){
-  var hill=new THREE.Mesh(new THREE.ConeGeometry(m[2],m[3],7),mat(null,0x5d8a72));
-  hill.position.set(m[0],m[3]/2-0.2,m[1]); hill.castShadow=false; sceneField.add(hill);
-  var snow=new THREE.Mesh(new THREE.ConeGeometry(m[2]*0.34,m[3]*0.34,7),mat(null,0xeef6ff));
-  snow.position.set(m[0],m[3]*0.83,m[1]); sceneField.add(snow);
+    g.fillRect(r()*w,r()*h,2,5+r()*6); }
+  for(var j=0;j<18;j++){ g.fillStyle="rgba(150,180,90,.4)"; g.beginPath();
+    g.arc(r()*w,r()*h,6+r()*14,0,7); g.fill(); } },16,13);
+var fieldGround=new THREE.Mesh(new THREE.PlaneGeometry(96,76),mat(grassTex));
+fieldGround.rotation.x=-Math.PI/2; fieldGround.position.y=-0.04; fieldGround.receiveShadow=true; sceneField.add(fieldGround);
+HILLS.forEach(function(h){
+  var mound=new THREE.Mesh(new THREE.SphereGeometry(h.r,26,16),mat(grassTex,0xbfe0b0));
+  mound.scale.y=h.h/h.r*1.02; mound.position.set(h.x,-h.h*0.06,h.z);
+  mound.receiveShadow=true; mound.castShadow=false; sceneField.add(mound);
 });
-tree(-8.5,-5.5,1.35); tree(8.8,-4.8,1.2); tree(-9.6,1.5,1.1); tree(9.8,2.4,1.3);
-tree(-6.8,5.8,1.0); tree(7.2,6.2,1.05); tree(-4.8,-7.2,0.95); tree(5.4,-7.0,1.0);
+var dirtTex=makeTex(256,256,function(g,w,h){ var r=rnd(55);g.fillStyle="#b99a68";g.fillRect(0,0,w,h);
+  for(var i=0;i<900;i++){g.fillStyle=r()>0.5?"#cbb07c":"#9e7f52";g.beginPath();g.arc(r()*w,r()*h,2+r()*5,0,7);g.fill();}},2,12);
+function fieldPlane(w,d,tex,color,x,z,y,ry){
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(tex,color));
+  m.rotation.x=-Math.PI/2; if(ry)m.rotation.z=ry;
+  m.position.set(x,y==null?0.01:y,z); m.receiveShadow=true; sceneField.add(m); return m;
+}
+fieldPlane(3.4,38,dirtTex,0xffffff,0,2.5);                    /* 土路：鎮口→北方山道 */
+fieldPlane(15,2.6,dirtTex,0xffffff,7.5,2.0,0.012);            /* 支路→河邊小橋 */
+
+/* 河流（東側南北向）＋木橋，河岸石頭 */
+var riverTex=makeTex(128,256,function(g,w,h){
+  g.fillStyle="#2e6ea8"; g.fillRect(0,0,w,h);
+  var r=rnd(17);
+  for(var i=0;i<130;i++){ g.strokeStyle="rgba(190,230,255,"+(0.25+r()*0.5)+")"; g.lineWidth=2;
+    var y=r()*h; g.beginPath(); g.moveTo(r()*w*0.6,y); g.lineTo(r()*w*0.6+30+r()*50,y+3); g.stroke(); }
+},1,10);
+var river=new THREE.Mesh(new THREE.PlaneGeometry(3.6,44),
+  new THREE.MeshStandardMaterial({map:riverTex,color:0x9fd0f0,roughness:0.25,metalness:0.1,transparent:true,opacity:0.94}));
+river.rotation.x=-Math.PI/2; river.position.set(14,0.0,0); river.receiveShadow=true; sceneField.add(river);
+fieldPlane(4.6,44,null,0xcbb98a,14,0,-0.015);                  /* 沙岸 */
+collide(14,-11.4,1.85,10.6);                                   /* 河流北段擋路 */
+collide(14,13.4,1.85,8.6);                                     /* 河流南段擋路（橋 z 0.6~3.4 可通） */
+(function bridge(){
+  for(var i=0;i<9;i++) box(0.62,0.14,3.1,mat(woodTex),12.1+i*0.48,0.16,2.0);
+  box(4.6,0.1,0.14,beamMat,14,0.72,0.62); box(4.6,0.1,0.14,beamMat,14,0.72,3.38);
+  [[12.0,0.62],[16.0,0.62],[12.0,3.38],[16.0,3.38]].forEach(function(p){
+    box(0.14,0.85,0.14,beamMat,p[0],0.42,p[1]); });
+  collide(14,0.55,2.4,0.18); collide(14,3.45,2.4,0.18);
+})();
+
+/* 無法通行高山（北邊雪頂山壁）＋遠景山巒 */
+function mountain(x,z,r,h,rockColor){
+  var m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),
+    new THREE.MeshStandardMaterial({color:rockColor||0x71809c,roughness:1,flatShading:true}));
+  m.position.set(x,h/2-0.3,z); m.rotation.y=x*0.7; m.castShadow=false; sceneField.add(m);
+  var snow=new THREE.Mesh(new THREE.ConeGeometry(r*0.36,h*0.36,7),mat(null,0xeef6ff));
+  snow.position.set(x,h*0.82-0.3,z); snow.rotation.y=x*0.7; sceneField.add(snow);
+}
+mountain(-20,-24,11,13); mountain(-8,-26,13,16); mountain(4,-25,12,14.5);
+mountain(16,-24,11,12.5); mountain(26,-22,10,11); mountain(-29,-20,10,11);
+mountain(-30,-4,9,9,0x6d8a72); mountain(30,-2,9,9.5,0x6d8a72);
+mountain(-29,14,8,8,0x6d8a72); mountain(29,15,8,8.5,0x6d8a72);
+collide(0,-19.6,28,2.2);                                       /* 高山山腳封死北邊 */
+
+/* 樹林（實例化成片樹木：西林、東林、北林緣） */
+(function forest(){
+  var r=rnd(2026), positions=[];
+  function scatter(x0,x1,z0,z1,n){
+    for(var i=0;i<n;i++){
+      var x=x0+r()*(x1-x0), z=z0+r()*(z1-z0);
+      if(Math.abs(x)<3.2&&z>-18) continue;                     /* 不擋土路 */
+      if(Math.abs(x-14)<3.4) continue;                         /* 不進河裡 */
+      if(Math.abs(z-2)<2.4&&x>2&&x<18) continue;               /* 不擋支路小橋 */
+      positions.push([x,z,0.85+r()*0.7]);
+    }
+  }
+  scatter(-27,-17,-18,20,64);                                  /* 西邊樹林 */
+  scatter(18.5,27,-18,20,58);                                  /* 東邊樹林（河東） */
+  scatter(-17,17,-18.5,-14.5,30);                              /* 北邊林緣 */
+  scatter(-16,-6,14,20,16); scatter(6,12,15,20,12);
+  var trunkGeo=new THREE.CylinderGeometry(0.17,0.28,1.5,8);
+  var canopyGeo=new THREE.SphereGeometry(1.12,12,10);
+  var trunks=new THREE.InstancedMesh(trunkGeo,beamMat,positions.length);
+  var canopies=new THREE.InstancedMesh(canopyGeo,mat(null,0x2f7a44),positions.length*2);
+  var m4=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler(),
+      v=new THREE.Vector3(), s=new THREE.Vector3();
+  var col=new THREE.Color();
+  positions.forEach(function(p,i){
+    var y=hillH(p[0],p[1]), sc=p[2];
+    e.set(0,r()*6.28,0); q.setFromEuler(e);
+    v.set(p[0],y+0.75*sc,p[1]); s.set(sc,sc,sc);
+    m4.compose(v,q,s); trunks.setMatrixAt(i,m4);
+    v.set(p[0],y+2.15*sc,p[1]); s.set(sc,sc*1.12,sc);
+    m4.compose(v,q,s); canopies.setMatrixAt(i*2,m4);
+    canopies.setColorAt(i*2,col.setHSL(0.33+r()*0.05,0.5,0.26+r()*0.12));
+    v.set(p[0]+0.45*sc,y+1.7*sc,p[1]+0.2*sc); s.set(sc*0.72,sc*0.8,sc*0.72);
+    m4.compose(v,q,s); canopies.setMatrixAt(i*2+1,m4);
+    canopies.setColorAt(i*2+1,col.setHSL(0.33+r()*0.05,0.52,0.3+r()*0.12));
+    collide(p[0],p[1],0.45*sc,0.45*sc);
+  });
+  trunks.castShadow=true; canopies.castShadow=true;
+  sceneField.add(trunks); sceneField.add(canopies);
+})();
+/* 路邊大樹（個別精細） */
+tree(-5.5,-6.5,1.4,hillH(-5.5,-6.5)); tree(6.2,-9.5,1.3); tree(-7.5,6.5,1.25);
+tree(8.6,8.5,1.2,hillH(8.6,8.5)); tree(-4.6,15.5,1.1); tree(5.2,17.5,1.15);
+tree(19.5,6.5,1.3); tree(-12.5,-12.5,1.2,hillH(-12.5,-12.5));
 function rock(x,z,s){ var r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),mat(stoneTex,0x9aa4b8));
-  r.position.set(x,s*0.55,z); r.rotation.set(x,z,x+z); r.castShadow=true;r.receiveShadow=true;sceneField.add(r);collide(x,z,s*0.85,s*0.85); }
-rock(-5.5,-2.5,0.75); rock(6.1,-1.2,0.95); rock(-7.8,4.2,0.65); rock(4.6,4.9,0.7); rock(9.2,-7,0.8);
-/* 花草點綴 */
-(function(){ var pos=[],col=[]; var cols=[new THREE.Color(0xffffff),new THREE.Color(0xffd166),new THREE.Color(0xff8fab)];
-  for(var i=0;i<260;i++){ pos.push((Math.random()-0.5)*22,0.12,(Math.random()-0.5)*16);
-    var c=cols[i%3]; col.push(c.r,c.g,c.b); }
+  var y=hillH(x,z); r.position.set(x,y+s*0.5,z); r.rotation.set(x,z,x+z);
+  r.castShadow=true;r.receiveShadow=true;sceneField.add(r);collide(x,z,s*0.85,s*0.85); }
+rock(-6.5,-13.5,1.0); rock(7.8,-14.5,1.15); rock(-13.5,2.5,0.85); rock(10.5,12.5,0.8);
+rock(-9.5,17.5,0.7); rock(20.5,-6.5,0.95); rock(-3.8,-16.8,0.8); rock(4.4,-16.6,0.75);
+/* 山道入口封閉：落石＋路牌（下一章開放） */
+rock(-1.3,-17.2,1.05); rock(1.1,-17.5,1.2); rock(0,-18.2,1.35);
+box(0.16,1.9,0.16,beamMat,FIELD.signX,0.95,FIELD.signZ);
+var roadSign=new THREE.Mesh(new THREE.PlaneGeometry(2.3,0.86),
+  new THREE.MeshBasicMaterial({map:signTexture("星塵草原","#4a5c3a"),side:THREE.DoubleSide}));
+roadSign.position.set(FIELD.signX,1.72,FIELD.signZ); sceneField.add(roadSign);
+collide(FIELD.signX,FIELD.signZ,0.3,0.3);
+/* 花草與草叢點綴 */
+(function(){
+  var pos=[],col=[]; var cols=[new THREE.Color(0xffffff),new THREE.Color(0xffd166),new THREE.Color(0xff8fab)];
+  var r=rnd(404);
+  for(var i=0;i<520;i++){ var x=(r()-0.5)*50,z=(r()-0.5)*40;
+    if(Math.abs(x)<2.2||Math.abs(x-14)<2.4) continue;
+    pos.push(x,hillH(x,z)+0.14,z); var c=cols[i%3]; col.push(c.r,c.g,c.b); }
   var geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
   geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
-  var pts=new THREE.Points(geo,new THREE.PointsMaterial({size:0.13,vertexColors:true,transparent:true,opacity:0.95}));
-  sceneField.add(pts); })();
-/* 南側回鎮門與邊界籬笆 */
-box(0.28,3.0,0.34,beamMat,-1.45,1.5,8.55); box(0.28,3.0,0.34,beamMat,1.45,1.5,8.55);
-box(3.5,0.34,0.42,beamMat,0,3.08,8.55); box(1.7,0.62,0.12,mat(woodTex),0,2.58,8.48);
-collide(-1.45,8.55,0.24,0.3); collide(1.45,8.55,0.24,0.3);
-for(var fx2=-11;fx2<=11;fx2+=1.5){ if(Math.abs(fx2)>1.7) box(0.14,0.85,0.14,beamMat,fx2,0.42,8.55); }
-box(9.2,0.12,0.1,beamMat,-6.4,0.68,8.55); box(9.2,0.12,0.1,beamMat,6.4,0.68,8.55);
-collide(-6.4,8.55,4.7,0.2); collide(6.4,8.55,4.7,0.2);
-barrel(2.5,7.6); box(0.9,0.9,0.9,mat(woodTex),-2.6,0.45,7.7); collide(-2.6,7.7,0.55,0.55);
+  sceneField.add(new THREE.Points(geo,new THREE.PointsMaterial({size:0.15,vertexColors:true})));
+  var tuftGeo=new THREE.ConeGeometry(0.22,0.55,6);
+  var tufts=new THREE.InstancedMesh(tuftGeo,mat(null,0x57a34c),240);
+  var m4=new THREE.Matrix4();
+  for(var j=0;j<240;j++){ var tx=(r()-0.5)*50,tz=(r()-0.5)*40;
+    m4.makeTranslation(tx,hillH(tx,tz)+0.26,tz); tufts.setMatrixAt(j,m4); }
+  sceneField.add(tufts);
+})();
+/* 南側回鎮大門＋圍欄 */
+box(0.34,3.6,0.4,beamMat,-1.9,1.8,21.2); box(0.34,3.6,0.4,beamMat,1.9,1.8,21.2);
+box(4.6,0.4,0.5,beamMat,0,3.75,21.2);
+var backSign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,0.94),
+  new THREE.MeshBasicMaterial({map:signTexture("燈火鎮"),side:THREE.DoubleSide}));
+backSign.position.set(0,3.05,21.2); sceneField.add(backSign);
+collide(-1.9,21.2,0.3,0.35); collide(1.9,21.2,0.3,0.35);
+(function(){
+  var positions=[];
+  for(var x=-27;x<=27;x+=1.4){ if(Math.abs(x)>2.2) positions.push(x); }
+  var inst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.16,1.05,0.16),beamMat,positions.length);
+  var m4=new THREE.Matrix4();
+  positions.forEach(function(px,i){ m4.makeTranslation(px,0.52,21.2); inst.setMatrixAt(i,m4); });
+  inst.castShadow=true; sceneField.add(inst);
+  box(24.5,0.11,0.09,beamMat,-14.6,0.8,21.2); box(24.5,0.11,0.09,beamMat,14.6,0.8,21.2);
+  box(24.5,0.11,0.09,beamMat,-14.6,0.42,21.2); box(24.5,0.11,0.09,beamMat,14.6,0.42,21.2);
+  collide(-14.6,21.2,12.4,0.25); collide(14.6,21.2,12.4,0.25);
+})();
+barrel(3.1,19.6); box(0.9,0.9,0.9,mat(woodTex),-3.2,0.45,19.8); collide(-3.2,19.8,0.55,0.55);
 
-/* 原創星苔史萊姆：青綠水滴身、星塵核心、頭頂小芽（非 DQ 造型） */
+/* 原創敵人像素圖：星苔史萊姆（青綠水滴身、星塵核心、頭頂小芽） */
 function slimeCanvas(){
   var c=document.createElement("canvas"); c.width=48;c.height=36; var g=c.getContext("2d");
   function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h);}
@@ -812,16 +1131,46 @@ function slimeCanvas(){
   px(23,24,3,3,"#ffe27a"); px(22,25,5,1,"#ffe27a"); px(24,23,1,5,"#ffe27a");
   return c;
 }
-var slimeTex=new THREE.CanvasTexture(slimeCanvas());
-slimeTex.magFilter=THREE.NearestFilter; slimeTex.minFilter=THREE.NearestFilter; slimeTex.encoding=THREE.sRGBEncoding;
+/* 原創敵人像素圖：傘菇怪（紅傘白點、奶油色身、短腳） */
+function mushroomCanvas(){
+  var c=document.createElement("canvas"); c.width=48;c.height=40; var g=c.getContext("2d");
+  function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h);}
+  px(14,2,20,4,"#7a2430"); px(8,6,32,5,"#7a2430"); px(5,11,38,5,"#7a2430"); px(8,16,32,3,"#7a2430");
+  px(16,3,16,3,"#d64550"); px(10,7,28,4,"#d64550"); px(7,12,34,4,"#c93a48");
+  px(13,5,6,4,"#fff2e2"); px(29,4,5,4,"#fff2e2"); px(21,10,7,4,"#fff2e2"); px(35,11,4,3,"#fff2e2"); px(9,12,4,3,"#fff2e2");
+  px(15,19,18,13,"#e8d9b8"); px(13,21,4,9,"#e8d9b8"); px(31,21,4,9,"#e8d9b8");
+  px(18,22,4,6,"#2a1e2e"); px(27,22,4,6,"#2a1e2e"); px(19,23,1,2,"#fff"); px(28,23,1,2,"#fff");
+  px(15,29,5,2,"rgba(255,150,150,.85)"); px(29,29,5,2,"rgba(255,150,150,.85)");
+  px(22,30,5,2,"#8a5c3a");
+  px(11,24,5,7,"#d9c49c"); px(32,24,5,7,"#d9c49c");
+  px(16,33,6,4,"#8a5c3a"); px(27,33,6,4,"#8a5c3a");
+  return c;
+}
+function enemyTexture(canvas){
+  var t=new THREE.CanvasTexture(canvas);
+  t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; t.encoding=THREE.sRGBEncoding;
+  return t;
+}
+var slimeTex=enemyTexture(slimeCanvas());
+var mushroomTex=enemyTexture(mushroomCanvas());
+var ENEMY_KINDS={
+  slime:{name:"星苔史萊姆",tex:slimeTex,w:1.55,h:1.16,hp:24,atk:6,exp:12,goldMin:14,goldMax:20,quest:true},
+  mushroom:{name:"傘菇怪",tex:mushroomTex,w:1.45,h:1.32,hp:34,atk:8,exp:19,goldMin:18,goldMax:27,quest:false}
+};
 var slimes=[];
-[[-4.5,-3.5],[4.8,-4.2],[-7,0.5],[7.5,1.2],[0.5,-6.3]].forEach(function(pos,i){
-  var geo=new THREE.PlaneGeometry(1.55,1.16); geo.translate(0,0.58,0);
-  var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:slimeTex,transparent:false,alphaTest:0.5,depthTest:true,depthWrite:true,side:THREE.DoubleSide}));
-  m.position.set(pos[0],0,pos[1]); m.renderOrder=2; sceneField.add(m);
-  var sh=blobShadow(); sh.position.set(pos[0],0.03,pos[1]); sh.scale.set(1.35,1,1);
-  slimes.push({mesh:m,shadow:sh,x:pos[0],z:pos[1],homeX:pos[0],homeZ:pos[1],dir:Math.random()*6.28,timer:Math.random()*2,phase:i*1.7,alive:true,respawn:0});
-});
+function addEnemy(kind,x,z){
+  var k=ENEMY_KINDS[kind];
+  var geo=new THREE.PlaneGeometry(k.w,k.h); geo.translate(0,k.h/2,0);
+  var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:k.tex,transparent:false,alphaTest:0.5,depthTest:true,depthWrite:true,side:THREE.DoubleSide}));
+  m.position.set(x,hillH(x,z),z); m.renderOrder=2; sceneField.add(m);
+  var sh=blobShadow(); sh.position.set(x,hillH(x,z)+0.03,z); sh.scale.set(1.35,1,1);
+  slimes.push({kind:kind,mesh:m,shadow:sh,x:x,z:z,homeX:x,homeZ:z,
+    dir:Math.random()*6.28,timer:Math.random()*2,phase:Math.random()*6,alive:true,respawn:0});
+}
+addEnemy("slime",-4.5,-3.5); addEnemy("slime",4.8,-4.2); addEnemy("slime",-7.5,3.5);
+addEnemy("slime",7.5,6.5); addEnemy("slime",0.5,-11.5); addEnemy("slime",-11,-8.5);
+addEnemy("mushroom",-9.5,-13); addEnemy("mushroom",10.5,-7.5);
+addEnemy("mushroom",19.5,2.5); addEnemy("mushroom",-14.5,12.5);
 
 buildScene=sceneInn; buildName="inn";
 
@@ -859,8 +1208,8 @@ var battleActive=false,battleLock=false,battleSlime=null,enemy=null,battleCooldo
 var hudEl=document.getElementById("hud"),questEl=document.getElementById("quest"),toastEl=document.getElementById("toast");
 function toast(msg){toastEl.textContent=msg;toastEl.style.display="block";
   clearTimeout(toast._t);toast._t=setTimeout(function(){toastEl.style.display="none";},2200);}
-function questText(){return ["任務：找旅館老闆娘說話","任務：到街道找鎮長","任務：出鎮打倒史萊姆 "+Math.min(G.kills,3)+"/3，取得星塵碎片",
-  "任務：回結界燈柱點亮結界","序章完成：結界已恢復"][G.stage]||"";}
+function questText(){return ["任務：找旅館老闆娘說話","任務：到廣場找村長","任務：出鎮打倒史萊姆 "+Math.min(G.kills,3)+"/3，取得星塵碎片",
+  "任務：回廣場星塵祭壇點亮結界","序章完成：結界已恢復"][G.stage]||"";}
 function updateHUD(){gold=G.gold;chestOpened=G.chestOpened;goldEl.textContent="🪙 "+G.gold;
   hudEl.innerHTML="<b>阿姆 Lv."+G.lv+"</b>　🪙 "+G.gold+"　🌿 "+G.herbs+(G.shard?"　✦ 碎片":"")+
    "<br>HP "+Math.max(0,G.hp)+"/"+G.maxHp+"<div class='bar'><i style='width:"+Math.max(0,G.hp/G.maxHp*100)+"%'></i></div>"+
@@ -868,12 +1217,12 @@ function updateHUD(){gold=G.gold;chestOpened=G.chestOpened;goldEl.textContent="�
    "<small>EXP "+G.exp+"/"+(20*G.lv)+"</small>";
   questEl.textContent=questText();
   document.getElementById("muteBtn").textContent=G.muted?"🔇 音效關":"🔊 音效開";}
-function collectSave(){var p=hero.sprite.position;G.scene=current;G.x=p.x;G.z=p.z;G.dir=hero.dir;G.gold=gold;G.chestOpened=chestOpened;return G;}
+function collectSave(){var p=hero.sprite.position;G.scene=current;G.x=p.x;G.z=p.z;G.dir=hero.dir;gold=G.gold;G.chestOpened=chestOpened;return G;}
 function saveGame(manual){try{localStorage.setItem(SAVE_KEY,JSON.stringify(collectSave()));
   if(manual){toast("💾 已存檔");sfx("save");}return true;}catch(e){if(manual)toast("存檔失敗：瀏覽器儲存不可用");return false;}}
 function applyCrystal(){if(!crystalObj)return;
   if(G.lit){crystalObj.material.color.set(0xffe9a0);crystalObj.material.emissive.set(0xffb52e);
-    crystalObj.material.emissiveIntensity=1.6;if(crystalLight)crystalLight.intensity=1.8;
+    crystalObj.material.emissiveIntensity=1.6;if(crystalLight)crystalLight.intensity=2.0;
     if(crystalParticles)crystalParticles.visible=true;}
   else{crystalObj.material.color.set(0x6a86b8);crystalObj.material.emissive.set(0x1a2c4a);
     crystalObj.material.emissiveIntensity=0.7;if(crystalLight)crystalLight.intensity=0;
@@ -881,7 +1230,8 @@ function applyCrystal(){if(!crystalObj)return;
 function loadGame(manual){try{var raw=localStorage.getItem(SAVE_KEY);if(!raw){if(manual)toast("尚無存檔");return false;}
   var data=JSON.parse(raw);Object.keys(G).forEach(function(k){if(data[k]!==undefined)G[k]=data[k];});
   gold=G.gold;chestOpened=G.chestOpened;applyCrystal();updateHUD();
-  if(scenes[G.scene])setSceneImmediate(G.scene,G.x,G.z,G.dir);
+  if(scenes[G.scene]){setSceneImmediate(G.scene,G.x,G.z,G.dir);
+    if(blocked(G.x,G.z,G.scene)){var sp=SCENE_SPAWN[G.scene];setSceneImmediate(G.scene,sp[0],sp[1],sp[2]);}}
   if(manual){toast("📂 已讀取存檔");sfx("save");}return true;}catch(e){if(manual)toast("讀檔失敗");return false;}}
 
 /* Web Audio 合成音效與 BGM（旋律＋低音，非單音） */
@@ -943,22 +1293,23 @@ function nearestInteract(){var p=hero.sprite.position;
   else if(current==="attic"){if(Math.hypot(p.x-CHEST.x,p.z-CHEST.z)<2.2)
     return{kind:"chest",label:"🎁 開寶箱",x:CHEST.x,z:CHEST.z};}
   else if(current==="street"){
-    if(G.stage===3&&Math.hypot(p.x-0.2,p.z-0.9)<2.4)
-      return{kind:"crystal",label:"✦ 點亮結界",x:0.2,z:0.9};
-    var cand=[{kind:"mayor",label:"💬 對話",sprite:mayor.sprite},
-      {kind:"shop",label:"🌿 藥草店",sprite:shopNpc.sprite},
-      {kind:"citizenA",label:"💬 對話",sprite:citizenA.sprite},
-      {kind:"citizenB",label:"💬 對話",sprite:citizenB.sprite},
-      {kind:"crystal",label:G.stage===3?"✦ 點亮結界":"🔍 結界燈柱",x:0.2,z:0.9}];
-    var best=null,bd=2.7;cand.forEach(function(c){var tx=c.sprite?c.sprite.position.x:c.x,tz=c.sprite?c.sprite.position.z:c.z;
+    if(G.stage===3&&Math.hypot(p.x-VIL.altarX,p.z-VIL.altarZ)<3.1)
+      return{kind:"crystal",label:"✦ 點亮結界",x:VIL.altarX,z:VIL.altarZ};
+    var cand=npcWanderers.map(function(w){
+      return{kind:w.kind,label:w.kind==="shop"?"🌿 藥草店":"💬 對話",sprite:w.char.sprite};});
+    cand.push({kind:"crystal",label:G.stage===3?"✦ 點亮結界":"🔍 星塵祭壇",x:VIL.altarX,z:VIL.altarZ});
+    var best=null,bd=2.9;cand.forEach(function(c){var tx=c.sprite?c.sprite.position.x:c.x,tz=c.sprite?c.sprite.position.z:c.z;
       var d=Math.hypot(p.x-tx,p.z-tz);if(d<bd){bd=d;best=c;}});return best;}
+  else if(current==="field"){
+    if(Math.hypot(p.x-FIELD.signX,p.z-FIELD.signZ)<2.6)
+      return{kind:"sign",label:"🪧 看路牌",x:FIELD.signX,z:FIELD.signZ};}
   return null;}
 function restAtInn(){var cost=G.gold>=10?10:0;G.gold-=cost;G.hp=G.maxHp;G.mp=G.maxMp;updateHUD();sfx("heal");
   openPages([{name:"旅館老闆娘",text:(cost?"收你 10 金幣。":"這次不收錢，鎮子還靠你呢。")+"好好睡一覺吧，喵。"},
     {name:"系統",text:"HP 與 MP 全回復了！"}],function(){saveGame(false);});}
 function lightBarrier(){G.stage=4;G.lit=true;applyCrystal();updateHUD();sfx("light");saveGame(false);
-  openPages([{name:"系統",text:"阿姆把星塵碎片放上結界燈柱，水晶亮起溫暖的金光！"},
-    {name:"鎮長",text:"亮了！結界恢復了，燈火鎮得救了！"},
+  openPages([{name:"系統",text:"阿姆把星塵碎片放上廣場中央的星塵祭壇，水晶亮起溫暖的金光！"},
+    {name:"村長",text:"亮了！結界恢復了，燈火鎮得救了！"},
     {name:"鎮民",text:"謝謝你，阿姆！今晚終於能安心睡覺了！"},
     {name:"旅館老闆娘",text:"我就知道你做得到，喵。"}],function(){
       G.ended=true;saveGame(false);
@@ -974,19 +1325,19 @@ function tryTalk(){if(battleActive)return;if(dlgOpen){advanceDlg();return;}if(sw
   if(t.kind==="npc"){
     if(G.stage===0){G.stage=1;updateHUD();
       openPages([{name:"旅館老闆娘",text:"阿姆，你醒了！結界燈昨晚熄了，鎮外魔物越來越近，喵。"},
-        {name:"旅館老闆娘",text:"鎮長在街道的結界燈柱旁等你，快去找他吧。"}],function(){saveGame(false);});}
+        {name:"旅館老闆娘",text:"村長在街道的星塵祭壇旁等你，快去找他吧。"}],function(){saveGame(false);});}
     else openDlg("旅館老闆娘","要休息一下嗎？住宿 10 金幣，HP/MP 全回復，喵。",null,[
       {label:"🛏️ 休息（10 金幣）",action:restAtInn},
       {label:"💬 聊聊",action:function(){openDlg("旅館老闆娘",G.lit?"結界亮著，今晚客人都能安心睡了，喵。":"出鎮前記得帶藥草，史萊姆看起來可愛，撞人可不輕，喵。");}},
       {label:"離開",action:function(){}}]);return;}
   if(t.kind==="mayor"){
     if(G.stage<=1){G.stage=2;updateHUD();
-      openPages([{name:"鎮長",text:"阿姆，結界燈熄了，拜託你了！"},
-        {name:"鎮長",text:"鎮外草原的星苔史萊姆身上有星塵碎片。打倒 3 隻取得碎片，就能重新點亮結界。"},
-        {name:"鎮長",text:"從南邊鎮口出去，碰到史萊姆就會開戰。藥草店在東邊房子前。"}],function(){saveGame(false);});}
-    else if(G.stage===2)openDlg("鎮長","打倒史萊姆 "+Math.min(G.kills,3)+"/3 隻，取得星塵碎片後回燈柱這裡。");
-    else if(G.stage===3)openDlg("鎮長","你拿到星塵碎片了！快到結界燈柱前點亮它。");
-    else openDlg("鎮長","結界恢復後，商隊明天就能進鎮了。謝謝你，阿姆。");return;}
+      openPages([{name:"村長",text:"阿姆，結界燈熄了，拜託你了！"},
+        {name:"村長",text:"村外草原的星苔史萊姆身上有星塵碎片。打倒 3 隻取得碎片，就能重新點亮廣場的星塵祭壇。"},
+        {name:"村長",text:"從南邊鎮口出去，碰到怪物就會開戰。傘菇怪比較強，先打史萊姆。藥草店在廣場東北邊。"}],function(){saveGame(false);});}
+    else if(G.stage===2)openDlg("村長","打倒史萊姆 "+Math.min(G.kills,3)+"/3 隻，取得星塵碎片後回廣場祭壇這裡。");
+    else if(G.stage===3)openDlg("村長","你拿到星塵碎片了！快到廣場中央的星塵祭壇前點亮它。");
+    else openDlg("村長","結界恢復後，商隊明天就能進鎮了。謝謝你，阿姆。");return;}
   if(t.kind==="shop"){openDlg("藥草店店員","歡迎光臨！藥草一株 12 金幣，戰鬥中回復 HP 18。",null,[
     {label:"🌿 買藥草（12 金幣）",action:function(){
       if(G.gold>=12){G.gold-=12;G.herbs++;updateHUD();sfx("coin");openDlg("藥草店店員","謝謝惠顧！藥草現在有 "+G.herbs+" 株。",function(){saveGame(false);});}
@@ -994,10 +1345,14 @@ function tryTalk(){if(battleActive)return;if(dlgOpen){advanceDlg();return;}if(sw
     {label:"離開",action:function(){}}]);return;}
   if(t.kind==="crystal"){
     if(G.stage===3&&G.shard)lightBarrier();
-    else if(G.lit)openDlg("結界燈柱","水晶散發溫暖金光，結界守護著燈火鎮。");
-    else openDlg("結界燈柱","水晶黯淡無光。需要星塵碎片才能重新點亮。");return;}
+    else if(G.lit)openDlg("星塵祭壇","水晶散發溫暖金光，結界守護著燈火鎮。");
+    else openDlg("星塵祭壇","水晶黯淡無光。需要星塵碎片才能重新點亮。");return;}
   if(t.kind==="citizenA"){openDlg("鎮民",G.lit?"結界亮了，謝謝你，阿姆！":"昨晚結界燈熄了，大家都不敢出鎮……");return;}
-  if(t.kind==="citizenB"){openDlg("鎮民",G.lit?"今晚可以安心看星星了。":"聽說鎮外史萊姆身上有星塵碎片，是真的嗎？");return;}
+  if(t.kind==="citizenB"){openDlg("鎮民",G.lit?"今晚可以安心看星星了。":"聽說村外史萊姆身上有星塵碎片，是真的嗎？");return;}
+  if(t.kind==="citizenC"){openDlg("鎮民",G.lit?"祭壇的水晶好漂亮，謝謝你！":"廣場祭壇的水晶熄了，大家都聚在這裡等消息……");return;}
+  if(t.kind==="guard"){openDlg("鎮口守衛",G.stage<2?"結界還沒恢復，先去廣場找村長確認任務再出鎮吧。":
+    (G.lit?"結界恢復了，路上小心，星塵草原那邊還封著。":"鎮外草原怪物不少，藥草帶夠再出發。"));return;}
+  if(t.kind==="sign"){openDlg("路牌","「星塵草原 —— 第一座星塵塔方向」山道被落石封住了，下一章開放後就能通過。");return;}
 }
 talkBtn.addEventListener("click",tryTalk);
 dlg.addEventListener("click",function(){if(dlgOpen)advanceDlg();});
@@ -1007,61 +1362,329 @@ renderer.domElement.addEventListener("pointerdown",function(e){if(battleActive||
   var sx=(v.x*0.5+0.5)*window.innerWidth,sy=(-v.y*0.5+0.5)*window.innerHeight;
   if(Math.hypot(e.clientX-sx,e.clientY-sy)<80)tryTalk();});
 
-/* 回合戰鬥 */
+/* 回合戰鬥 v0.3：45 度視角 2.5D 場景＋動作動畫（攻擊/魔法/防禦/受擊/死亡） */
 var battleEl=document.getElementById("battle"),battleLog=document.getElementById("battleLog"),
   enemyWrap=document.getElementById("enemyWrap"),enemyImg=document.getElementById("enemyImg"),
-  enemyHpBar=document.querySelector("#enemyHp i"),dmgEl=document.getElementById("dmg");
-enemyImg.src=slimeTex.image.toDataURL();
-document.getElementById("heroBattle").src=hero.frames.up[0].image.toDataURL();
+  heroWrap=document.getElementById("heroWrap"),heroImg=document.getElementById("heroBattle"),
+  enemyHpBar=document.querySelector("#enemyHp i"),
+  dmgEnemyEl=document.getElementById("dmgEnemy"),dmgHeroEl=document.getElementById("dmgHero"),
+  orbEl=document.getElementById("orbFx"),fxLayer=document.getElementById("fxLayer"),
+  shieldEl=document.getElementById("shieldFx"),slashEl=document.getElementById("slashFx");
+function heroBattleCanvas(pose){
+  var c=document.createElement("canvas"); c.width=56;c.height=72; var g=c.getContext("2d");
+  function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h);}
+  var dead=pose==="dead", hurt=pose==="hurt", atk=pose==="attack", cast=pose==="cast", def=pose==="defend";
+  var oy=dead?26:(hurt?3:0);
+  /* 斗篷 */
+  px(14,30+oy,10,34,"#2f5fd0"); px(14,58+oy,10,6,"#1e3f8f");
+  if(!dead){ px(24,32+oy,6,28,"#2f5fd0"); }
+  /* 腿與靴 */
+  if(dead){ px(26,58,16,7,"#3a4468"); px(40,58,7,8,"#4a3220"); }
+  else{
+    px(25,52+oy,7,13,"#3a4468"); px(35,52+oy,7,13,"#333d5e");
+    px(23,64+oy,10,5,"#4a3220"); px(34,64+oy,11,5,"#4a3220");
+  }
+  /* 身體與腰帶 */
+  px(23,28+oy,16,26,"#e8ecf4"); px(23,44+oy,16,5,"#6e4c2a"); px(29,45+oy,4,3,"#f2c94c");
+  px(29,32+oy,4,4,"#ffe27a"); px(28,33+oy,6,2,"#ffe27a");
+  /* 頭臉（朝右） */
+  px(24,8+oy,16,18,"#ffd9b3");
+  px(22,4+oy,20,8,"#5a3a22"); px(22,10+oy,5,14,"#5a3a22"); px(36,4+oy,6,5,"#6e4a2c");
+  if(dead){ px(33,15+oy,5,2,"#23263a"); px(35,13+oy,2,6,"#23263a"); }
+  else{ px(34,15+oy,3,5,"#23263a"); px(35,16+oy,1,2,"#fff"); }
+  px(36,21+oy,4,2,"rgba(255,150,150,.8)");
+  px(35,23+oy,4,2,"#b5654d");
+  /* 手臂與劍盾 */
+  if(atk){
+    px(38,24+oy,12,6,"#e8ecf4"); px(48,22+oy,5,6,"#ffd9b3");
+    px(50,4+oy,4,20,"#dfe8f4"); px(51,2+oy,2,4,"#ffffff"); px(47,22+oy,9,3,"#c9a13b");
+    px(18,34+oy,7,14,"#e8ecf4");
+  } else if(cast){
+    px(38,14+oy,6,14,"#e8ecf4"); px(41,8+oy,6,7,"#ffd9b3");
+    px(40,2+oy,8,8,"#ffe27a"); px(42,0+oy,4,12,"#fff3b0"); px(38,4+oy,12,4,"#fff3b0");
+    px(18,34+oy,7,14,"#e8ecf4");
+  } else if(def){
+    px(38,30+oy,8,6,"#e8ecf4");
+    px(43,24+oy,11,26,"#7a8ab0"); px(45,26+oy,7,22,"#a8b8d8");
+    px(47,33+oy,3,5,"#ffe27a"); px(46,34+oy,5,3,"#ffe27a");
+    px(18,34+oy,7,14,"#e8ecf4");
+  } else {
+    px(38,30+oy,6,15,"#e8ecf4"); px(39,44+oy,6,6,"#ffd9b3");
+    px(43,34+oy,4,18,"#dfe8f4"); px(44,52+oy,2,4,"#ffffff"); px(41,32+oy,8,3,"#c9a13b");
+    px(17,30+oy,6,15,"#e8ecf4"); px(17,44+oy,6,6,"#ffd9b3");
+    px(10,36+oy,9,20,"#7a8ab0"); px(12,38+oy,5,16,"#a8b8d8");
+  }
+  return c.toDataURL();
+}
+var HERO_POSES={idle:heroBattleCanvas("idle"),attack:heroBattleCanvas("attack"),
+  cast:heroBattleCanvas("cast"),defend:heroBattleCanvas("defend"),
+  hurt:heroBattleCanvas("hurt"),dead:heroBattleCanvas("dead")};
+heroImg.src=HERO_POSES.idle;
+function drawBattleBg(kind){
+  var cv=document.getElementById("battleBg"), W=window.innerWidth, H=window.innerHeight;
+  cv.width=W; cv.height=H;
+  var g=cv.getContext("2d"), horizon=H*0.46;
+  var sky=g.createLinearGradient(0,0,0,horizon);
+  sky.addColorStop(0,"#6fb2e0"); sky.addColorStop(0.7,"#bfe0f2"); sky.addColorStop(1,"#e8f4e2");
+  g.fillStyle=sky; g.fillRect(0,0,W,horizon+2);
+  g.fillStyle="rgba(255,246,200,.95)"; g.beginPath(); g.arc(W*0.82,H*0.13,34,0,7); g.fill();
+  g.fillStyle="rgba(255,255,255,.85)";
+  [[0.16,0.12,64],[0.42,0.08,48],[0.66,0.17,56]].forEach(function(cl){
+    g.beginPath(); g.ellipse(W*cl[0],H*cl[1],cl[2],cl[2]*0.34,0,0,7); g.fill();
+    g.beginPath(); g.ellipse(W*cl[0]+cl[2]*0.55,H*cl[1]+6,cl[2]*0.7,cl[2]*0.28,0,0,7); g.fill();
+  });
+  /* 遠山雪頂 */
+  function mt(cx,w2,h2,col){
+    g.fillStyle=col; g.beginPath();
+    g.moveTo(cx-w2/2,horizon); g.lineTo(cx,horizon-h2); g.lineTo(cx+w2/2,horizon); g.closePath(); g.fill();
+    g.fillStyle="#eef6ff"; g.beginPath();
+    g.moveTo(cx-w2*0.14,horizon-h2*0.72); g.lineTo(cx,horizon-h2); g.lineTo(cx+w2*0.14,horizon-h2*0.72);
+    g.lineTo(cx+w2*0.05,horizon-h2*0.8); g.lineTo(cx,horizon-h2*0.72); g.lineTo(cx-w2*0.06,horizon-h2*0.82);
+    g.closePath(); g.fill();
+  }
+  mt(W*0.14,W*0.42,H*0.3,"#7d97b5"); mt(W*0.5,W*0.5,H*0.36,"#6d8aae"); mt(W*0.88,W*0.44,H*0.3,"#7d97b5");
+  /* 樹林帶 */
+  g.fillStyle="#3d7a4a"; g.fillRect(0,horizon-14,W,20);
+  var r=rnd(88);
+  for(var i=0;i<46;i++){
+    var tx=r()*W, th=26+r()*36;
+    g.fillStyle="#5c4630"; g.fillRect(tx-3,horizon-th*0.4,6,th*0.4);
+    g.fillStyle=["#2f7a44","#35914e","#2a6e3e"][(r()*3)|0];
+    g.beginPath(); g.arc(tx,horizon-th*0.62,th*0.42,0,7); g.fill();
+    g.beginPath(); g.arc(tx-th*0.3,horizon-th*0.45,th*0.3,0,7); g.fill();
+  }
+  /* 45 度草地透視 */
+  var gr=g.createLinearGradient(0,horizon,0,H);
+  gr.addColorStop(0,"#79b95e"); gr.addColorStop(0.45,"#579c48"); gr.addColorStop(1,"#3c7a38");
+  g.fillStyle=gr; g.fillRect(0,horizon,W,H-horizon);
+  g.strokeStyle="rgba(255,255,255,.13)"; g.lineWidth=2;
+  for(var s=-6;s<=6;s++){
+    g.beginPath(); g.moveTo(W/2+s*W*0.045,horizon); g.lineTo(W/2+s*W*0.17,H); g.stroke();
+  }
+  for(var b=1;b<6;b++){
+    var by=horizon+(H-horizon)*Math.pow(b/6,1.7);
+    g.strokeStyle="rgba(30,80,35,.25)"; g.beginPath(); g.moveTo(0,by); g.lineTo(W,by); g.stroke();
+  }
+  /* 戰鬥土圈 */
+  g.fillStyle="rgba(196,168,116,.85)";
+  g.beginPath(); g.ellipse(W/2,H*0.72,W*0.4,H*0.17,0,0,7); g.fill();
+  g.fillStyle="rgba(170,142,96,.7)";
+  g.beginPath(); g.ellipse(W/2,H*0.72,W*0.33,H*0.13,0,0,7); g.fill();
+  /* 花草 */
+  for(var f=0;f<130;f++){
+    var fx=r()*W, fy=horizon+8+r()*(H-horizon-16), fs=2+(fy-horizon)/(H-horizon)*4;
+    g.fillStyle=["#ffffff","#ffd166","#ff8fab","#8ad95e"][(r()*4)|0];
+    g.fillRect(fx,fy,fs,fs);
+  }
+}
+function waitMs(ms){ return new Promise(function(res){ setTimeout(res,ms); }); }
+function centerOf(el){
+  var r=el.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.top+r.height/2};
+}
+function spawnParticles(x,y,colors,n,spread,up){
+  for(var i=0;i<n;i++){
+    var p=document.createElement("div"); p.className="fxP";
+    var sz=5+Math.random()*9;
+    p.style.width=sz+"px"; p.style.height=sz+"px";
+    p.style.background=colors[(Math.random()*colors.length)|0];
+    p.style.left=x+"px"; p.style.top=y+"px";
+    fxLayer.appendChild(p);
+    var ang=Math.random()*Math.PI*2, dist=(spread||90)*(0.35+Math.random()*0.85);
+    var dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist*0.7-(up||40);
+    p.animate([
+      {transform:"translate(-50%,-50%) scale(1)",opacity:1},
+      {transform:"translate(calc(-50% + "+dx+"px), calc(-50% + "+(dy+70)+"px)) scale(0.2)",opacity:0}
+    ],{duration:520+Math.random()*420,easing:"cubic-bezier(.17,.67,.35,1)"}).onfinish=(function(el){
+      return function(){ el.remove(); }; })(p);
+  }
+}
+function showDmgAt(el,txt,color){
+  el.textContent=txt; el.style.color=color||"#fff";
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+}
 function setCmds(enabled){document.querySelectorAll("#battleCmds button").forEach(function(b){
   var cmd=b.getAttribute("data-cmd");b.disabled=!enabled||(cmd==="spell"&&G.mp<3)||(cmd==="herb"&&G.herbs<=0);
   if(cmd==="herb")b.innerHTML="🌿 藥草 ×"+G.herbs;});}
-function showDmg(txt,color){dmgEl.textContent=txt;dmgEl.style.color=color||"#fff";
-  dmgEl.classList.remove("show");void dmgEl.offsetWidth;dmgEl.classList.add("show");}
-function startBattle(slime){if(battleActive||dlgOpen||switching)return;
-  battleActive=true;battleLock=true;battleSlime=slime;closeDlg(true);
+function resetBattlePoses(){
+  heroWrap.style.transform=""; enemyWrap.style.transform="";
+  heroWrap.style.opacity="1"; enemyWrap.style.opacity="1";
+  heroImg.src=HERO_POSES.idle; heroImg.classList.remove("hurt");
+  enemyImg.classList.remove("hurt"); shieldEl.style.opacity="0"; orbEl.style.opacity="0";
+}
+function startBattle(mob){if(battleActive||dlgOpen||switching)return;
+  battleActive=true;battleLock=true;battleSlime=mob;closeDlg(true);
+  var k=ENEMY_KINDS[mob.kind];
   var bonus=Math.min(12,G.kills*2);
-  enemy={name:"星苔史萊姆",hp:24+bonus,maxHp:24+bonus,atk:6+Math.min(4,G.kills)};
-  battleEl.style.display="block";enemyWrap.classList.remove("shake");enemyImg.classList.remove("hurt");
-  enemyHpBar.style.width="100%";battleLog.textContent="野生的星苔史萊姆出現了！";setCmds(false);sfx("spell");
-  setTimeout(function(){battleLock=false;setCmds(true);},650);}
-function endBattle(){battleEl.style.display="none";battleActive=false;battleLock=false;battleSlime=null;enemy=null;battleCooldown=2.2;updateHUD();}
-function gainRewards(){var exp=12,goldGain=14+((Math.random()*7)|0);G.exp+=exp;G.gold+=goldGain;G.kills++;
-  var gotShard=false;if(G.kills>=3&&!G.shard){G.shard=true;gotShard=true;if(G.stage===2)G.stage=3;}
-  var leveled=false;while(G.exp>=20*G.lv){G.exp-=20*G.lv;G.lv++;G.maxHp+=6;G.maxMp+=3;G.hp=G.maxHp;G.mp=G.maxMp;leveled=true;}
-  updateHUD();return{exp:exp,gold:goldGain,gotShard:gotShard,leveled:leveled};}
-function enemyTurn(after){if(!enemy||enemy.hp<=0)return;
-  setTimeout(function(){var dmg=Math.max(1,enemy.atk+((Math.random()*5)|0)-2-G.lv);G.hp-=dmg;updateHUD();sfx("hurt");
-    showDmg("-"+dmg,"#ffb0a0");battleLog.textContent="星苔史萊姆撞向阿姆，造成 "+dmg+" 點傷害！";
-    if(G.hp<=0){setTimeout(defeat,900);return;}
-    setTimeout(function(){battleLock=false;setCmds(true);if(after)after();},650);},650);}
-function victory(){var r=gainRewards();sfx(r.leveled?"level":"win");
-  battleLog.textContent="勝利！獲得經驗 "+r.exp+"、金幣 "+r.gold+"。"+(r.leveled?" 阿姆升到 Lv."+G.lv+"，HP/MP 全回復！":"");
-  if(battleSlime){battleSlime.alive=false;battleSlime.respawn=18;battleSlime.mesh.visible=false;battleSlime.shadow.visible=false;}
-  setTimeout(function(){endBattle();saveGame(false);
-    if(r.gotShard)openPages([{name:"系統",text:"史萊姆留下了閃閃發光的星塵碎片！"},
-      {name:"阿姆",text:"拿到了！快回鎮上點亮結界燈。"}]);
-    else if(G.stage===2)toast("史萊姆 "+Math.min(G.kills,3)+"/3");},1250);}
+  enemy={kind:mob.kind,name:k.name,hp:k.hp+bonus,maxHp:k.hp+bonus,
+    atk:k.atk+Math.min(4,G.kills),exp:k.exp,goldMin:k.goldMin,goldMax:k.goldMax,quest:k.quest};
+  drawBattleBg(mob.kind);
+  document.getElementById("enemyName").textContent=k.name;
+  enemyImg.src=k.tex.image.toDataURL();
+  battleEl.style.display="block"; resetBattlePoses();
+  enemyHpBar.style.width="100%";
+  battleLog.textContent="野生的"+k.name+"出現了！"; setCmds(false); sfx("spell");
+  enemyWrap.animate([{transform:"translateY(-46px) scale(.7)",opacity:0},
+    {transform:"translateY(0) scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.2,1.4,.4,1)"});
+  setTimeout(function(){battleLock=false;setCmds(true);},620);}
+function endBattle(){battleEl.style.display="none";battleActive=false;battleLock=false;
+  battleSlime=null;enemy=null;battleCooldown=2.2;updateHUD();}
+function gainRewards(){
+  var exp=enemy.exp, goldGain=enemy.goldMin+((Math.random()*(enemy.goldMax-enemy.goldMin+1))|0);
+  G.exp+=exp; G.gold+=goldGain;
+  var gotShard=false;
+  if(enemy.quest){ G.kills++;
+    if(G.kills>=3&&!G.shard){G.shard=true;gotShard=true;if(G.stage===2)G.stage=3;} }
+  var leveled=false;
+  while(G.exp>=20*G.lv){G.exp-=20*G.lv;G.lv++;G.maxHp+=6;G.maxMp+=3;G.hp=G.maxHp;G.mp=G.maxMp;leveled=true;}
+  updateHUD(); return{exp:exp,gold:goldGain,gotShard:gotShard,leveled:leveled};}
+async function enemyDeathAnim(){
+  var c=centerOf(enemyImg);
+  enemyWrap.style.transition="transform .55s ease-in, opacity .55s";
+  enemyWrap.style.transform="translateY(26px) rotate(9deg) scale(.92)";
+  enemyWrap.style.opacity="0.25";
+  spawnParticles(c.x,c.y,["#ffe27a","#a8f2dc","#ffffff","#8ad95e"],30,130,70);
+  await waitMs(580);
+}
+async function heroDeathAnim(){
+  heroImg.src=HERO_POSES.dead;
+  heroWrap.style.transition="transform .6s ease-in";
+  heroWrap.style.transform="translateY(18px) rotate(-6deg)";
+  await waitMs(700);
+}
+async function enemyTurn(defending){
+  if(!enemy||enemy.hp<=0)return;
+  await waitMs(420);
+  var ec=centerOf(enemyImg), hc=centerOf(heroImg);
+  var dx=(hc.x-ec.x)*0.52;
+  enemyWrap.style.transition="transform .22s ease-out";
+  enemyWrap.style.transform="translate("+dx+"px,14px) scale(1.06)";
+  sfx("attack");
+  await waitMs(240);
+  var dmg=Math.max(1,enemy.atk+((Math.random()*5)|0)-2-G.lv);
+  if(defending)dmg=Math.max(1,Math.ceil(dmg/2));
+  G.hp-=dmg; updateHUD(); sfx("hurt");
+  heroImg.src=HERO_POSES.hurt; heroImg.classList.add("hurt");
+  heroWrap.animate([{transform:"translateX(0)"},{transform:"translateX(-16px)"},
+    {transform:"translateX(10px)"},{transform:"translateX(0)"}],{duration:380});
+  spawnParticles(hc.x,hc.y,["#ffb0a0","#ff8a70","#ffffff"],12,70,30);
+  showDmgAt(dmgHeroEl,"-"+dmg+(defending?" 🛡️":""),"#ffb0a0");
+  battleLog.textContent=enemy.name+(enemy.kind==="mushroom"?"噴出孢子撞向阿姆":"撞向阿姆")+
+    "，造成 "+dmg+" 點傷害！"+(defending?"（防禦減半）":"");
+  enemyWrap.style.transition="transform .3s ease";
+  enemyWrap.style.transform="";
+  await waitMs(430);
+  heroImg.classList.remove("hurt");
+  if(G.hp<=0){ await heroDeathAnim(); defeat(); return; }
+  heroImg.src=HERO_POSES.idle;
+  battleLock=false; setCmds(true);
+}
+async function victory(){
+  var r=gainRewards(); sfx(r.leveled?"level":"win");
+  battleLog.textContent="勝利！獲得經驗 "+r.exp+"、金幣 "+r.gold+"。"+
+    (r.leveled?" 阿姆升到 Lv."+G.lv+"，HP/MP 全回復！":"");
+  if(r.leveled){ var hc=centerOf(heroImg);
+    spawnParticles(hc.x,hc.y,["#ffe27a","#fff3b0","#ffffff"],34,110,110); }
+  if(battleSlime){battleSlime.alive=false;battleSlime.respawn=18;
+    battleSlime.mesh.visible=false;battleSlime.shadow.visible=false;}
+  await waitMs(1250);
+  endBattle(); saveGame(false);
+  if(r.gotShard)openPages([{name:"系統",text:"史萊姆留下了閃閃發光的星塵碎片！"},
+    {name:"阿姆",text:"拿到了！快回鎮上點亮廣場的星塵祭壇。"}]);
+  else if(G.stage===2&&enemy===null)toast("史萊姆 "+Math.min(G.kills,3)+"/3");
+}
 function defeat(){var lost=Math.floor(G.gold/2);G.gold-=lost;G.hp=Math.ceil(G.maxHp/2);G.mp=G.maxMp;updateHUD();
   endBattle();setSceneImmediate("inn",-3.4,2.6,"down");saveGame(false);
   openPages([{name:"旅館老闆娘",text:"阿姆！你被鎮民救回來了，先躺下休息，喵。"},
     {name:"系統",text:"戰敗：遺失金幣 "+lost+"，HP 回復一半。"}]);}
-function playerAction(cmd){if(!battleActive||battleLock||!enemy)return;battleLock=true;setCmds(false);
-  if(cmd==="flee"){if(Math.random()<0.78){battleLog.textContent="阿姆成功逃跑了！";sfx("talk");
-      setTimeout(endBattle,650);}else{battleLog.textContent="沒能逃掉！";enemyTurn();}return;}
-  if(cmd==="herb"){if(G.herbs<=0){battleLock=false;setCmds(true);return;}
-    G.herbs--;var heal=Math.min(18,G.maxHp-G.hp);G.hp+=heal;updateHUD();sfx("heal");showDmg("+"+heal,"#a8ffb0");
-    battleLog.textContent="阿姆使用藥草，HP 回復 "+heal+"。";enemyTurn();return;}
+async function playerAction(cmd){
+  if(!battleActive||battleLock||!enemy)return;
+  battleLock=true; setCmds(false);
+  var ec=centerOf(enemyImg), hc=centerOf(heroImg);
+  if(cmd==="flee"){
+    if(Math.random()<0.78){
+      battleLog.textContent="阿姆成功逃跑了！"; sfx("talk");
+      heroWrap.style.transition="transform .45s ease-in, opacity .45s";
+      heroWrap.style.transform="translateX(-190px)"; heroWrap.style.opacity="0";
+      await waitMs(480); endBattle();
+    } else { battleLog.textContent="沒能逃掉！"; await enemyTurn(false); }
+    return;
+  }
+  if(cmd==="defend"){
+    heroImg.src=HERO_POSES.defend; sfx("save");
+    shieldEl.style.opacity="1";
+    shieldEl.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.15)",opacity:1},
+      {transform:"scale(1)",opacity:1}],{duration:380,easing:"ease-out"});
+    battleLog.textContent="阿姆舉盾防禦，這回合受到的傷害減半！";
+    await waitMs(520);
+    await enemyTurn(true);
+    shieldEl.style.opacity="0";
+    if(battleActive)heroImg.src=HERO_POSES.idle;
+    return;
+  }
+  if(cmd==="herb"){
+    if(G.herbs<=0){battleLock=false;setCmds(true);return;}
+    G.herbs--; var heal=Math.min(18,G.maxHp-G.hp); G.hp+=heal; updateHUD(); sfx("heal");
+    heroImg.src=HERO_POSES.cast;
+    spawnParticles(hc.x,hc.y+10,["#a8ffb0","#d8ffd0","#ffffff"],22,80,120);
+    showDmgAt(dmgHeroEl,"+"+heal,"#a8ffb0");
+    battleLog.textContent="阿姆使用藥草，HP 回復 "+heal+"。";
+    await waitMs(620); heroImg.src=HERO_POSES.idle;
+    await enemyTurn(false); return;
+  }
   var dmg,msg;
-  if(cmd==="spell"){if(G.mp<3){battleLock=false;setCmds(true);return;}
-    G.mp-=3;dmg=12+((Math.random()*6)|0)+G.lv*2;msg="阿姆施放星塵彈！星光擊中史萊姆";sfx("spell");}
-  else{dmg=7+((Math.random()*5)|0)+G.lv*2;msg="阿姆揮劍攻擊！";sfx("attack");}
-  enemy.hp-=dmg;updateHUD();enemyHpBar.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+"%";
-  enemyWrap.classList.remove("shake");void enemyWrap.offsetWidth;enemyWrap.classList.add("shake");
-  enemyImg.classList.add("hurt");setTimeout(function(){enemyImg.classList.remove("hurt");},320);
-  showDmg(dmg);battleLog.textContent=msg+"，造成 "+dmg+" 點傷害！";
-  if(enemy.hp<=0){battleLog.textContent+=" 星苔史萊姆被打倒了！";setTimeout(victory,750);}
-  else enemyTurn();}
+  if(cmd==="spell"){
+    if(G.mp<3){battleLock=false;setCmds(true);return;}
+    G.mp-=3; dmg=12+((Math.random()*6)|0)+G.lv*2;
+    msg="阿姆施放星塵彈！"; updateHUD(); sfx("spell");
+    heroImg.src=HERO_POSES.cast;
+    battleLog.textContent=msg;
+    spawnParticles(hc.x+26,hc.y-56,["#ffe27a","#fff3b0","#ffffff"],16,54,60);
+    await waitMs(430);
+    orbEl.style.left=(hc.x+30)+"px"; orbEl.style.top=(hc.y-58)+"px"; orbEl.style.opacity="1";
+    var dx=ec.x-(hc.x+30), dy=ec.y-(hc.y-58);
+    await orbEl.animate([
+      {transform:"translate(-50%,-50%) scale(.7)",opacity:1},
+      {transform:"translate(calc(-50% + "+dx*0.55+"px), calc(-50% + "+(dy-64)+"px)) scale(1.25)",opacity:1,offset:0.55},
+      {transform:"translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px)) scale(1.5)",opacity:1}
+    ],{duration:460,easing:"cubic-bezier(.3,.6,.5,1)"}).finished;
+    orbEl.style.opacity="0";
+    spawnParticles(ec.x,ec.y,["#ffe27a","#ffb52e","#ffffff","#ff8a5c"],36,140,80);
+    sfx("attack");
+  } else {
+    dmg=7+((Math.random()*5)|0)+G.lv*2;
+    msg="阿姆衝前揮劍攻擊！"; sfx("attack");
+    battleLog.textContent=msg;
+    var lunge=(ec.x-hc.x)*0.58;
+    heroWrap.style.transition="transform .2s ease-out";
+    heroWrap.style.transform="translate("+lunge+"px,-16px)";
+    await waitMs(210);
+    heroImg.src=HERO_POSES.attack;
+    slashEl.style.left=(ec.x-10)+"px"; slashEl.style.top=(ec.y-6)+"px";
+    slashEl.classList.remove("show"); void slashEl.offsetWidth; slashEl.classList.add("show");
+    spawnParticles(ec.x,ec.y,["#ffffff","#ffe27a","#cfd8ff"],16,95,45);
+    await waitMs(240);
+    heroWrap.style.transition="transform .32s ease";
+    heroWrap.style.transform="";
+    heroImg.src=HERO_POSES.idle;
+  }
+  enemy.hp-=dmg; updateHUD();
+  enemyHpBar.style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+"%";
+  enemyImg.classList.add("hurt");
+  enemyWrap.animate([{transform:"translateX(0)"},{transform:"translateX(18px)"},
+    {transform:"translateX(-11px)"},{transform:"translateX(0)"}],{duration:400});
+  showDmgAt(dmgEnemyEl,String(dmg),"#ffffff");
+  battleLog.textContent=msg+" 對"+enemy.name+"造成 "+dmg+" 點傷害！";
+  await waitMs(460);
+  enemyImg.classList.remove("hurt");
+  if(enemy.hp<=0){
+    battleLog.textContent+=enemy.name+"被打倒了！";
+    await enemyDeathAnim();
+    await victory();
+  } else {
+    await enemyTurn(false);
+  }
+}
 document.querySelectorAll("#battleCmds button").forEach(function(b){
   b.addEventListener("click",function(){playerAction(b.getAttribute("data-cmd"));});});
 
@@ -1127,12 +1750,13 @@ function floorY(x,z){
     if(at<=-0.3) return 0;
     return -Math.min(stairG(at),4)*0.32;                   /* 沿樓梯井階梯逐階下降，腳貼踏面 */
   }
+  if(current==="field") return hillH(x,z);                  /* 山丘緩坡可走，腳貼坡面 */
   return 0;
 }
-function blocked(x,z,sn){
+function blocked(x,z,sn,ignore){
   sn=sn||current;
   var b=bounds[sn], p=hero.sprite.position;
-  var doorLane = (sn==="inn" && x>-3.75 && x<-2.25) || ((sn==="street"||sn==="field") && x>-1.25 && x<1.25);
+  var doorLane = (sn==="inn" && x>-3.75 && x<-2.25) || ((sn==="street"||sn==="field") && x>-1.55 && x<1.55);
   var atticStair = sn==="attic" && x>3.75 && x<5.45;
   if(x<-b.w/2+0.55||x>b.w/2-0.55) return true;
   if(z<-b.d/2+0.55) return true;
@@ -1142,17 +1766,18 @@ function blocked(x,z,sn){
   /* 樓梯側面/背後/梯下全靠實心碰撞牆封死（西牆全段＋門牆），只能南端進出 */
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];
-    if(c.scene!==sn) continue;
+    if(c.scene!==sn||c===ignore) continue;
     if(Math.abs(x-c.x)<c.hw+HERO_R && Math.abs(z-c.z)<c.hd+HERO_R) return true;
   }
   return false;
 }
 var SCENE_INFO={
-  inn:{sub:"v0.2 序章完整版 · 燈火鎮旅館",hint:"搖桿 / 方向鍵移動 · 南門到街道 · 東側樓梯上二樓 · 雙指縮放"},
-  attic:{sub:"v0.2 序章完整版 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
-  street:{sub:"v0.2 序章完整版 · 燈火鎮街道",hint:"鎮長與結界燈柱在廣場 · 南邊鎮口出鎮 · 北邊旅館門回房間"},
-  field:{sub:"v0.2 序章完整版 · 鎮外草原",hint:"碰到星苔史萊姆開戰 · 南邊門回燈火鎮"}
+  inn:{sub:"v0.3 序章完整版 · 燈火旅館",hint:"搖桿 / 方向鍵移動 · 南門到村莊 · 東側樓梯上二樓 · 雙指縮放"},
+  attic:{sub:"v0.3 序章完整版 · 旅館二樓閣樓",hint:"寶箱在東北角 · 南側樓梯口回一樓"},
+  street:{sub:"v0.3 序章完整版 · 燈火鎮",hint:"廣場星塵祭壇在中央 · 南邊鎮口出村 · 西北旅館門回房間"},
+  field:{sub:"v0.3 序章完整版 · 村外草原",hint:"碰到怪物開戰 · 北邊山道下一章開放 · 南邊大門回燈火鎮"}
 };
+var SCENE_SPAWN={inn:[-3.4,2.6,"down"],attic:[4.55,2.25,"up"],street:[-9,-4.4,"down"],field:[0,19.2,"up"]};
 function setSceneImmediate(name,x,z,dir){
   scenes[current].remove(hero.sprite); scenes[current].remove(heroShadow);
   current=name;
@@ -1178,22 +1803,25 @@ function checkTriggers(){
   if(switching||dlgOpen) return;
   var p=hero.sprite.position;
   if(current==="inn"){
-    if(p.z>5.85&&p.x>-3.75&&p.x<-2.25) switchScene("street",-3,-2.05,"down");
+    if(p.z>5.85&&p.x>-3.75&&p.x<-2.25) switchScene("street",-9,-4.4,"down");
     else if(p.z<-2.65&&p.x>7.2&&p.x<8.65&&p.y>2.4) switchScene("attic",4.55,2.25,"up");
   } else if(current==="attic"){
     if(p.z>4.05&&p.x>3.85&&p.x<5.35&&p.y<-0.8) switchScene("inn",7.9,-2.55,"down");
   } else if(current==="street"){
-    if(p.z<-2.8&&p.x>-3.8&&p.x<-2.2) switchScene("inn",-3,5.1,"up");
-    else if(p.z>6.75&&p.x>-1.25&&p.x<1.25){
-      if(G.stage>=2)switchScene("field",0,7.15,"up");
-      else{p.z=6.15;openDlg("鎮口守衛","結界還沒恢復，先去找鎮長確認任務再出鎮吧。");}}
+    if(p.z<VIL.innDoorZ+0.15&&p.x>VIL.innDoorX-1.0&&p.x<VIL.innDoorX+1.0) switchScene("inn",-3,5.1,"up");
+    else if(p.z>14.65&&p.x>-1.55&&p.x<1.55){
+      if(G.stage>=2)switchScene("field",0,19.2,"up");
+      else{p.z=13.6;openDlg("鎮口守衛","結界還沒恢復，先去廣場找村長確認任務再出鎮吧。");}}
   } else if(current==="field"){
-    if(p.z>8.75&&p.x>-1.25&&p.x<1.25) switchScene("street",0,5.75,"up");
+    if(p.z>21.65&&p.x>-1.55&&p.x<1.55) switchScene("street",0,12.4,"up");
   }
 }
 function camTarget(){
   var p=hero.sprite.position, aspect=window.innerWidth/window.innerHeight, t;
-  if(aspect<1) t={pos:[p.x,10.8+p.y*0.55,p.z+10.8],look:[p.x,p.y+0.2,p.z-0.7]};
+  if(current==="street"||current==="field"){
+    if(aspect<1) t={pos:[p.x,12.5+p.y*0.5,p.z+12.5],look:[p.x,p.y+0.2,p.z-1.0]};
+    else t={pos:[p.x*0.82,16.5+p.y*0.4,p.z*0.82+16.5],look:[p.x*0.92,p.y*0.6,p.z*0.92-0.8]};
+  } else if(aspect<1) t={pos:[p.x,10.8+p.y*0.55,p.z+10.8],look:[p.x,p.y+0.2,p.z-0.7]};
   else t={pos:[p.x*0.2,15.0+p.y*0.35,15.0+p.z*0.14],look:[p.x*0.24,p.y*0.55,-0.5+p.z*0.12]};
   for(var i=0;i<3;i++) t.pos[i]=t.look[i]+(t.pos[i]-t.look[i])/zoom; /* 縮放只動鏡頭距離 */
   return t;
@@ -1221,6 +1849,53 @@ function moveHero(mx,mz,dt){
   heroShadow.position.z=hero.sprite.position.z;
   heroShadow.position.y=hero.sprite.position.y+0.03;
 }
+var minimapEl=document.getElementById("minimap"), minimapCtx=minimapEl.getContext("2d"), minimapT=0;
+function drawMinimap(t){
+  var show=(current==="street"||current==="field")&&!battleActive;
+  minimapEl.style.display=show?"block":"none";
+  if(!show||t-minimapT<0.18)return;
+  minimapT=t;
+  var g=minimapCtx,W=224,H=176;
+  var b=bounds[current];
+  function mx(x){return (x+b.w/2)/b.w*W;}
+  function mz(z){return (z+b.d/2)/b.d*H;}
+  g.clearRect(0,0,W,H);
+  g.fillStyle=current==="street"?"rgba(46,96,58,.92)":"rgba(64,128,66,.92)";
+  g.fillRect(0,0,W,H);
+  if(current==="street"){
+    g.strokeStyle="rgba(230,230,240,.75)"; g.lineWidth=7;
+    g.beginPath(); g.moveTo(mx(0),mz(-14)); g.lineTo(mx(0),mz(14)); g.stroke();
+    g.beginPath(); g.moveTo(mx(-16),mz(-0.5)); g.lineTo(mx(16),mz(-0.5)); g.stroke();
+    g.fillStyle="#e8dcc2";
+    [[-9,-8.2],[9,-8.2],[-10,7.2],[10,7.2],[-5.5,-12.3],[5.5,-12.3],[-15.5,-3.5],[15.5,-3.5]]
+      .forEach(function(hp){ g.fillRect(mx(hp[0])-7,mz(hp[1])-5,14,10); });
+    g.strokeStyle="rgba(190,150,100,.9)"; g.lineWidth=4; g.strokeRect(mx(-18.4),mz(-14.2),mx(18.4)-mx(-18.4),mz(14.2)-mz(-14.2));
+    g.fillStyle=G.lit?"#ffe27a":"#8fb8e8";
+    g.beginPath(); g.arc(mx(VIL.altarX),mz(VIL.altarZ),6,0,7); g.fill();
+    g.fillStyle="#fff"; g.font="bold 15px sans-serif"; g.fillText("祭壇",mx(0)+9,mz(-0.5)+5);
+    g.fillText("鎮口",mx(0)+9,mz(14.2)-4);
+  } else {
+    g.fillStyle="rgba(90,110,140,.95)"; g.fillRect(0,0,W,mz(-17.5));
+    g.fillStyle="#fff"; g.font="bold 15px sans-serif"; g.fillText("高山",8,18);
+    g.fillStyle="rgba(38,92,52,.9)";
+    g.fillRect(0,mz(-18),mx(-17),mz(20)-mz(-18));
+    g.fillRect(mx(18.5),mz(-18),W-mx(18.5),mz(20)-mz(-18));
+    g.fillStyle="#3e8fd0"; g.fillRect(mx(12.2),0,mx(15.8)-mx(12.2),H);
+    g.strokeStyle="rgba(220,190,140,.9)"; g.lineWidth=6;
+    g.beginPath(); g.moveTo(mx(0),mz(21)); g.lineTo(mx(0),mz(-16)); g.stroke();
+    g.beginPath(); g.moveTo(mx(0),mz(2)); g.lineTo(mx(16),mz(2)); g.stroke();
+    slimes.forEach(function(sl){ if(!sl.alive)return;
+      g.fillStyle=sl.kind==="slime"?"#5fe0b8":"#ff8a8a";
+      g.beginPath(); g.arc(mx(sl.x),mz(sl.z),4,0,7); g.fill(); });
+    g.fillStyle="#fff"; g.fillText("路牌",mx(2)+7,mz(-15.6)+5);
+    g.fillText("回鎮",mx(0)+9,mz(21)-5);
+  }
+  var p=hero.sprite.position;
+  g.fillStyle="#ffe27a"; g.strokeStyle="#7a4a10"; g.lineWidth=2;
+  g.beginPath(); g.arc(mx(p.x),mz(p.z),6,0,7); g.fill(); g.stroke();
+  g.fillStyle="#fff"; g.font="bold 14px sans-serif";
+  g.fillText(current==="street"?"燈火鎮":"村外草原",8,H-8);
+}
 function animate(){
   requestAnimationFrame(animate);
   var dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
@@ -1239,14 +1914,34 @@ function animate(){
 
   npc.sprite.position.y=Math.sin(t*2.2)*0.03;
   npc.sprite.material.map=npc.frames.down[Math.floor(t*1.6)%2===0?0:1];
-  mayor.sprite.position.y=Math.sin(t*1.8+1)*0.03;
-  mayor.sprite.material.map=mayor.frames.down[Math.floor(t*1.4)%2===0?0:1];
-  shopNpc.sprite.position.y=Math.sin(t*2+2)*0.03;
-  shopNpc.sprite.material.map=shopNpc.frames.down[Math.floor(t*1.5)%2===0?0:1];
-  citizenA.sprite.position.y=Math.sin(t*1.7+3)*0.03;
-  citizenA.sprite.material.map=citizenA.frames.down[Math.floor(t*1.3)%2===0?0:1];
-  citizenB.sprite.position.y=Math.sin(t*1.9+4)*0.03;
-  citizenB.sprite.material.map=citizenB.frames.down[Math.floor(t*1.6+1)%2===0?0:1];
+  npcWanderers.forEach(function(w){
+    var moving=false;
+    if(current==="street"&&!dlgOpen&&!switching&&!battleActive){
+      w.timer-=dt;
+      if(w.timer<=0){ w.timer=2.5+Math.random()*3.5;
+        var a=Math.random()*Math.PI*2, rr=Math.random()*w.homeR;
+        w.tx=w.homeX+Math.cos(a)*rr; w.tz=w.homeZ+Math.sin(a)*rr; }
+      var dx=w.tx-w.x, dz=w.tz-w.z, dist=Math.hypot(dx,dz);
+      if(dist>0.25){
+        var step=Math.min(dist,dt*1.15), nx=w.x+dx/dist*step, nz=w.z+dz/dist*step;
+        if(!blocked(nx,w.z,"street",w.col)) w.x=nx;
+        if(!blocked(w.x,nz,"street",w.col)) w.z=nz;
+        w.char.dir=Math.abs(dx)>Math.abs(dz)?(dx>0?"right":"left"):(dz>0?"down":"up");
+        moving=true;
+      } else w.char.dir="down";
+    }
+    w.char.sprite.position.set(w.x,Math.abs(Math.sin(t*6+w.homeX))* (moving?0.05:0.02),w.z);
+    w.char.sprite.material.map=w.char.frames[w.char.dir][moving?(Math.floor(t*6)%2===0?1:2):0];
+    w.shadow.position.set(w.x,0.03,w.z);
+    w.col.x=w.x; w.col.z=w.z;
+  });
+  smokePuffs.forEach(function(pf){
+    var cyc=(t*0.14+pf.phase)%1;
+    pf.sp.position.set(pf.baseX+cyc*0.9,5.15+cyc*2.2,pf.baseZ-cyc*0.3);
+    var sc=0.65+cyc*1.5; pf.sp.scale.set(sc,sc,1);
+    pf.sp.material.opacity=0.34*(1-cyc);
+  });
+  if(typeof riverTex!=="undefined") riverTex.offset.y=(t*0.045)%1;
   if(crystalParticles&&crystalParticles.visible){crystalParticles.rotation.y=t*0.35;
     crystalParticles.position.y=Math.sin(t*1.4)*0.12;}
   if(battleCooldown>0)battleCooldown-=dt;
@@ -1260,14 +1955,14 @@ function animate(){
     var nx=sl.x+Math.cos(sl.dir)*dt*0.62,nz=sl.z+Math.sin(sl.dir)*dt*0.62;
     if(!blocked(nx,sl.z,"field"))sl.x=nx;else sl.dir+=Math.PI*0.7;
     if(!blocked(sl.x,nz,"field"))sl.z=nz;else sl.dir+=Math.PI*0.7;
-    var hop=Math.abs(Math.sin(t*5+sl.phase))*0.14;
-    sl.mesh.position.set(sl.x,hop,sl.z);sl.shadow.position.set(sl.x,0.03,sl.z);
+    var hop=Math.abs(Math.sin(t*5+sl.phase))*0.14, gy=hillH(sl.x,sl.z);
+    sl.mesh.position.set(sl.x,gy+hop,sl.z);sl.shadow.position.set(sl.x,gy+0.03,sl.z);
     sl.mesh.scale.set(1+Math.sin(t*5+sl.phase)*0.05,1-Math.sin(t*5+sl.phase)*0.05,1);
     var hp=hero.sprite.position;
     if(battleCooldown<=0&&Math.hypot(hp.x-sl.x,hp.z-sl.z)<1.05)startBattle(sl);
   });
   if(window.__crystal){ window.__crystal.rotation.y=t*0.5;
-    window.__crystal.position.y=3.65+Math.sin(t*1.3)*0.08; }
+    window.__crystal.position.y=4.15+Math.sin(t*1.3)*0.09; }
   if(chestOpened&&chestLid&&chestLid.rotation.x>-1.85){
     chestLid.rotation.x-=dt*4.5;
     chestLid.position.y=0.79+Math.min(0.34,-chestLid.rotation.x*0.2);
@@ -1293,6 +1988,7 @@ function animate(){
   var tgt=(!dlgOpen&&!switching&&!battleActive)?nearestInteract():null;
   talkBtn.style.display=tgt?"block":"none";
   if(tgt) talkBtn.textContent=tgt.label;
+  drawMinimap(t);
   renderer.render(scenes[current],camera);
 }
 (function initFromUrl(){
@@ -1304,16 +2000,18 @@ function animate(){
   if(/[?&]lit=1/.test(q)){G.stage=4;G.lit=true;G.shard=true;applyCrystal();updateHUD();}
   if(ms){
     if(ms[1]==="attic")setSceneImmediate("attic",4.55,2.25,"up");
-    else if(ms[1]==="street")setSceneImmediate("street",-3,-2.05,"down");
-    else if(ms[1]==="field")setSceneImmediate("field",0,7.15,"up");
+    else if(ms[1]==="street")setSceneImmediate("street",-9,-4.4,"down");
+    else if(ms[1]==="field")setSceneImmediate("field",0,19.2,"up");
     else setSceneImmediate("inn",-3.4,2.6,"down");
   }
   if(mp){hero.sprite.position.x=parseFloat(mp[1]);hero.sprite.position.z=parseFloat(mp[2]);
     hero.sprite.position.y=floorY(hero.sprite.position.x,hero.sprite.position.z);snapCamera();}
   var mz2=/[?&]zoom=([\d.]+)/.exec(q);if(mz2)setZoom(parseFloat(mz2[1]));
   if(/[?&]dialogue=1/.test(q))tryTalk();
-  if(/[?&]battle=1/.test(q)){if(current!=="field")setSceneImmediate("field",0,3,"up");
-    setTimeout(function(){startBattle(slimes[0]);},250);}
+  if(/[?&]battle=1/.test(q)){if(current!=="field")setSceneImmediate("field",0,10,"up");
+    setTimeout(function(){var mk=/[?&]kind=(slime|mushroom)/.exec(q);var mob=slimes[0];
+      if(mk){for(var bi=0;bi<slimes.length;bi++)if(slimes[bi].kind===mk[1]){mob=slimes[bi];break;}}
+      startBattle(mob);},250);}
   if(/[?&]ending=1/.test(q)){document.getElementById("endingStats").innerHTML="<p>等級 Lv."+G.lv+"　金幣 "+G.gold+"　打倒史萊姆 "+G.kills+" 隻</p>";
     document.getElementById("ending").style.display="flex";}
 })();
@@ -1323,6 +2021,7 @@ window.__stardust={
   getZoom:function(){ return zoom; },
   G:G, slimes:slimes, startBattle:startBattle, playerAction:playerAction,
   saveGame:saveGame, loadGame:loadGame, lightBarrier:lightBarrier, updateHUD:updateHUD,
+  npcWanderers:npcWanderers, ENEMY_KINDS:ENEMY_KINDS, hillH:hillH,
   getState:function(){ var p=hero.sprite.position;
     return {scene:current,x:p.x,y:p.y,z:p.z,gold:G.gold,chestOpened:chestOpened,switching:switching,
       stage:G.stage,kills:G.kills,shard:G.shard,lit:G.lit,hp:G.hp,mp:G.mp,lv:G.lv,battle:battleActive}; },
@@ -1341,7 +2040,7 @@ function fitCamera(){
 }
 fitCamera();
 window.addEventListener("resize",fitCamera);
-console.log("星塵勇者 v0.2 build "+VERSION);
+console.log("星塵勇者 v0.3 build "+VERSION);
 requestAnimationFrame(function(){var l=document.getElementById("loading");if(l)l.style.display="none";});
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
