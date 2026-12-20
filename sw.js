@@ -1,4 +1,4 @@
-const CACHE = "stardust-hero-v0.7-20261220j";
+const CACHE = "stardust-hero-v0.7.1-20261220k";
 const CORE = [
   "./",
   "./index.html",
